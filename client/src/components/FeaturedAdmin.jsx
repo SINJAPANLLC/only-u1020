@@ -93,7 +93,7 @@ const FeaturedAdminPage = () => {
             avatar: "/logo192.png",
             likes: "56.0K",
             followers: "106.3K",
-            isVerified: false
+            isVerified: true
         },
         {
             id: 4,
@@ -288,18 +288,18 @@ const FeaturedAdminPage = () => {
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
-                    className="space-y-3"
+                    className="space-y-2"
                 >
                     {featuredUsers.map((user, index) => (
                         <motion.div
                             key={user.id}
                             variants={itemVariants}
-                            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex items-center gap-3"
+                            className="bg-white rounded-2xl p-3 border border-gray-100 hover:shadow-sm transition-all flex items-center gap-3"
                             data-testid={`user-list-card-${user.id}`}
                         >
                             {/* ランキングバッジ */}
                             <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center flex-shrink-0">
-                                <span className="text-white font-bold text-sm">{index + 1}</span>
+                                <span className="text-white font-bold text-base">{index + 1}</span>
                             </div>
 
                             {/* ユーザーアバター */}
@@ -307,21 +307,21 @@ const FeaturedAdminPage = () => {
                                 <img
                                     src={user.avatar}
                                     alt={user.name}
-                                    className="w-12 h-12 rounded-full object-cover"
+                                    className="w-11 h-11 rounded-full object-cover"
                                 />
                                 {user.isVerified && (
-                                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                                        <span className="text-white text-xs">✓</span>
+                                    <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                                        <span className="text-white text-[9px] font-bold">✓</span>
                                     </div>
                                 )}
                             </div>
 
                             {/* ユーザー情報 */}
                             <div className="flex-1 min-w-0">
-                                <h3 className="text-sm font-medium text-gray-800 truncate mb-1">
+                                <h3 className="text-sm font-semibold text-gray-900 truncate mb-0.5">
                                     {user.name}
                                 </h3>
-                                <div className="flex items-center gap-3 text-xs text-gray-600">
+                                <div className="flex items-center gap-2 text-xs text-gray-500">
                                     <span className="flex items-center gap-1">
                                         <Heart className="w-3 h-3 fill-pink-500 text-pink-500" />
                                         {user.likes}
@@ -333,10 +333,10 @@ const FeaturedAdminPage = () => {
                             {/* フォローボタン */}
                             <button
                                 onClick={() => toggleFollow(user.id)}
-                                className="flex-shrink-0 w-10 h-10 rounded-full border-2 border-pink-500 flex items-center justify-center hover:bg-pink-50 transition-colors"
+                                className="flex-shrink-0 w-9 h-9 rounded-full border-2 border-pink-500 flex items-center justify-center hover:bg-pink-50 transition-colors"
                                 data-testid={`follow-button-user-${user.id}`}
                             >
-                                <UserPlus className="w-5 h-5 text-pink-500" />
+                                <UserPlus className="w-4 h-4 text-pink-500" />
                             </button>
                         </motion.div>
                     ))}
