@@ -99,13 +99,21 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
             </div>
 
             <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => navigate('/GenreNavigationSystem')}
-                className="w-full mt-6 border border-pink-500 text-pink-600 rounded-full py-3 font-medium hover:bg-pink-50 transition-all shadow-sm text-sm sm:text-base flex items-center justify-center gap-2"
+                className="relative w-full mt-6 overflow-hidden rounded-full py-3.5 font-medium transition-all text-sm sm:text-base flex items-center justify-center gap-2 group"
                 data-testid="button-see-more-genres"
+                style={{
+                    background: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+                    boxShadow: '0 4px 15px rgba(236, 72, 153, 0.3)'
+                }}
             >
-                {t('genres.SeeMore')} <ChevronRight className="w-4 h-4" />
+                <span className="relative z-10 text-white font-semibold flex items-center gap-2">
+                    {t('genres.SeeMore')} 
+                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-rose-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </motion.button>
         </motion.div>
     );
