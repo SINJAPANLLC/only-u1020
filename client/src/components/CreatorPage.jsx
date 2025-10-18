@@ -188,21 +188,27 @@ const CreatorPage = () => {
                     className="mt-8"
                 >
                     <motion.button
-                        whileHover={{ scale: 1.02 }}
+                        whileHover={{ scale: 1.02, y: -2 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => navigate('/rankingpage')}
-                        className="w-full py-4 bg-white hover:bg-gray-50 text-pink-500 font-semibold rounded-2xl border-2 border-pink-500 transition-all duration-300 shadow-sm hover:shadow-md"
+                        className="relative w-full overflow-hidden rounded-full py-4 font-semibold transition-all group"
+                        style={{
+                            background: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+                            boxShadow: '0 4px 15px rgba(236, 72, 153, 0.3)'
+                        }}
                         data-testid="button-see-more-creators"
                     >
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="relative z-10 flex items-center justify-center gap-2 text-white">
                             <span>{t('creatorPage.seeMore')}</span>
                             <motion.div
                                 animate={{ x: [0, 5, 0] }}
                                 transition={{ duration: 1.5, repeat: Infinity }}
+                                className="group-hover:scale-110 transition-transform"
                             >
                                 →
                             </motion.div>
                         </div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-rose-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </motion.button>
                 </motion.div>
             </motion.div>
