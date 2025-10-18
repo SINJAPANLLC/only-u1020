@@ -28,7 +28,7 @@ const Header = () => {
                         <img
                             src="/logo.webp"
                             alt="Fans Hub Logo"
-                            className="h-6 w-auto object-contain sm:h-14"
+                            className="h-8 w-auto object-contain sm:h-16"
                         />
                     </div>
 
