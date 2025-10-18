@@ -302,20 +302,24 @@ const GenreNavigationSystem = () => {
     return (
         <div className="max-w-2xl mx-auto bg-gray-50 min-h-screen">
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3">
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 py-3 shadow-sm">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                         <motion.button
-                            whileHover={{ scale: 1.1 }}
+                            whileHover={{ scale: 1.1, rotate: -10 }}
                             whileTap={{ scale: 0.9 }}
                             onClick={() => window.history.back()}
-                            className="p-2 hover:bg-gray-100 rounded-full"
+                            className="p-2.5 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all group"
                         >
-                            <ArrowLeft className="w-5 h-5 text-gray-600" />
+                            <ArrowLeft className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
                         </motion.button>
-                        <h1 className="text-lg font-semibold text-gray-800">
+                        <motion.h1 
+                            className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                            animate={{ opacity: [0.8, 1, 0.8] }}
+                            transition={{ duration: 3, repeat: Infinity }}
+                        >
                             {t('GenreCategory.listTitle')}
-                        </h1>
+                        </motion.h1>
                     </div>
                 </div>
             </div>
@@ -332,41 +336,81 @@ const GenreNavigationSystem = () => {
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                        {genreCategories.map((category) => (
+                        {genreCategories.map((category, index) => (
                             <motion.div
                                 key={category.id}
-                                whileHover={{ scale: 1.02 }}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.3, delay: index * 0.1 }}
+                                whileHover={{ scale: 1.05, y: -5 }}
                                 whileTap={{ scale: 0.98 }}
                                 onClick={() => handleGenreSelect(category.id)}
-                                className="relative rounded-lg p-4 shadow-lg cursor-pointer hover:shadow-xl transition-all aspect-square flex flex-col justify-center items-center text-center overflow-hidden"
-                                style={{
-                                    backgroundImage: `linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(236, 72, 153, 0.9)), url('/logo.webp')`,
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center',
-                                    backgroundBlendMode: 'multiply'
-                                }}
+                                className="relative rounded-2xl p-5 shadow-xl cursor-pointer hover:shadow-2xl transition-all aspect-square flex flex-col justify-center items-center text-center overflow-hidden group"
                             >
-                                {/* 浮き出し効果のためのテキストシャドウ */}
+                                {/* アニメーション付きグラデーション背景 */}
+                                <motion.div
+                                    className="absolute inset-0 bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600"
+                                    animate={{
+                                        scale: [1, 1.05, 1],
+                                        rotate: [0, 2, 0]
+                                    }}
+                                    transition={{
+                                        duration: 4,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                />
+                                
+                                {/* グロウエフェクト */}
+                                <motion.div
+                                    className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                />
+                                
+                                {/* アイコン */}
+                                <motion.div
+                                    className="relative z-10 mb-3"
+                                    animate={{ 
+                                        y: [0, -5, 0],
+                                        rotate: [0, 5, 0, -5, 0]
+                                    }}
+                                    transition={{
+                                        duration: 3,
+                                        repeat: Infinity,
+                                        ease: "easeInOut",
+                                        delay: index * 0.2
+                                    }}
+                                >
+                                    <div className="bg-white/20 backdrop-blur-sm p-3 rounded-full">
+                                        <category.icon className="w-8 h-8 text-white" strokeWidth={2.5} />
+                                    </div>
+                                </motion.div>
+                                
+                                {/* テキスト */}
                                 <div className="relative z-10">
-                                    <h3 
-                                        className="text-xl font-bold mb-2 text-white"
+                                    <motion.h3 
+                                        className="text-xl font-black mb-2 text-white"
                                         style={{
-                                            textShadow: '2px 2px 4px rgba(0,0,0,0.5), -1px -1px 2px rgba(255,255,255,0.3)',
-                                            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))'
+                                            textShadow: '2px 2px 8px rgba(0,0,0,0.3)',
                                         }}
                                     >
                                         {category.title}
-                                    </h3>
+                                    </motion.h3>
                                     <p 
-                                        className="text-sm leading-tight text-white"
+                                        className="text-xs leading-tight text-white/90 font-medium"
                                         style={{
-                                            textShadow: '1px 1px 3px rgba(0,0,0,0.5), -1px -1px 1px rgba(255,255,255,0.2)',
-                                            filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
+                                            textShadow: '1px 1px 4px rgba(0,0,0,0.3)',
                                         }}
                                     >
                                         {category.description}
                                     </p>
                                 </div>
+                                
+                                {/* 角の装飾 */}
+                                <motion.div
+                                    className="absolute top-2 right-2 w-2 h-2 bg-white/50 rounded-full"
+                                    animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
+                                    transition={{ duration: 2, repeat: Infinity }}
+                                />
                             </motion.div>
                         ))}
                     </div>

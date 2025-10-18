@@ -139,44 +139,67 @@ const GenreSubcategoryPage = ({ selectedGenre, onBack, onSubcategorySelect }) =>
         </motion.div>
     );
 
-    const SubcategoryItem = ({ subcategory }) => (
+    const SubcategoryItem = ({ subcategory, index }) => (
         <motion.div
-            whileHover={{ scale: 1.02 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: index * 0.03 }}
+            whileHover={{ scale: 1.05, y: -3 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => handleSubcategoryClick(subcategory.name)}
-            className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm cursor-pointer hover:shadow-md transition-all duration-200 hover:border-pink-200"
+            className="relative flex items-center justify-between p-4 bg-gradient-to-br from-white to-pink-50/30 border border-pink-100 rounded-xl shadow-md cursor-pointer hover:shadow-xl transition-all duration-200 overflow-hidden group"
         >
-            <div className="flex-1">
-                <h3 className="text-base font-medium text-pink-600 mb-1">
+            {/* グロウエフェクト */}
+            <motion.div
+                className="absolute inset-0 bg-gradient-to-br from-pink-400/10 to-pink-600/10 opacity-0 group-hover:opacity-100 transition-opacity"
+            />
+            
+            <div className="flex-1 relative z-10">
+                <h3 className="text-base font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-1">
                     {subcategory.name}
                 </h3>
-                <p className="text-sm text-gray-600">
+                <p className="text-xs text-gray-600 font-medium">
                     {subcategory.posts}
                 </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
+            <motion.div
+                whileHover={{ x: 3 }}
+                className="relative z-10"
+            >
+                <ChevronRight className="w-5 h-5 text-pink-400 flex-shrink-0" strokeWidth={2.5} />
+            </motion.div>
         </motion.div>
     );
 
     return (
         <div className="max-w-4xl mx-auto bg-gray-50 min-h-screen">
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-3">
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 py-3 shadow-sm">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                         <motion.button
-                            whileHover={{ scale: 1.1 }}
+                            whileHover={{ scale: 1.1, rotate: -10 }}
                             whileTap={{ scale: 0.9 }}
                             onClick={onBack}
-                            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                            className="p-2.5 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all group"
                         >
-                            <ArrowLeft className="w-5 h-5 text-gray-600" />
+                            <ArrowLeft className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
                         </motion.button>
                         <div className="flex items-center space-x-2">
-                            <currentGenre.icon className="w-5 h-5 text-pink-500" />
-                            <h1 className="text-lg font-semibold text-gray-800">
+                            <motion.div
+                                animate={{ rotate: [0, 10, 0, -10, 0] }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                                className="bg-gradient-to-br from-pink-400 to-pink-600 p-2 rounded-full"
+                            >
+                                <currentGenre.icon className="w-5 h-5 text-white" strokeWidth={2.5} />
+                            </motion.div>
+                            <motion.h1 
+                                className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                                animate={{ opacity: [0.8, 1, 0.8] }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                            >
                                 {currentGenre.title}
-                            </h1>
+                            </motion.h1>
                         </div>
                     </div>
                 </div>
@@ -194,25 +217,27 @@ const GenreSubcategoryPage = ({ selectedGenre, onBack, onSubcategorySelect }) =>
                 {/* Subcategories Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 mb-4">
                     {currentGenre.subcategories.map((subcategory, index) => (
-                        <motion.div
-                            key={subcategory.name}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: index * 0.05 }}
-                        >
-                            <SubcategoryItem subcategory={subcategory} />
-                        </motion.div>
+                        <SubcategoryItem key={subcategory.name} subcategory={subcategory} index={index} />
                     ))}
                 </div>
 
                 {/* Load More Button */}
                 <div className="text-center">
                     <motion.button
-                        whileHover={{ scale: 1.05 }}
+                        whileHover={{ scale: 1.05, y: -2 }}
                         whileTap={{ scale: 0.95 }}
-                        className="bg-pink-500 text-white px-8 py-3 rounded-full font-medium hover:bg-pink-600 transition-colors shadow-lg"
+                        className="relative bg-gradient-to-br from-pink-400 to-pink-600 text-white px-8 py-3.5 rounded-full font-bold shadow-xl overflow-hidden group"
                     >
-                        さらにカテゴリを読み込む
+                        <motion.div
+                            className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                        />
+                        <motion.span
+                            className="relative z-10"
+                            animate={{ opacity: [0.9, 1, 0.9] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                        >
+                            さらにカテゴリを読み込む
+                        </motion.span>
                     </motion.button>
                 </div>
             </div>
