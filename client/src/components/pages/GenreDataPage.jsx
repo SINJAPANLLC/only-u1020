@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Search, Video, Image as ImageIcon, Heart, Bookmark } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Search, Video, Image as ImageIcon, Heart, Bookmark, Sparkles } from 'lucide-react';
 import BottomNavigation from '../BottomNavigation';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
@@ -178,19 +179,38 @@ const GenrePage = () => {
 
     return (
         <>
-            <div className="min-h-screen bg-gray-50 pb-20">
+            <motion.div 
+                className="min-h-screen bg-gradient-to-b from-gray-50 to-white pb-20"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3 }}
+            >
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 bg-white border-b border-gray-200 sticky top-0 z-10">
-                    <button onClick={() => navigate(-1)} className="p-1">
-                        <ArrowLeft size={20} className="text-gray-700" />
-                    </button>
+                <div className="flex items-center justify-between p-4 bg-white/95 backdrop-blur-md border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+                    <motion.button 
+                        onClick={() => navigate(-1)} 
+                        className="p-2 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all"
+                        whileHover={{ scale: 1.1, rotate: -10 }}
+                        whileTap={{ scale: 0.9 }}
+                    >
+                        <ArrowLeft size={20} className="text-pink-600" strokeWidth={2.5} />
+                    </motion.button>
                     <div className="flex-1 mx-3">
-                        <div className="flex items-center bg-gray-100 rounded-full px-3 py-2">
-                            <Search size={16} className="text-gray-500 mr-2" />
+                        <div className="relative flex items-center bg-gradient-to-r from-gray-50 to-pink-50 border-2 border-pink-200 rounded-full px-4 py-2.5 shadow-sm">
+                            <motion.div
+                                animate={{ 
+                                    rotate: [0, 10, -10, 0],
+                                    scale: [1, 1.1, 1]
+                                }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                            >
+                                <Search size={18} className="text-pink-500 mr-2" strokeWidth={2.5} />
+                            </motion.div>
                             <input
                                 type="text"
                                 placeholder="検索キーワードを入力してください"
-                                className="bg-transparent flex-1 text-sm text-gray-500 outline-none"
+                                className="bg-transparent flex-1 text-sm text-gray-700 outline-none placeholder:text-gray-400 font-medium"
+                                data-testid="input-genre-search"
                             />
                         </div>
                     </div>
@@ -199,104 +219,160 @@ const GenrePage = () => {
 
                 {/* Content Section */}
                 <div className="bg-white px-4 py-4">
-                    <h2 className="text-base font-semibold text-gray-900 mb-4">
+                    <motion.h2 
+                        className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-4"
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: [0.8, 1, 0.8], x: 0 }}
+                        transition={{ opacity: { duration: 2, repeat: Infinity }, x: { duration: 0.5 } }}
+                    >
                         {getGenreDisplayName()}
-                    </h2>
+                    </motion.h2>
 
 
                     {/* Posts Grid */}
                     {sortedPosts.length === 0 ? (
-                        <div className="text-center py-12">
-                            <div className="text-gray-400 text-4xl mb-4">📷</div>
-                            <p className="text-gray-500">このジャンルにはまだ投稿がありません</p>
-                        </div>
+                        <motion.div 
+                            className="text-center py-12"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.5 }}
+                        >
+                            <motion.div 
+                                className="text-6xl mb-4"
+                                animate={{ 
+                                    rotate: [0, 5, -5, 0],
+                                    scale: [1, 1.1, 1]
+                                }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                            >
+                                <Sparkles className="mx-auto text-pink-400" size={64} strokeWidth={2} />
+                            </motion.div>
+                            <motion.p 
+                                className="font-bold text-lg bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent"
+                                animate={{ opacity: [0.7, 1, 0.7] }}
+                                transition={{ duration: 2, repeat: Infinity }}
+                            >
+                                このジャンルにはまだ投稿がありません
+                            </motion.p>
+                        </motion.div>
                            ) : (
                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                                   {sortedPosts.map((post) => (
-                                   <div 
+                                   {sortedPosts.map((post, index) => (
+                                   <motion.div 
                                        key={post.id} 
-                                       className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                                       className="bg-white rounded-xl shadow-md overflow-hidden border-2 border-pink-100"
+                                       initial={{ opacity: 0, scale: 0.9 }}
+                                       animate={{ opacity: 1, scale: 1 }}
+                                       transition={{ delay: index * 0.05 }}
+                                       whileHover={{ scale: 1.03, y: -5 }}
+                                       whileTap={{ scale: 0.98 }}
                                    >
                                        {/* Thumbnail - クリックで動画ページへ */}
                                        <div 
-                                           className="relative cursor-pointer"
+                                           className="relative cursor-pointer overflow-hidden"
                                            onClick={() => handleVideoClick(post)}
                                        >
-                                           <div className={`w-full h-40 flex items-center justify-center ${
-                                               post.type === 'video' ? 'bg-gradient-to-br from-purple-400 to-pink-400' : 'bg-gradient-to-br from-blue-400 to-indigo-400'
-                                           }`}>
-                                               <div className="text-white text-center">
+                                           <motion.div 
+                                               className={`w-full h-40 flex items-center justify-center ${
+                                                   post.type === 'video' ? 'bg-gradient-to-br from-purple-400 to-pink-500' : 'bg-gradient-to-br from-blue-400 to-indigo-500'
+                                               }`}
+                                               whileHover={{ scale: 1.05 }}
+                                               transition={{ duration: 0.3 }}
+                                           >
+                                               <motion.div 
+                                                   className="text-white text-center"
+                                                   animate={{ 
+                                                       scale: [1, 1.05, 1],
+                                                       rotate: [0, 2, -2, 0]
+                                                   }}
+                                                   transition={{ duration: 3, repeat: Infinity, delay: index * 0.2 }}
+                                               >
                                                    {post.type === 'video' ? (
                                                        <>
-                                                           <Video size={24} className="mx-auto mb-1" />
-                                                           <div className="text-xs">動画</div>
+                                                           <Video size={28} className="mx-auto mb-1" strokeWidth={2.5} />
+                                                           <div className="text-xs font-bold">動画</div>
                                                        </>
                                                    ) : (
                                                        <>
-                                                           <ImageIcon size={24} className="mx-auto mb-1" />
-                                                           <div className="text-xs">画像</div>
+                                                           <ImageIcon size={28} className="mx-auto mb-1" strokeWidth={2.5} />
+                                                           <div className="text-xs font-bold">画像</div>
                                                        </>
                                                    )}
-                                               </div>
+                                               </motion.div>
                                                {post.type === 'video' && (
-                                                   <div className="absolute bottom-2 right-2 text-white text-xs bg-black/50 px-1 py-0.5 rounded">
+                                                   <motion.div 
+                                                       className="absolute bottom-2 right-2 text-white text-xs font-bold bg-gradient-to-r from-pink-500 to-pink-600 px-2 py-1 rounded-full shadow-md"
+                                                       animate={{ scale: [1, 1.1, 1] }}
+                                                       transition={{ duration: 2, repeat: Infinity }}
+                                                   >
                                                        4:32
-                                                   </div>
+                                                   </motion.div>
                                                )}
-                                           </div>
+                                           </motion.div>
                                        </div>
 
                                        {/* Content */}
-                                       <div className="p-3">
-                                           <h3 className="text-sm font-medium mb-2 line-clamp-2 leading-tight">
+                                       <div className="p-3 bg-gradient-to-b from-white to-pink-50/30">
+                                           <h3 className="text-sm font-bold mb-2 line-clamp-2 leading-tight text-gray-800">
                                                {post.title}
                                            </h3>
 
                                            {/* Author - クリックでプロフィールページへ */}
-                                           <div 
+                                           <motion.div 
                                                className="flex items-center mb-2 cursor-pointer"
                                                onClick={() => handleAccountClick(post)}
+                                               whileHover={{ x: 3 }}
                                            >
-                                               <img
-                                                   src={post.user.avatar}
-                                                   alt="Author"
-                                                   className="w-4 h-4 rounded-full mr-2"
-                                               />
-                                               <span className="text-xs text-gray-600 truncate">{post.author}</span>
-                                           </div>
+                                               <div className="relative w-5 h-5 mr-2 rounded-full overflow-hidden shadow-sm">
+                                                   <motion.img
+                                                       src={post.user.avatar}
+                                                       alt="Author"
+                                                       className="w-full h-full object-cover"
+                                                       animate={{ scale: [1, 1.1, 1] }}
+                                                       transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                                                   />
+                                               </div>
+                                               <span className="text-xs font-medium text-gray-700 truncate">{post.author}</span>
+                                           </motion.div>
 
                                            {/* Stats */}
-                                           <div className="flex items-center justify-between text-xs text-gray-500">
+                                           <div className="flex items-center justify-between text-xs font-medium text-gray-600">
                                                <div className="flex items-center space-x-2">
-                                                   <div 
-                                                       className="flex items-center space-x-1 cursor-pointer hover:bg-gray-100 p-1 rounded"
+                                                   <motion.div 
+                                                       className="flex items-center space-x-1 cursor-pointer hover:bg-pink-50 p-1.5 rounded-full transition-colors"
                                                        onClick={(e) => handleLikeClick(post.id, e)}
+                                                       whileHover={{ scale: 1.1 }}
+                                                       whileTap={{ scale: 0.9 }}
                                                    >
                                                        <Heart 
-                                                           size={12} 
-                                                           className={`${localLikedPosts.has(post.id) ? 'text-red-500 fill-current' : 'text-pink-500'}`} 
+                                                           size={14} 
+                                                           className={`${localLikedPosts.has(post.id) ? 'text-red-500 fill-current' : 'text-pink-500'}`}
+                                                           strokeWidth={2.5}
                                                        />
                                                        <span>{post.likes}</span>
-                                                   </div>
-                                                   <div 
-                                                       className="flex items-center space-x-1 cursor-pointer hover:bg-gray-100 p-1 rounded"
+                                                   </motion.div>
+                                                   <motion.div 
+                                                       className="flex items-center space-x-1 cursor-pointer hover:bg-blue-50 p-1.5 rounded-full transition-colors"
                                                        onClick={(e) => handleSaveClick(post.id, e)}
+                                                       whileHover={{ scale: 1.1 }}
+                                                       whileTap={{ scale: 0.9 }}
                                                    >
                                                        <Bookmark 
-                                                           size={12} 
-                                                           className={`${localSavedPosts.has(post.id) ? 'text-blue-500 fill-current' : 'text-pink-500'}`} 
+                                                           size={14} 
+                                                           className={`${localSavedPosts.has(post.id) ? 'text-blue-500 fill-current' : 'text-pink-500'}`}
+                                                           strokeWidth={2.5}
                                                        />
                                                        <span>{post.bookmarks}</span>
-                                                   </div>
+                                                   </motion.div>
                                                </div>
                                            </div>
                                        </div>
-                                   </div>
+                                   </motion.div>
                                ))}
                                </div>
                            )}
                 </div>
-            </div>
+            </motion.div>
 
             <BottomNavigation activeTab="Ranking" handleNavigation={handleNavigation} />
         </>
