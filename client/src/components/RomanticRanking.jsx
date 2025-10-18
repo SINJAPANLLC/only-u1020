@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Crown, Star, Users, MessageCircle, Share2, Video, Image as ImageIcon, Bookmark } from 'lucide-react';
+import { Heart, Crown, Bookmark, Clock } from 'lucide-react';
 import { t } from 'i18next';
 import { useNavigate } from 'react-router-dom';
 import { useUserInteractions } from '../hooks/useUserInteractions';
@@ -18,190 +18,151 @@ const Ranking = () => {
         navigate(`/video/${post.id}`);
     };
 
-    const handleAccountClick = (post) => {
+    const handleAccountClick = (post, e) => {
+        e.stopPropagation();
         navigate(`/profile/${post.user.id}`);
     };
 
     const handleLikeClick = (postId, e) => {
         e.stopPropagation();
-        console.log('いいねがクリックされました:', postId);
         const wasLiked = localLikedPosts.has(postId);
         
         setLocalLikedPosts(prev => {
             const newSet = new Set(prev);
             if (newSet.has(postId)) {
                 newSet.delete(postId);
-                console.log('ローカル状態からいいねを削除しました');
-                updateLikedCount(-1); // 統計を減らす
+                updateLikedCount(-1);
             } else {
                 newSet.add(postId);
-                console.log('ローカル状態にいいねを追加しました');
-                updateLikedCount(1); // 統計を増やす
+                updateLikedCount(1);
             }
             return newSet;
         });
         
-        // 非同期でFirebaseにも保存
         toggleLike(postId).catch(error => {
             console.error('いいねの切り替えでエラーが発生しました:', error);
-            // エラーの場合は統計を元に戻す
             updateLikedCount(wasLiked ? 1 : -1);
         });
     };
 
     const handleSaveClick = (postId, e) => {
         e.stopPropagation();
-        console.log('保存がクリックされました:', postId);
         const wasSaved = localSavedPosts.has(postId);
         
         setLocalSavedPosts(prev => {
             const newSet = new Set(prev);
             if (newSet.has(postId)) {
                 newSet.delete(postId);
-                console.log('ローカル状態から保存を削除しました');
-                updateSavedCount(-1); // 統計を減らす
+                updateSavedCount(-1);
             } else {
                 newSet.add(postId);
-                console.log('ローカル状態に保存を追加しました');
-                updateSavedCount(1); // 統計を増やす
+                updateSavedCount(1);
             }
             return newSet;
         });
         
-        // 非同期でFirebaseにも保存
         toggleSave(postId).catch(error => {
             console.error('保存の切り替えでエラーが発生しました:', error);
-            // エラーの場合は統計を元に戻す
             updateSavedCount(wasSaved ? 1 : -1);
         });
     };
 
+    // サンプル画像を使用
+    const thumbnailImages = [
+        '/genre-1.png',
+        '/genre-2.png',
+        '/genre-3.png',
+    ];
+
     const posts = [
         {
             id: 1,
-            title: "Special Offer",
-            subtitle: "Limited Time Only",
-            price: "¥6,000",
-            duration: "3:03",
-            likes: 177,
-            bookmarks: 135,
+            title: "【😏 反響殺到すぎて〜特別延長 23時59分まで！】※確実に最後...",
+            duration: "48:18",
+            likes: 820,
+            bookmarks: 788,
             user: {
-                name: "Sakura",
-                avatar: "https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face"
+                name: "軟派(ナンパ)TOKYO",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=400&h=600&fit=crop",
+            thumbnail: thumbnailImages[0],
             badge: "NEW",
-            category: "premium"
+            isNew: true,
+            postedDate: "4日前"
         },
         {
             id: 2,
-            title: "Sweet Dreams",
-            subtitle: "Giveaway Event",
-            duration: "2:38:50",
-            likes: 308,
-            bookmarks: 293,
+            title: "【プレゼント企画あり🎁】Gカップグラビアスタイルの女の...",
+            duration: "49:14",
+            likes: 660,
+            bookmarks: 633,
             user: {
-                name: "Yuki",
-                avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face"
+                name: "じじのハメ撮り...",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&h=600&fit=crop",
-            badge: "HOT",
-            category: "popular"
+            thumbnail: thumbnailImages[1],
+            isNew: false,
+            postedDate: "3日前"
         },
         {
             id: 3,
-            title: "Private Moment",
-            subtitle: "Exclusive Content",
-            duration: "3:30:56",
-            likes: 477,
-            bookmarks: 402,
+            title: "【全員にプレゼント付き🎁】参加は一回限り💘特別な感謝祭...",
+            duration: "30:54",
+            likes: 3600,
+            bookmarks: 3100,
             user: {
-                name: "Airi",
-                avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face"
+                name: "一緒に働きませんか？",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&h=600&fit=crop",
-            badge: "VIP",
-            category: "premium"
+            thumbnail: thumbnailImages[2],
+            badge: "HOT",
+            isNew: false,
+            postedDate: "15日前"
         },
         {
             id: 4,
-            title: "Live Stream",
-            subtitle: "Active Now",
-            duration: "45:56",
-            likes: 405,
-            bookmarks: 375,
+            title: "【100枚限定90%OFF】3時間のハメ撮り総集編があまり...",
+            duration: "3:09:11",
+            likes: 604,
+            bookmarks: 528,
             user: {
-                name: "Miu",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
+                name: "白豚",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=600&fit=crop",
-            badge: "LIVE",
-            category: "live"
+            thumbnail: thumbnailImages[0],
+            isNew: false,
+            postedDate: "6日前"
         },
         {
             id: 5,
-            title: "Live Stream",
-            subtitle: "Active Now",
+            title: "まじろさん(19) 職業：女子大生",
             duration: "45:56",
-            likes: 405,
-            bookmarks: 375,
+            likes: 520,
+            bookmarks: 480,
             user: {
-                name: "Miu",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
+                name: "クリエイター5",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=600&fit=crop",
-            badge: "LIVE",
-            category: "live"
+            thumbnail: thumbnailImages[1],
+            isNew: true,
+            postedDate: "2日前"
         },
         {
             id: 6,
-            title: "Live Stream",
-            subtitle: "Active Now",
-            duration: "45:56",
-            likes: 405,
-            bookmarks: 375,
+            title: "限定コンテンツ配信中",
+            duration: "1:15:30",
+            likes: 890,
+            bookmarks: 750,
             user: {
-                name: "Miu",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
+                name: "クリエイター6",
+                avatar: "/logo192.png"
             },
-            thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=600&fit=crop",
-            badge: "LIVE",
-            category: "live"
+            thumbnail: thumbnailImages[2],
+            isNew: false,
+            postedDate: "1週間前"
         },
-        {
-            id: 7,
-            title: "Live Stream",
-            subtitle: "Active Now",
-            duration: "45:56",
-            likes: 405,
-            bookmarks: 375,
-            user: {
-                name: "Miu",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
-            },
-            thumbnail: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face",
-            badge: "LIVE",
-            category: "live"
-        },
-        {
-            id: 8,
-            title: "Live Stream",
-            subtitle: "Active Now",
-            duration: "45:56",
-            likes: 405,
-            bookmarks: 375,
-            user: {
-                name: "Miu",
-                avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face"
-            },
-            thumbnail: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
-            badge: "LIVE",
-            category: "live"
-        },
-
     ];
 
-    // すべての投稿を表示
     const filteredPosts = posts;
 
     const containerVariants = {
@@ -227,169 +188,121 @@ const Ranking = () => {
     };
 
     return (
-        <div className="bg-gradient-to-br from-pink-50 via-white to-rose-50">
+        <div className="mb-12">
             {/* Header */}
-            <motion.header
-                initial={{ y: -50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-pink-100 shadow-sm"
-            >
-                <div className="max-w-6xl mx-auto px-4 py-4">
-                    <div className="flex items-center gap-3">
-                        {/* <h1 className="text-2xl font-bold bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-text text-transparent">
-                            Ranking
-                        </h1> */}
-                        <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center">
-                            <Crown className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
-                            総合ランキング
-                        </h2>
-                    </div>
-                </div>
-            </motion.header>
-
-            {/* Filter Tabs */}
-
-            {/* Posts Grid */}
-            <div className="max-w-6xl mx-auto px-4 pb-8">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key="all"
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        className="grid grid-cols-2 gap-2 px-1"
-                    >
-                        {filteredPosts.map((post, index) => (
-                            <div key={post.id} className="flex flex-col">
-                                {/* 画像部分 - 正方形のカード */}
-                                <motion.div
-                                    variants={itemVariants}
-                                    whileHover={{ y: -5, scale: 1.02 }}
-                                    className="bg-white rounded-lg shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow aspect-square flex items-center justify-center relative"
-                                    style={{
-                                        background: post.type === 'video' 
-                                            ? 'linear-gradient(135deg, #ec4899, #8b5cf6)' 
-                                            : 'linear-gradient(135deg, #3b82f6, #6366f1)'
-                                    }}
-                                    onClick={() => handleVideoClick(post)}
-                                >
-                                    {/* OnlyU Logo - 中央配置 */}
-                                    <div className="text-white text-center">
-                                        <div className="flex flex-col items-center justify-center h-full">
-                                            {/* ハートアイコン */}
-                                            <div className="relative mb-3">
-                                                <div className="w-10 h-10 border-2 border-white rounded-full flex items-center justify-center">
-                                                    <div className="w-3 h-3 bg-white rounded-full"></div>
-                                                </div>
-                                                <div className="absolute -right-2 w-10 h-10 border-2 border-white rounded-full flex items-center justify-center">
-                                                    <div className="w-3 h-3 bg-white rounded-full"></div>
-                                                </div>
-                                            </div>
-                                            {/* OnlyU テキスト */}
-                                            <div className="text-white">
-                                                <span className="text-3xl font-bold">OnlyU</span>
-                                            </div>
-                                            {/* 動画/画像の種類表示 */}
-                                            <div className="text-sm mt-2 opacity-90">
-                                                {post.type === 'video' ? '動画' : '画像'}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    {/* ランキングバッジ */}
-                                    <div className="absolute top-2 right-2 bg-black/70 text-white text-xs font-bold px-2 py-1 rounded-full">
-                                        {index + 1}位
-                                    </div>
-                                    
-                                    {/* 新着バッジ */}
-                                    <div className="absolute top-2 left-2 bg-pink-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                                        新着
-                                    </div>
-                                    
-                                    {/* 動画時間表示 */}
-                                    {post.type === 'video' && (
-                                        <div className="absolute bottom-3 right-3 text-white text-sm bg-black/50 px-2 py-1 rounded">
-                                            {post.duration || '2:00:00'}
-                                        </div>
-                                    )}
-                                </motion.div>
-
-                                {/* カードの下のコンテンツ */}
-                                <div className="mt-3 space-y-2">
-                                    {/* タイトル */}
-                                    <h3 className="text-sm font-medium line-clamp-2 leading-tight text-gray-800">
-                                        {post.title}
-                                    </h3>
-
-                                    {/* クリエイター情報 - クリックでアカウントに遷移 */}
-                                    <div 
-                                        className="flex items-center cursor-pointer"
-                                        onClick={() => handleAccountClick(post)}
-                                    >
-                                        <img
-                                            src={post.user.avatar}
-                                            alt={post.user.name}
-                                            className="w-5 h-5 rounded-full mr-2"
-                                        />
-                                        <div className="flex flex-col">
-                                            <span className="text-sm text-gray-600 truncate">{post.user.name}</span>
-                                            <span className="text-xs text-gray-400">
-                                                {post.createdAt ? 
-                                                    new Date(post.createdAt).toLocaleDateString('ja-JP', { 
-                                                        month: 'short', 
-                                                        day: 'numeric' 
-                                                    }) + '前' 
-                                                    : '1日前'
-                                                }
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* 統計情報 */}
-                                    <div className="flex items-center space-x-4">
-                                        <div 
-                                            className="flex items-center space-x-1 cursor-pointer hover:bg-gray-100 p-1 rounded"
-                                            onClick={(e) => handleLikeClick(post.id, e)}
-                                        >
-                                            <Heart 
-                                                size={16} 
-                                                className={`${localLikedPosts.has(post.id) ? 'text-red-500 fill-current' : 'text-pink-500'}`} 
-                                            />
-                                            <span className="text-sm text-gray-600">{post.likes}</span>
-                                        </div>
-                                        <div 
-                                            className="flex items-center space-x-1 cursor-pointer hover:bg-gray-100 p-1 rounded"
-                                            onClick={(e) => handleSaveClick(post.id, e)}
-                                        >
-                                            <Bookmark 
-                                                size={16} 
-                                                className={`${localSavedPosts.has(post.id) ? 'text-blue-500 fill-current' : 'text-pink-500'}`} 
-                                            />
-                                            <span className="text-sm text-gray-600">{post.bookmarks}</span>
-                                        </div>
-                                        <div className="flex items-center space-x-1">
-                                            <MessageCircle size={16} className="text-pink-500" />
-                                            <span className="text-sm text-gray-600">{post.comments || 0}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </motion.div>
-                </AnimatePresence>
-
-                {filteredPosts.length === 0 && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-center py-12"
-                    >
-                        <div className="text-6xl mb-4">💕</div>
-                        <p className="text-gray-500 text-lg">コンテンツがありません</p>
-                    </motion.div>
-                )}
+            <div className="mb-6">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <Crown className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
+                    総合ランキング
+                </h2>
             </div>
 
+            {/* Posts Grid */}
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key="all"
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="grid grid-cols-2 gap-4"
+                >
+                    {filteredPosts.map((post, index) => (
+                        <motion.div
+                            key={post.id}
+                            variants={itemVariants}
+                            whileHover={{ y: -4 }}
+                            className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer"
+                            onClick={() => handleVideoClick(post)}
+                            data-testid={`ranking-card-${post.id}`}
+                        >
+                            {/* サムネイル */}
+                            <div className="relative aspect-video overflow-hidden">
+                                <img
+                                    src={post.thumbnail}
+                                    alt={post.title}
+                                    className="w-full h-full object-cover"
+                                />
+                                
+                                {/* ランキングバッジ */}
+                                <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                                    <Crown className="w-4 h-4 text-white" />
+                                </div>
+                                
+                                {/* NEWバッジ */}
+                                {post.isNew && (
+                                    <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                        NEW
+                                    </div>
+                                )}
+                                
+                                {/* 動画時間 */}
+                                <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
+                                    {post.duration}
+                                </div>
+                            </div>
+
+                            {/* カード情報 */}
+                            <div className="p-3">
+                                {/* タイトル */}
+                                <h3 className="text-sm font-medium line-clamp-2 mb-2 text-gray-800 leading-snug">
+                                    {post.title}
+                                </h3>
+
+                                {/* クリエイター情報 */}
+                                <div 
+                                    className="flex items-center mb-2"
+                                    onClick={(e) => handleAccountClick(post, e)}
+                                >
+                                    <img
+                                        src={post.user.avatar}
+                                        alt={post.user.name}
+                                        className="w-6 h-6 rounded-full mr-2 object-cover"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-xs text-gray-600 truncate">{post.user.name}</p>
+                                        <p className="text-xs text-gray-400">{post.postedDate}</p>
+                                    </div>
+                                </div>
+
+                                {/* 統計情報 */}
+                                <div className="flex items-center gap-3 text-xs">
+                                    <button 
+                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                        onClick={(e) => handleLikeClick(post.id, e)}
+                                        data-testid={`like-button-${post.id}`}
+                                    >
+                                        <Heart 
+                                            className={`w-4 h-4 ${localLikedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                        />
+                                        <span className="text-gray-600">{post.likes}</span>
+                                    </button>
+                                    <button 
+                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                        onClick={(e) => handleSaveClick(post.id, e)}
+                                        data-testid={`save-button-${post.id}`}
+                                    >
+                                        <Bookmark 
+                                            className={`w-4 h-4 ${localSavedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                        />
+                                        <span className="text-gray-600">{post.bookmarks}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    ))}
+                </motion.div>
+            </AnimatePresence>
+
+            {filteredPosts.length === 0 && (
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-center py-12"
+                >
+                    <div className="text-6xl mb-4">💕</div>
+                    <p className="text-gray-500 text-lg">コンテンツがありません</p>
+                </motion.div>
+            )}
         </div>
     );
 };
