@@ -67,6 +67,32 @@ const FeaturedAdminPage = () => {
             likes: 111,
             bookmarks: 111,
             isNew: false
+        },
+        {
+            id: 5,
+            title: "Special limited edition content available now",
+            duration: "55:22",
+            user: {
+                name: "Premium Creator",
+                avatar: "/logo192.png",
+                timeAgo: "5 days ago"
+            },
+            likes: 245,
+            bookmarks: 198,
+            isNew: true
+        },
+        {
+            id: 6,
+            title: "Exclusive behind the scenes footage",
+            duration: "38:45",
+            user: {
+                name: "Studio Content",
+                avatar: "/logo192.png",
+                timeAgo: "1 week ago"
+            },
+            likes: 89,
+            bookmarks: 72,
+            isNew: false
         }
     ];
 
