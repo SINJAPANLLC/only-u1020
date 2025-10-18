@@ -216,7 +216,7 @@ const Ranking = () => {
                             data-testid={`ranking-card-${post.id}`}
                         >
                             {/* サムネイル */}
-                            <div className="relative aspect-video overflow-hidden">
+                            <div className="relative aspect-square overflow-hidden">
                                 <img
                                     src={post.thumbnail}
                                     alt={post.title}

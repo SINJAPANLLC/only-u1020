@@ -46,7 +46,7 @@ const FeaturedCreators = () => {
                         className="relative group cursor-pointer"
                         data-testid={`slider-desktop-${index}`}
                     >
-                        <div className="relative h-72 rounded-2xl overflow-hidden bg-gray-100">
+                        <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-100">
                             <img 
                                 src={image}
                                 alt={`Featured ${index + 1}`}
@@ -60,7 +60,7 @@ const FeaturedCreators = () => {
 
             {/* Mobile Slider */}
             <div className="relative md:hidden">
-                <div className="relative h-64 sm:h-72 rounded-2xl overflow-hidden">
+                <div className="relative aspect-square rounded-2xl overflow-hidden">
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={currentSlide}
