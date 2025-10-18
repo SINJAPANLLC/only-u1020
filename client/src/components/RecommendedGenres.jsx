@@ -75,17 +75,20 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
                             initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: index * 0.1 + 0.8 }}
-                            whileHover={{ scale: 1.02 }}
+                            whileHover={{ scale: 1.05, y: -5 }}
+                            whileTap={{ scale: 0.98 }}
                             onClick={() => handleGenreClick(genre.name)}
-                            className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all group aspect-square flex flex-col"
+                            className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all group aspect-square flex flex-col"
                             data-testid={`genre-card-${genre.nameKey}`}
                         >
                             {/* Thumbnail */}
                             <div className="relative flex-1 overflow-hidden">
-                                <img 
+                                <motion.img 
                                     src={imageUrl}
                                     alt={t(`genres.${genre.nameKey}`)}
                                     className="w-full h-full object-cover"
+                                    whileHover={{ scale: 1.1 }}
+                                    transition={{ duration: 0.3 }}
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                             </div>

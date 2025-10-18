@@ -234,16 +234,19 @@ const FeaturedAdminPage = () => {
                             <motion.div
                                 key={post.id}
                                 variants={itemVariants}
-                                whileHover={{ y: -4 }}
-                                className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer"
+                                whileHover={{ y: -8, scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all cursor-pointer group"
                                 data-testid={`featured-card-${post.id}`}
                             >
                                 {/* サムネイル */}
                                 <div className="relative aspect-square overflow-hidden">
-                                    <img
+                                    <motion.img
                                         src={thumbnailUrl}
                                         alt={post.title}
                                         className="w-full h-full object-cover"
+                                        whileHover={{ scale: 1.1 }}
+                                        transition={{ duration: 0.3 }}
                                     />
                                     
                                     {/* ランキングバッジ */}
@@ -257,15 +260,35 @@ const FeaturedAdminPage = () => {
                                     
                                     {/* NEWバッジ */}
                                     {post.isNew && (
-                                        <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                            NEW
-                                        </div>
+                                        <motion.div 
+                                            initial={{ scale: 0, rotate: -180 }}
+                                            animate={{ scale: 1, rotate: 0 }}
+                                            transition={{ 
+                                                type: "spring",
+                                                stiffness: 260,
+                                                damping: 20,
+                                                delay: index * 0.1 + 0.3 
+                                            }}
+                                            className="absolute top-2 right-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg"
+                                        >
+                                            <motion.span
+                                                animate={{ scale: [1, 1.1, 1] }}
+                                                transition={{ duration: 2, repeat: Infinity }}
+                                            >
+                                                NEW
+                                            </motion.span>
+                                        </motion.div>
                                     )}
                                     
                                     {/* 動画時間 */}
-                                    <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
+                                    <motion.div 
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: index * 0.1 + 0.4 }}
+                                        className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-white text-xs px-2 py-1 rounded font-semibold"
+                                    >
                                         {post.duration}
-                                    </div>
+                                    </motion.div>
                                 </div>
 
                                 {/* カード情報 */}
