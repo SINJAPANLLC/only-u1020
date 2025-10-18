@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Camera, Bookmark, Heart, Eye } from 'lucide-react';
+import { ShoppingBag, BookmarkCheck, HeartHandshake, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -11,28 +11,36 @@ const PostLibrary = ({ likedItems }) => {
     const { t } = useTranslation();
     const postStats = [
         {
-            icon: Camera,
+            icon: ShoppingBag,
             label: t("postLibrary.purchased"),
             count: 0,
-            key: 'purchased'
+            key: 'purchased',
+            gradient: 'from-blue-500 to-cyan-500',
+            iconColor: 'text-blue-600'
         },
         {
-            icon: Bookmark,
+            icon: BookmarkCheck,
             label: t("postLibrary.saved"),
             count: 0,
-            key: 'saved'
+            key: 'saved',
+            gradient: 'from-purple-500 to-pink-500',
+            iconColor: 'text-purple-600'
         },
         {
-            icon: Heart,
+            icon: HeartHandshake,
             label: t("postLibrary.liked"),
             count: likedItems.size,
-            key: 'liked'
+            key: 'liked',
+            gradient: 'from-pink-500 to-rose-500',
+            iconColor: 'text-pink-600'
         },
         {
-            icon: Eye,
+            icon: History,
             label: t("postLibrary.viewingHistory"),
             count: 0,
-            key: 'viewingHistory'
+            key: 'viewingHistory',
+            gradient: 'from-orange-500 to-amber-500',
+            iconColor: 'text-orange-600'
         }
     ];
 
@@ -54,7 +62,7 @@ const PostLibrary = ({ likedItems }) => {
             className="mb-8 sm:mb-12"
         >
             <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center">
-                <Camera className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
                 {t('postLibrary.title')}
             </h2>
 
@@ -65,12 +73,13 @@ const PostLibrary = ({ likedItems }) => {
                     return (
                         <motion.div
                             key={stat.label}
+                            data-testid={`post-stat-${stat.key}`}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 + 0.6 }}
                             whileHover={{ scale: 1.05, y: -5 }}
                             whileTap={{ scale: 0.95 }}
-                            className="bg-white/80 backdrop-blur-sm rounded-xl p-3 text-center border border-gray-200/50 hover:bg-white transition-all shadow-sm hover:shadow-md group cursor-pointer"
+                            className="bg-white rounded-xl p-3 text-center border border-gray-100 hover:border-gray-200 transition-all shadow-sm hover:shadow-lg group cursor-pointer"
                             onClick={() => handleNavigation(stat.key, stat.label)}
                             role="button"
                             tabIndex={0}
@@ -82,19 +91,13 @@ const PostLibrary = ({ likedItems }) => {
                             }}
                         >
                             <motion.div
-                                whileHover={{ rotate: 15 }}
-                                className={`w-8 h-8 mx-auto mb-2 rounded-full flex items-center justify-center ${stat.label === 'Liked'
-                                    ? 'bg-pink-100 text-pink-600'
-                                    : 'bg-gray-100 text-gray-600'
-                                    } group-hover:scale-110 transition-transform`}
+                                whileHover={{ scale: 1.1 }}
+                                className={`w-10 h-10 mx-auto mb-2 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-md group-hover:shadow-lg transition-all`}
                             >
-                                <IconComponent className="w-4 h-4" />
+                                <IconComponent className="w-5 h-5 text-white" strokeWidth={2.5} />
                             </motion.div>
-                            <p className="text-xs font-medium text-gray-800 mb-1">{stat.label}</p>
-                            <p className={`text-lg font-bold ${stat.label === 'Liked' && stat.count > 0
-                                ? 'text-pink-600'
-                                : 'text-gray-400'
-                                }`}>
+                            <p className="text-xs font-medium text-gray-700 mb-1 line-clamp-2">{stat.label}</p>
+                            <p className={`text-lg font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
                                 {stat.count}
                             </p>
                         </motion.div>
@@ -109,13 +112,14 @@ const PostLibrary = ({ likedItems }) => {
                     return (
                         <motion.div
                             key={stat.label}
+                            data-testid={`post-stat-${stat.key}`}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 + 0.6 }}
                             whileHover={{ scale: 1.05, y: -5 }}
                             whileTap={{ scale: 0.95 }}
-                            className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-gray-200/50 hover:bg-white transition-all shadow-sm hover:shadow-md group cursor-pointer"
-                            onClick={() => handleNavigation(stat.key)}
+                            className="bg-white rounded-2xl p-6 text-center border border-gray-100 hover:border-gray-200 transition-all shadow-sm hover:shadow-xl group cursor-pointer"
+                            onClick={() => handleNavigation(stat.key, stat.label)}
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {
@@ -126,19 +130,13 @@ const PostLibrary = ({ likedItems }) => {
                             }}
                         >
                             <motion.div
-                                whileHover={{ rotate: 15 }}
-                                className={`w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center ${stat.label === 'Liked'
-                                    ? 'bg-pink-100 text-pink-600'
-                                    : 'bg-gray-100 text-gray-600'
-                                    } group-hover:scale-110 transition-transform`}
+                                whileHover={{ scale: 1.1 }}
+                                className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-lg group-hover:shadow-xl transition-all`}
                             >
-                                <IconComponent className="w-6 h-6" />
+                                <IconComponent className="w-8 h-8 text-white" strokeWidth={2.5} />
                             </motion.div>
-                            <p className="text-sm font-medium text-gray-800 mb-1">{stat.label}</p>
-                            <p className={`text-2xl font-bold ${stat.label === 'Liked' && stat.count > 0
-                                ? 'text-pink-600'
-                                : 'text-gray-400'
-                                }`}>
+                            <p className="text-sm font-medium text-gray-700 mb-2">{stat.label}</p>
+                            <p className={`text-3xl font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
                                 {stat.count}
                             </p>
                         </motion.div>
