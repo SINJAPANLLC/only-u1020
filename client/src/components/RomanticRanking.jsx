@@ -224,8 +224,8 @@ const Ranking = () => {
                                 />
                                 
                                 {/* ランキングバッジ */}
-                                <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                                    <Crown className="w-4 h-4 text-white" />
+                                <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg">
+                                    <span className="text-white font-bold text-sm">{index + 1}</span>
                                 </div>
                                 
                                 {/* NEWバッジ */}
