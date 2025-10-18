@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Hash, Triangle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Hash, Triangle, Search, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigation from '../BottomNavigation';
 
@@ -66,102 +66,231 @@ const SearchPage = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.3 }}
-            className="min-h-screen bg-white flex flex-col"
+            className="min-h-screen bg-gradient-to-b from-gray-50 to-white flex flex-col pb-20"
         >
             {/* Header with back and search input */}
-            <div className="flex items-center p-3 border-b border-gray-200">
-                <button onClick={() => navigate(-1)} className="text-pink-600 mr-2">
-                    <ArrowLeft size={24} />
-                </button>
-                <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="検索キーワードを入力してください"
-                    className="flex-grow border border-pink-600 rounded-lg py-1 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                />
-                {searchTerm && (
-                    <button onClick={() => setSearchTerm('')} className="ml-2 text-gray-400 hover:text-pink-600">
-                        ✕
-                    </button>
-                )}
+            <div className="flex items-center p-4 border-b border-gray-200 bg-white/95 backdrop-blur-md sticky top-0 z-10 shadow-sm">
+                <motion.button 
+                    onClick={() => navigate(-1)} 
+                    className="text-pink-600 mr-3 p-2 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all"
+                    whileHover={{ scale: 1.1, rotate: -10 }}
+                    whileTap={{ scale: 0.9 }}
+                >
+                    <ArrowLeft size={24} strokeWidth={2.5} />
+                </motion.button>
+                <div className="relative flex-grow">
+                    <motion.div
+                        className="absolute left-3 top-1/2 transform -translate-y-1/2 text-pink-500"
+                        animate={{ 
+                            rotate: [0, 10, -10, 0],
+                            scale: [1, 1.1, 1]
+                        }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        <Search size={20} strokeWidth={2.5} />
+                    </motion.div>
+                    <input
+                        type="text"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder="検索キーワードを入力してください"
+                        className="w-full pl-10 pr-10 py-2.5 border-2 border-pink-300 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition-all font-medium"
+                        data-testid="input-search"
+                    />
+                    {searchTerm && (
+                        <motion.button 
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            onClick={() => setSearchTerm('')} 
+                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-pink-600 font-bold text-lg"
+                            whileHover={{ scale: 1.2, rotate: 90 }}
+                            whileTap={{ scale: 0.9 }}
+                        >
+                            ✕
+                        </motion.button>
+                    )}
+                </div>
             </div>
 
             {/* Search results sections */}
             <div className="flex-grow p-4 overflow-auto">
 
                 {/* Free word search */}
-                {searchTerm && (
-                    <div className="mb-6">
-                        <h3 className="font-semibold mb-2">フリーワード検索</h3>
-                        <div 
-                            className="flex items-center space-x-2 text-pink-600 cursor-pointer hover:bg-pink-50 p-2 rounded-lg transition-colors"
-                            onClick={handleFreeWordSearch}
+                <AnimatePresence>
+                    {searchTerm && (
+                        <motion.div 
+                            className="mb-6"
+                            initial={{ opacity: 0, y: -20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
                         >
-                            <Triangle className="w-5 h-5" />
-                            <span className="italic">{`"${searchTerm}"`}</span>
-                        </div>
-                    </div>
-                )}
+                            <motion.h3 
+                                className="font-bold text-lg bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3"
+                                animate={{ opacity: [0.8, 1, 0.8] }}
+                                transition={{ duration: 2, repeat: Infinity }}
+                            >
+                                フリーワード検索
+                            </motion.h3>
+                            <motion.div 
+                                className="flex items-center space-x-3 bg-gradient-to-r from-pink-50 to-rose-50 border-2 border-pink-300 cursor-pointer p-3 rounded-xl shadow-sm"
+                                onClick={handleFreeWordSearch}
+                                whileHover={{ scale: 1.02, x: 5 }}
+                                whileTap={{ scale: 0.98 }}
+                                data-testid="button-search-freeword"
+                            >
+                                <motion.div
+                                    animate={{ 
+                                        rotate: [0, 360],
+                                        scale: [1, 1.2, 1]
+                                    }}
+                                    transition={{ duration: 2, repeat: Infinity }}
+                                >
+                                    <Sparkles className="w-5 h-5 text-pink-600" strokeWidth={2.5} />
+                                </motion.div>
+                                <span className="font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent italic">{`"${searchTerm}"`}</span>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {/* Genre */}
-                <div className="mb-6">
-                    <h3 className="font-semibold mb-2">ジャンル</h3>
-                    {dummyData.genres.map((genre) => (
-                        <div 
+                <motion.div 
+                    className="mb-6"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 }}
+                >
+                    <motion.h3 
+                        className="font-bold text-lg bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3"
+                        animate={{ opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
+                        ジャンル
+                    </motion.h3>
+                    {dummyData.genres.map((genre, index) => (
+                        <motion.div 
                             key={genre.id} 
-                            className="flex items-center space-x-3 mb-3 cursor-pointer hover:bg-pink-50 p-2 rounded-lg transition-colors"
+                            className="flex items-center space-x-3 mb-3 cursor-pointer bg-gradient-to-r from-pink-50/50 to-rose-50/50 border border-pink-200 p-3 rounded-xl shadow-sm hover:border-pink-400 transition-all"
                             onClick={() => handleGenreClick(genre.label)}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.2 + index * 0.05 }}
+                            whileHover={{ scale: 1.02, x: 5 }}
+                            whileTap={{ scale: 0.98 }}
+                            data-testid={`button-genre-${genre.id}`}
                         >
-                            <Triangle className="w-6 h-6 text-pink-300 bg-pink-100 rounded-full p-1" />
-                            <span>{genre.label}</span>
-                        </div>
+                            <motion.div
+                                className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-md"
+                                animate={{ 
+                                    rotate: [0, 5, -5, 0],
+                                    scale: [1, 1.05, 1]
+                                }}
+                                transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
+                            >
+                                <Triangle className="w-5 h-5 text-white" strokeWidth={2.5} />
+                            </motion.div>
+                            <span className="font-bold text-gray-800">{genre.label}</span>
+                        </motion.div>
                     ))}
-                </div>
+                </motion.div>
 
                 {/* Tags */}
-                <div className="mb-6">
-                    <h3 className="font-semibold mb-2">タグ</h3>
-                    {dummyData.tags.map((tag) => (
-                        <div 
+                <motion.div 
+                    className="mb-6"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 }}
+                >
+                    <motion.h3 
+                        className="font-bold text-lg bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3"
+                        animate={{ opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
+                        タグ
+                    </motion.h3>
+                    {dummyData.tags.map((tag, index) => (
+                        <motion.div 
                             key={tag.id} 
-                            className="flex items-center space-x-3 mb-3 cursor-pointer hover:bg-pink-50 p-2 rounded-lg transition-colors"
+                            className="flex items-center space-x-3 mb-3 cursor-pointer bg-gradient-to-r from-purple-50/50 to-pink-50/50 border border-purple-200 p-3 rounded-xl shadow-sm hover:border-pink-400 transition-all"
                             onClick={() => handleTagClick(tag.label)}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.4 + index * 0.05 }}
+                            whileHover={{ scale: 1.02, x: 5 }}
+                            whileTap={{ scale: 0.98 }}
+                            data-testid={`button-tag-${tag.id}`}
                         >
-                            <Hash className="w-6 h-6 text-pink-300 bg-pink-100 rounded-full p-1" />
-                            <span>{tag.label}</span>
-                        </div>
+                            <motion.div
+                                className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-md"
+                                animate={{ 
+                                    rotate: [0, -5, 5, 0],
+                                    scale: [1, 1.05, 1]
+                                }}
+                                transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
+                            >
+                                <Hash className="w-5 h-5 text-white" strokeWidth={2.5} />
+                            </motion.div>
+                            <span className="font-bold text-gray-800">{tag.label}</span>
+                        </motion.div>
                     ))}
-                </div>
+                </motion.div>
 
                 {/* Creator */}
-                <div className="mb-6">
-                    <h3 className="font-semibold mb-2">クリエイター</h3>
-                    {dummyData.creators.map((creator) => (
-                        <div 
+                <motion.div 
+                    className="mb-6"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.5 }}
+                >
+                    <motion.h3 
+                        className="font-bold text-lg bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3"
+                        animate={{ opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
+                        クリエイター
+                    </motion.h3>
+                    {dummyData.creators.map((creator, index) => (
+                        <motion.div 
                             key={creator.id} 
-                            className="flex items-center space-x-4 mb-4 cursor-pointer hover:bg-pink-50 p-2 rounded-lg transition-colors"
+                            className="flex items-center space-x-4 mb-4 cursor-pointer bg-gradient-to-r from-blue-50/50 to-pink-50/50 border-2 border-blue-200 p-3 rounded-xl shadow-sm hover:border-pink-400 transition-all"
                             onClick={() => handleCreatorClick(creator.id)}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.6 + index * 0.05 }}
+                            whileHover={{ scale: 1.02, x: 5 }}
+                            whileTap={{ scale: 0.98 }}
+                            data-testid={`button-creator-${creator.id}`}
                         >
-                            <img
-                                src={creator.avatar}
-                                alt={creator.name}
-                                className="w-10 h-10 rounded-full object-cover"
-                            />
-                            <div>
+                            <div className="relative w-12 h-12 rounded-full overflow-hidden shadow-lg">
+                                <motion.img
+                                    src={creator.avatar}
+                                    alt={creator.name}
+                                    className="w-full h-full object-cover"
+                                    animate={{
+                                        scale: [1, 1.1, 1],
+                                    }}
+                                    transition={{
+                                        duration: 8,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-pink-500/20 to-transparent" />
+                            </div>
+                            <div className="flex-1">
                                 <div className="flex items-center space-x-1">
-                                    <span className="text-pink-600 text-lg font-semibold truncate max-w-xs">
+                                    <span className="font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent truncate max-w-xs">
                                         {creator.name}
                                     </span>
                                 </div>
-                                <p className="text-gray-500 text-xs">
+                                <p className="text-gray-600 text-xs font-medium">
                                     {creator.followers} フォロワー &nbsp;|&nbsp; {creator.posts} 投稿
                                 </p>
                             </div>
-                        </div>
+                        </motion.div>
                     ))}
-                </div>
+                </motion.div>
 
             </div>
             <BottomNavigation />
