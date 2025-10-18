@@ -76,16 +76,8 @@ const CreatorPage = () => {
 
     // ランキングバッジの色を取得
     const getRankBadgeColor = (rank) => {
-        switch (rank) {
-            case 1:
-                return "bg-gradient-to-br from-yellow-400 to-yellow-500 text-white"; // 金色
-            case 2:
-                return "bg-gradient-to-br from-gray-300 to-gray-400 text-white"; // 銀色
-            case 3:
-                return "bg-gradient-to-br from-orange-400 to-orange-500 text-white"; // 銅色
-            default:
-                return "bg-gray-200 text-gray-600"; // その他
-        }
+        // すべてピンクのグラデーション
+        return "bg-gradient-to-br from-pink-400 to-pink-600 text-white";
     };
 
     const containerVariants = {
