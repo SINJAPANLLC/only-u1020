@@ -1,5 +1,5 @@
 import ReactDOM from 'react-dom/client';
-import './i18n';
+import './i18n/index.jsx';
 import './index.css';
 import App from './App.jsx';
 

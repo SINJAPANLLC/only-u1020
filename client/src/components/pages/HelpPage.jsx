@@ -343,12 +343,12 @@ const HelpPage = () => {
             
             <div className="border-l-4 border-blue-500 pl-4">
               <h3 className="font-medium text-gray-900">Q. 支払い方法を変更するには？</h3>
-              <p className="text-sm text-gray-600 mt-1">A. 設定 > 支払い方法から変更できます。</p>
+              <p className="text-sm text-gray-600 mt-1">A. 設定 {'>'} 支払い方法から変更できます。</p>
             </div>
             
             <div className="border-l-4 border-green-500 pl-4">
               <h3 className="font-medium text-gray-900">Q. 通知が届きません</h3>
-              <p className="text-sm text-gray-600 mt-1">A. 設定 > メール通知設定で通知が有効になっているか確認してください。</p>
+              <p className="text-sm text-gray-600 mt-1">A. 設定 {'>'} メール通知設定で通知が有効になっているか確認してください。</p>
             </div>
           </div>
         </div>
