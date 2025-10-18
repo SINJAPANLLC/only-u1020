@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft,
     ChevronRight,
@@ -148,130 +149,235 @@ const NotificationPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white pb-20">
             {/* Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center z-10">
-                <button 
+            <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-200 p-4 flex items-center z-10 shadow-sm">
+                <motion.button 
                     onClick={() => navigate(-1)} 
-                    className="text-pink-600 mr-4"
+                    className="text-pink-600 mr-4 p-2 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all"
+                    whileHover={{ scale: 1.1, rotate: -10 }}
+                    whileTap={{ scale: 0.9 }}
                 >
-                    <ArrowLeft size={24} />
-                </button>
+                    <ArrowLeft size={24} strokeWidth={2.5} />
+                </motion.button>
                 <div className="flex items-center flex-1">
-                    <Bell className="w-6 h-6 text-gray-700 mr-2" />
-                    <h1 className="text-lg font-semibold text-gray-900">お知らせ</h1>
+                    <motion.div
+                        animate={{ 
+                            rotate: [0, -10, 10, -10, 0],
+                            scale: [1, 1.1, 1]
+                        }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        <Bell className="w-6 h-6 text-pink-500 mr-2" strokeWidth={2.5} />
+                    </motion.div>
+                    <motion.h1 
+                        className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                        animate={{ opacity: [0.8, 1, 0.8] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        お知らせ
+                    </motion.h1>
                 </div>
-                <div className="text-sm text-gray-500">
+                <motion.div 
+                    className="text-sm font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                >
                     {currentPage + 1} / {notificationPages.length}
-                </div>
+                </motion.div>
             </div>
 
             <div className="p-4">
                 {/* お知らせ一覧 */}
                 <div className="mb-6">
-                    <h2 className="text-lg font-semibold text-gray-900 mb-4">お知らせ一覧</h2>
+                    <motion.h2 
+                        className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-4"
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                    >
+                        お知らせ一覧
+                    </motion.h2>
                     <div className="space-y-3">
                         {notificationPages.map((page, index) => (
-                            <div
+                            <motion.div
                                 key={page.id}
                                 onClick={() => setCurrentPage(index)}
-                                className={`p-4 border rounded-xl cursor-pointer transition-colors ${
+                                className={`p-4 border-2 rounded-xl cursor-pointer transition-all shadow-sm ${
                                     currentPage === index 
-                                        ? 'border-pink-500 bg-pink-50' 
-                                        : 'border-gray-200 hover:border-gray-300'
+                                        ? 'border-pink-500 bg-gradient-to-r from-pink-50 to-rose-50' 
+                                        : 'border-gray-200 hover:border-pink-300'
                                 }`}
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.1 }}
+                                whileHover={{ scale: 1.02, x: 5 }}
+                                whileTap={{ scale: 0.98 }}
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center space-x-3">
-                                        <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-                                            {React.createElement(page.notices[0].icon, { className: "w-5 h-5 text-gray-600" })}
-                                        </div>
+                                        <motion.div 
+                                            className={`w-11 h-11 rounded-full flex items-center justify-center shadow-md ${
+                                                currentPage === index 
+                                                    ? 'bg-gradient-to-br from-pink-400 to-pink-600' 
+                                                    : 'bg-gray-100'
+                                            }`}
+                                            animate={currentPage === index ? {
+                                                rotate: [0, -5, 5, -5, 0],
+                                                scale: [1, 1.05, 1]
+                                            } : {}}
+                                            transition={{ duration: 2, repeat: Infinity }}
+                                        >
+                                            {React.createElement(page.notices[0].icon, { 
+                                                className: `w-5 h-5 ${currentPage === index ? 'text-white' : 'text-gray-600'}`,
+                                                strokeWidth: 2.5
+                                            })}
+                                        </motion.div>
                                         <div>
-                                            <h3 className="font-semibold text-gray-900">{page.title}</h3>
-                                            <p className="text-sm text-gray-500">
+                                            <h3 className={`font-bold ${
+                                                currentPage === index 
+                                                    ? 'bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent' 
+                                                    : 'text-gray-900'
+                                            }`}>
+                                                {page.title}
+                                            </h3>
+                                            <p className="text-sm font-medium text-gray-600">
                                                 {page.notices.length}件のお知らせ
                                             </p>
                                         </div>
                                     </div>
-                                    <ChevronRight className="w-5 h-5 text-gray-400" />
+                                    <motion.div
+                                        animate={{ x: [0, 5, 0] }}
+                                        transition={{ duration: 1.5, repeat: Infinity }}
+                                    >
+                                        <ChevronRight className="w-5 h-5 text-pink-400" strokeWidth={2.5} />
+                                    </motion.div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 </div>
 
                 {/* 現在のお知らせ詳細 */}
-                <div className="bg-white border border-gray-200 rounded-xl p-6">
-                    <div className="mb-6">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                            {currentNotification.title}
-                        </h2>
-                        <div className="flex flex-wrap gap-2">
-                            {currentNotification.notices.map((notice) => (
-                                <div key={notice.id} className="flex items-center space-x-2 px-3 py-1 bg-gray-100 rounded-full">
-                                    {React.createElement(notice.icon, { className: "w-4 h-4 text-gray-600" })}
-                                    <span className="text-sm text-gray-700">{notice.title}</span>
-                                </div>
-                            ))}
+                <AnimatePresence mode="wait">
+                    <motion.div 
+                        key={currentPage}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                        className="bg-white border-2 border-pink-200 rounded-xl p-6 shadow-lg"
+                    >
+                        <div className="mb-6">
+                            <motion.h2 
+                                className="text-xl font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent mb-3"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ delay: 0.2 }}
+                            >
+                                {currentNotification.title}
+                            </motion.h2>
+                            <div className="flex flex-wrap gap-2">
+                                {currentNotification.notices.map((notice, idx) => (
+                                    <motion.div 
+                                        key={notice.id} 
+                                        className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200 rounded-full shadow-sm"
+                                        initial={{ scale: 0 }}
+                                        animate={{ scale: 1 }}
+                                        transition={{ delay: 0.3 + idx * 0.1 }}
+                                        whileHover={{ scale: 1.05 }}
+                                    >
+                                        {React.createElement(notice.icon, { className: "w-4 h-4 text-pink-600", strokeWidth: 2.5 })}
+                                        <span className="text-sm font-medium text-pink-700">{notice.title}</span>
+                                    </motion.div>
+                                ))}
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="prose prose-sm max-w-none">
-                        <p className="text-gray-700 mb-4 font-medium">
-                            {currentNotification.content.greeting}
-                        </p>
-                        
-                        <div className="space-y-2">
-                            {currentNotification.content.mainContent.map((line, index) => (
-                                <p key={index} className={`text-gray-700 ${
-                                    line.startsWith('【') || line.startsWith('・') 
-                                        ? 'font-semibold text-gray-900' 
-                                        : line === '' 
-                                            ? 'h-4' 
-                                            : ''
-                                }`}>
-                                    {line}
-                                </p>
-                            ))}
-                        </div>
-
-                        <div className="mt-6 pt-4 border-t border-gray-200">
-                            <p className="text-sm text-gray-500 text-right">
-                                {currentNotification.content.footer}
+                        <motion.div 
+                            className="prose prose-sm max-w-none"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.4 }}
+                        >
+                            <p className="text-gray-800 mb-4 font-bold">
+                                {currentNotification.content.greeting}
                             </p>
-                        </div>
-                    </div>
-                </div>
+                            
+                            <div className="space-y-2">
+                                {currentNotification.content.mainContent.map((line, index) => (
+                                    <motion.p 
+                                        key={index} 
+                                        className={`text-gray-700 ${
+                                            line.startsWith('【') || line.startsWith('・') 
+                                                ? 'font-bold text-pink-700' 
+                                                : line === '' 
+                                                    ? 'h-4' 
+                                                    : 'font-medium'
+                                        }`}
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{ delay: 0.5 + index * 0.03 }}
+                                    >
+                                        {line}
+                                    </motion.p>
+                                ))}
+                            </div>
+
+                            <motion.div 
+                                className="mt-6 pt-4 border-t-2 border-pink-200"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ delay: 1 }}
+                            >
+                                <p className="text-sm font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent text-right">
+                                    {currentNotification.content.footer}
+                                </p>
+                            </motion.div>
+                        </motion.div>
+                    </motion.div>
+                </AnimatePresence>
 
                 {/* ページネーション */}
                 <div className="flex justify-between items-center mt-6">
-                    <button
+                    <motion.button
                         onClick={prevPage}
                         disabled={currentPage === 0}
-                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                        className="px-5 py-2.5 bg-gradient-to-br from-pink-400 to-pink-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg disabled:from-gray-200 disabled:to-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed transition-all"
+                        whileHover={currentPage !== 0 ? { scale: 1.05 } : {}}
+                        whileTap={currentPage !== 0 ? { scale: 0.95 } : {}}
                     >
                         前へ
-                    </button>
+                    </motion.button>
                     
                     <div className="flex space-x-2">
                         {notificationPages.map((_, index) => (
-                            <button
+                            <motion.button
                                 key={index}
                                 onClick={() => setCurrentPage(index)}
-                                className={`w-3 h-3 rounded-full transition-colors ${
-                                    currentPage === index ? 'bg-pink-500' : 'bg-gray-300'
+                                className={`rounded-full transition-all ${
+                                    currentPage === index 
+                                        ? 'w-8 h-3 bg-gradient-to-r from-pink-400 to-pink-600 shadow-md' 
+                                        : 'w-3 h-3 bg-gray-300'
                                 }`}
+                                whileHover={{ scale: 1.2 }}
+                                whileTap={{ scale: 0.9 }}
+                                animate={currentPage === index ? {
+                                    scale: [1, 1.1, 1]
+                                } : {}}
+                                transition={{ duration: 2, repeat: Infinity }}
                             />
                         ))}
                     </div>
                     
-                    <button
+                    <motion.button
                         onClick={nextPage}
                         disabled={currentPage === notificationPages.length - 1}
-                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                        className="px-5 py-2.5 bg-gradient-to-br from-pink-400 to-pink-600 text-white font-bold rounded-lg shadow-md hover:shadow-lg disabled:from-gray-200 disabled:to-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed transition-all"
+                        whileHover={currentPage !== notificationPages.length - 1 ? { scale: 1.05 } : {}}
+                        whileTap={currentPage !== notificationPages.length - 1 ? { scale: 0.95 } : {}}
                     >
                         次へ
-                    </button>
+                    </motion.button>
                 </div>
             </div>
 
