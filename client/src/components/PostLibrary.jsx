@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, BookmarkCheck, HeartHandshake, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -11,7 +11,7 @@ const PostLibrary = ({ likedItems }) => {
     const { t } = useTranslation();
     const postStats = [
         {
-            number: 1,
+            icon: ShoppingBag,
             label: t("postLibrary.purchased"),
             count: 0,
             key: 'purchased',
@@ -19,7 +19,7 @@ const PostLibrary = ({ likedItems }) => {
             iconColor: 'text-pink-600'
         },
         {
-            number: 2,
+            icon: BookmarkCheck,
             label: t("postLibrary.saved"),
             count: 0,
             key: 'saved',
@@ -27,7 +27,7 @@ const PostLibrary = ({ likedItems }) => {
             iconColor: 'text-pink-600'
         },
         {
-            number: 3,
+            icon: HeartHandshake,
             label: t("postLibrary.liked"),
             count: likedItems.size,
             key: 'liked',
@@ -35,7 +35,7 @@ const PostLibrary = ({ likedItems }) => {
             iconColor: 'text-pink-600'
         },
         {
-            number: 4,
+            icon: History,
             label: t("postLibrary.viewingHistory"),
             count: 0,
             key: 'viewingHistory',
@@ -69,6 +69,7 @@ const PostLibrary = ({ likedItems }) => {
             {/* Mobile View - Single Row */}
             <div className="grid grid-cols-4 gap-3 sm:gap-6 md:hidden">
                 {postStats.map((stat, index) => {
+                    const IconComponent = stat.icon;
                     return (
                         <motion.div
                             key={stat.label}
@@ -91,9 +92,9 @@ const PostLibrary = ({ likedItems }) => {
                         >
                             <motion.div
                                 whileHover={{ scale: 1.1 }}
-                                className={`w-10 h-10 mx-auto mb-2 rounded-full flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-md group-hover:shadow-lg transition-all`}
+                                className={`w-10 h-10 mx-auto mb-2 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-md group-hover:shadow-lg transition-all`}
                             >
-                                <span className="text-white font-bold text-sm">{stat.number}</span>
+                                <IconComponent className="w-5 h-5 text-white" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-xs font-medium text-gray-700 mb-1 line-clamp-2">{stat.label}</p>
                             <p className={`text-lg font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
@@ -107,6 +108,7 @@ const PostLibrary = ({ likedItems }) => {
             {/* Desktop View - Grid */}
             <div className="hidden md:grid md:grid-cols-4 gap-6">
                 {postStats.map((stat, index) => {
+                    const IconComponent = stat.icon;
                     return (
                         <motion.div
                             key={stat.label}
@@ -129,9 +131,9 @@ const PostLibrary = ({ likedItems }) => {
                         >
                             <motion.div
                                 whileHover={{ scale: 1.1 }}
-                                className={`w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-lg group-hover:shadow-xl transition-all`}
+                                className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-lg group-hover:shadow-xl transition-all`}
                             >
-                                <span className="text-white font-bold text-2xl">{stat.number}</span>
+                                <IconComponent className="w-8 h-8 text-white" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-sm font-medium text-gray-700 mb-2">{stat.label}</p>
                             <p className={`text-3xl font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
