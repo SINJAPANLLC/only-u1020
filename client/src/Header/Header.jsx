@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Search, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
 import GenderSelectionModal from './GenderModal';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -33,22 +34,30 @@ const Header = () => {
                     </div>
 
                     <div className="flex items-center space-x-2 sm:space-x-4">
-                        <button
-                            className="p-2 hover:bg-pink-50 rounded-full transition-colors relative"
+                        <motion.button
+                            whileHover={{ scale: 1.1, rotate: 15 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="p-2.5 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all relative group"
                             onClick={() => navigate('/settings/notifications')}
                             data-testid="button-notifications"
                         >
-                            <Bell className="w-5 h-5 text-gray-600" />
-                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
-                        </button>
+                            <Bell className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
+                            <motion.div 
+                                animate={{ scale: [1, 1.2, 1] }}
+                                transition={{ duration: 2, repeat: Infinity }}
+                                className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-gradient-to-br from-red-400 to-red-600 rounded-full shadow-md"
+                            ></motion.div>
+                        </motion.button>
 
-                        <button
-                            className="p-2 hover:bg-pink-50 rounded-full transition-colors"
+                        <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="p-2.5 hover:bg-gradient-to-br hover:from-pink-50 hover:to-rose-50 rounded-full transition-all group"
                             onClick={() => navigate('/search')}
                             data-testid="button-search"
                         >
-                            <Search className="w-5 h-5 text-gray-600" />
-                        </button>
+                            <Search className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
+                        </motion.button>
                     </div>
                 </div>
             </header>
