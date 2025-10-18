@@ -204,7 +204,7 @@ const CreatorPage = () => {
                         }}
                         data-testid="button-see-more-creators"
                     >
-                        <div className="relative z-10 flex items-center justify-center gap-2 text-white">
+                        <div className="relative z-10 flex items-center justify-center gap-2 text-white text-sm">
                             <span>{t('creatorPage.seeMore')}</span>
                             <motion.div
                                 animate={{ x: [0, 5, 0] }}
