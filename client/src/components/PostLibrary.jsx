@@ -15,23 +15,23 @@ const PostLibrary = ({ likedItems }) => {
             label: t("postLibrary.purchased"),
             count: 0,
             key: 'purchased',
-            gradient: 'from-blue-500 to-cyan-500',
-            iconColor: 'text-blue-600'
+            gradient: 'from-pink-400 to-pink-600',
+            iconColor: 'text-pink-600'
         },
         {
             icon: BookmarkCheck,
             label: t("postLibrary.saved"),
             count: 0,
             key: 'saved',
-            gradient: 'from-purple-500 to-pink-500',
-            iconColor: 'text-purple-600'
+            gradient: 'from-pink-500 to-rose-500',
+            iconColor: 'text-pink-600'
         },
         {
             icon: HeartHandshake,
             label: t("postLibrary.liked"),
             count: likedItems.size,
             key: 'liked',
-            gradient: 'from-pink-500 to-rose-500',
+            gradient: 'from-rose-400 to-pink-600',
             iconColor: 'text-pink-600'
         },
         {
@@ -39,8 +39,8 @@ const PostLibrary = ({ likedItems }) => {
             label: t("postLibrary.viewingHistory"),
             count: 0,
             key: 'viewingHistory',
-            gradient: 'from-orange-500 to-amber-500',
-            iconColor: 'text-orange-600'
+            gradient: 'from-pink-500 to-purple-500',
+            iconColor: 'text-pink-600'
         }
     ];
 
