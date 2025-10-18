@@ -1,5 +1,6 @@
 import React from "react";
 import { Home, Star, Crown, User, MessageCircle, Plus, BarChart3 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useUnreadMessages } from "../context/UnreadMessagesContext";
@@ -32,37 +33,97 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
     return (
         <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
             <div className="max-w-6xl mx-auto px-4">
-                <div className="flex items-center justify-between px-4 py-2">
-                    {items.map((item) => (
-                        <button
-                            key={item.key}
-                            onClick={item.onClick}
-                            className={`flex flex-col items-center p-2 transition-all duration-200 relative flex-1
-                ${active.toLowerCase() === item.key ? "text-pink-500 scale-110" : "text-gray-500"}
-                hover:text-pink-500 hover:scale-110`}
-                        >
-                            <div className="relative">
-                                <item.icon size={20} />
-                                {/* Show unread count badge for messages */}
-                                {item.key === "messages" && unreadCount > 0 && (
-                                    <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center font-medium border-2 border-white">
-                                        {unreadCount > 99 ? '99+' : unreadCount}
-                                    </div>
-                                )}
-                                {/* Show special badge for creator features */}
-                                {item.key === "create" && canCreatePosts && (
-                                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-pink-500 rounded-full border-2 border-white"></div>
-                                )}
-                                {item.key === "dashboard" && canAccessDashboard && (
-                                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-purple-500 rounded-full border-2 border-white"></div>
-                                )}
-                            </div>
-                            <span className="text-xs mt-1 whitespace-nowrap">{t(`navigation.${item.key}`)}</span>
-                            {active.toLowerCase() === item.key && (
-                                <div className="w-1 h-1 bg-pink-500 rounded-full mt-1" />
-                            )}
-                        </button>
-                    ))}
+                <div className="flex items-center justify-between px-4 py-3">
+                    {items.map((item) => {
+                        const isActive = active.toLowerCase() === item.key;
+                        
+                        return (
+                            <motion.button
+                                key={item.key}
+                                onClick={item.onClick}
+                                whileHover={{ scale: 1.15, y: -3 }}
+                                whileTap={{ scale: 0.95 }}
+                                className="flex flex-col items-center p-2 transition-all duration-200 relative flex-1"
+                            >
+                                <motion.div 
+                                    className="relative"
+                                    animate={isActive ? { 
+                                        y: [0, -2, 0],
+                                    } : {}}
+                                    transition={{
+                                        duration: 2,
+                                        repeat: isActive ? Infinity : 0,
+                                        ease: "easeInOut"
+                                    }}
+                                >
+                                    {isActive ? (
+                                        <motion.div
+                                            initial={{ scale: 0 }}
+                                            animate={{ scale: 1 }}
+                                            className="absolute inset-0 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full blur-md opacity-50"
+                                        />
+                                    ) : null}
+                                    
+                                    <motion.div
+                                        className={`relative p-2 rounded-full ${
+                                            isActive 
+                                                ? "bg-gradient-to-br from-pink-400 to-pink-600 text-white shadow-lg" 
+                                                : "text-gray-500"
+                                        }`}
+                                        animate={isActive ? {
+                                            boxShadow: [
+                                                "0 4px 12px rgba(236, 72, 153, 0.3)",
+                                                "0 6px 16px rgba(236, 72, 153, 0.4)",
+                                                "0 4px 12px rgba(236, 72, 153, 0.3)"
+                                            ]
+                                        } : {}}
+                                        transition={{
+                                            duration: 2,
+                                            repeat: Infinity,
+                                            ease: "easeInOut"
+                                        }}
+                                    >
+                                        <item.icon size={20} strokeWidth={2.5} />
+                                    </motion.div>
+                                    
+                                    {/* Show unread count badge for messages */}
+                                    {item.key === "messages" && unreadCount > 0 && (
+                                        <motion.div 
+                                            initial={{ scale: 0 }}
+                                            animate={{ scale: 1 }}
+                                            className="absolute -top-1 -right-1 bg-gradient-to-br from-red-400 to-red-600 text-white text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center font-bold border-2 border-white shadow-md"
+                                        >
+                                            {unreadCount > 99 ? '99+' : unreadCount}
+                                        </motion.div>
+                                    )}
+                                    {/* Show special badge for creator features */}
+                                    {item.key === "create" && canCreatePosts && (
+                                        <motion.div 
+                                            animate={{ scale: [1, 1.2, 1] }}
+                                            transition={{ duration: 2, repeat: Infinity }}
+                                            className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full border-2 border-white shadow-md"
+                                        />
+                                    )}
+                                    {item.key === "dashboard" && canAccessDashboard && (
+                                        <motion.div 
+                                            animate={{ scale: [1, 1.2, 1] }}
+                                            transition={{ duration: 2, repeat: Infinity }}
+                                            className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full border-2 border-white shadow-md"
+                                        />
+                                    )}
+                                </motion.div>
+                                <motion.span 
+                                    className={`text-xs mt-1.5 whitespace-nowrap font-medium ${
+                                        isActive ? "text-pink-500" : "text-gray-500"
+                                    }`}
+                                    animate={isActive ? { scale: [1, 1.05, 1] } : {}}
+                                    transition={{ duration: 2, repeat: Infinity }}
+                                >
+                                    {t(`navigation.${item.key}`)}
+                                </motion.span>
+                            </motion.button>
+                        );
+                    })}
                 </div>
             </div>
         </nav>
