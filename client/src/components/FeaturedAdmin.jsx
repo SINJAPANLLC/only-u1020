@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Star, Bookmark } from 'lucide-react';
+import { Heart, Star, Bookmark, UserPlus } from 'lucide-react';
 import { t } from 'i18next';
 
 const FeaturedAdminPage = () => {
     const [likedPosts, setLikedPosts] = useState(new Set());
     const [bookmarkedPosts, setBookmarkedPosts] = useState(new Set());
+    const [followedUsers, setFollowedUsers] = useState(new Set());
 
     // サムネイル画像
     const thumbnailImages = [
@@ -69,6 +70,57 @@ const FeaturedAdminPage = () => {
         }
     ];
 
+    const featuredUsers = [
+        {
+            id: 1,
+            name: "Jukiya",
+            avatar: "/logo192.png",
+            likes: "33K",
+            followers: "253K",
+            isVerified: true
+        },
+        {
+            id: 2,
+            name: "The daily life of a secret a...",
+            avatar: "/logo192.png",
+            likes: "64.6K",
+            followers: "101.6K",
+            isVerified: false
+        },
+        {
+            id: 3,
+            name: "Male -YUU- NTR with a b...",
+            avatar: "/logo192.png",
+            likes: "56.0K",
+            followers: "106.3K",
+            isVerified: false
+        },
+        {
+            id: 4,
+            name: "🔥🔥Secret Account Jap...",
+            avatar: "/logo192.png",
+            likes: "254.4K",
+            followers: "379.2K",
+            isVerified: true
+        },
+        {
+            id: 5,
+            name: "SNAPTOKYO",
+            avatar: "/logo192.png",
+            likes: "186.8K",
+            followers: "229.1K",
+            isVerified: false
+        },
+        {
+            id: 6,
+            name: "Squirting Rurutan🩵",
+            avatar: "/logo192.png",
+            likes: "16.7K",
+            followers: "118.5K",
+            isVerified: true
+        }
+    ];
+
     const toggleLike = (postId) => {
         setLikedPosts(prev => {
             const newSet = new Set(prev);
@@ -88,6 +140,18 @@ const FeaturedAdminPage = () => {
                 newSet.delete(postId);
             } else {
                 newSet.add(postId);
+            }
+            return newSet;
+        });
+    };
+
+    const toggleFollow = (userId) => {
+        setFollowedUsers(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(userId)) {
+                newSet.delete(userId);
+            } else {
+                newSet.add(userId);
             }
             return newSet;
         });
@@ -117,107 +181,167 @@ const FeaturedAdminPage = () => {
 
     return (
         <div className="mb-12">
-            {/* Header */}
-            <div className="mb-6">
+            {/* 運営Pickup投稿セクション */}
+            <div className="mb-8">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 flex items-center">
                     <Star className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
                     {t('featuredAdmin.header')}
                 </h2>
+
+                {/* Posts Grid */}
+                <motion.div
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="grid grid-cols-2 gap-4"
+                >
+                    {featuredPosts.map((post, index) => {
+                        const thumbnailUrl = thumbnailImages[index % thumbnailImages.length];
+                        
+                        return (
+                            <motion.div
+                                key={post.id}
+                                variants={itemVariants}
+                                whileHover={{ y: -4 }}
+                                className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer"
+                                data-testid={`featured-card-${post.id}`}
+                            >
+                                {/* サムネイル */}
+                                <div className="relative aspect-square overflow-hidden">
+                                    <img
+                                        src={thumbnailUrl}
+                                        alt={post.title}
+                                        className="w-full h-full object-cover"
+                                    />
+                                    
+                                    {/* ランキングバッジ */}
+                                    <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg">
+                                        <span className="text-white font-bold text-sm">{index + 1}</span>
+                                    </div>
+                                    
+                                    {/* NEWバッジ */}
+                                    {post.isNew && (
+                                        <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                                            NEW
+                                        </div>
+                                    )}
+                                    
+                                    {/* 動画時間 */}
+                                    <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
+                                        {post.duration}
+                                    </div>
+                                </div>
+
+                                {/* カード情報 */}
+                                <div className="p-3">
+                                    {/* タイトル */}
+                                    <h3 className="text-sm font-medium line-clamp-2 mb-2 text-gray-800 leading-snug">
+                                        {post.title}
+                                    </h3>
+
+                                    {/* クリエイター情報 */}
+                                    <div className="flex items-center mb-2">
+                                        <img
+                                            src={post.user.avatar}
+                                            alt={post.user.name}
+                                            className="w-6 h-6 rounded-full mr-2 object-cover"
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs text-gray-600 truncate">{post.user.name}</p>
+                                            <p className="text-xs text-gray-400">{post.user.timeAgo}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* 統計情報 */}
+                                    <div className="flex items-center gap-3 text-xs">
+                                        <button 
+                                            className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                            onClick={() => toggleLike(post.id)}
+                                            data-testid={`like-button-${post.id}`}
+                                        >
+                                            <Heart 
+                                                className={`w-4 h-4 ${likedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                            />
+                                            <span className="text-gray-600">{post.likes + (likedPosts.has(post.id) ? 1 : 0)}</span>
+                                        </button>
+                                        <button 
+                                            className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                            onClick={() => toggleBookmark(post.id)}
+                                            data-testid={`save-button-${post.id}`}
+                                        >
+                                            <Bookmark 
+                                                className={`w-4 h-4 ${bookmarkedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                            />
+                                            <span className="text-gray-600">{post.bookmarks + (bookmarkedPosts.has(post.id) ? 1 : 0)}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        );
+                    })}
+                </motion.div>
             </div>
 
-            {/* Posts Grid */}
-            <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="grid grid-cols-2 gap-4"
-            >
-                {featuredPosts.map((post, index) => {
-                    // 3つの画像を順番に繰り返す
-                    const thumbnailUrl = thumbnailImages[index % thumbnailImages.length];
-                    
-                    return (
+            {/* ユーザーカードリスト */}
+            <div>
+                <motion.div
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="space-y-3"
+                >
+                    {featuredUsers.map((user, index) => (
                         <motion.div
-                            key={post.id}
+                            key={user.id}
                             variants={itemVariants}
-                            whileHover={{ y: -4 }}
-                            className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer"
-                            data-testid={`featured-card-${post.id}`}
+                            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all flex items-center gap-3"
+                            data-testid={`user-list-card-${user.id}`}
                         >
-                            {/* サムネイル */}
-                            <div className="relative aspect-square overflow-hidden">
+                            {/* ランキングバッジ */}
+                            <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span className="text-white font-bold text-sm">{index + 1}</span>
+                            </div>
+
+                            {/* ユーザーアバター */}
+                            <div className="relative flex-shrink-0">
                                 <img
-                                    src={thumbnailUrl}
-                                    alt={post.title}
-                                    className="w-full h-full object-cover"
+                                    src={user.avatar}
+                                    alt={user.name}
+                                    className="w-12 h-12 rounded-full object-cover"
                                 />
-                                
-                                {/* ランキングバッジ */}
-                                <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg">
-                                    <span className="text-white font-bold text-sm">{index + 1}</span>
-                                </div>
-                                
-                                {/* NEWバッジ */}
-                                {post.isNew && (
-                                    <div className="absolute top-2 right-2 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                                        NEW
+                                {user.isVerified && (
+                                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
+                                        <span className="text-white text-xs">✓</span>
                                     </div>
                                 )}
-                                
-                                {/* 動画時間 */}
-                                <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
-                                    {post.duration}
-                                </div>
                             </div>
 
-                            {/* カード情報 */}
-                            <div className="p-3">
-                                {/* タイトル */}
-                                <h3 className="text-sm font-medium line-clamp-2 mb-2 text-gray-800 leading-snug">
-                                    {post.title}
+                            {/* ユーザー情報 */}
+                            <div className="flex-1 min-w-0">
+                                <h3 className="text-sm font-medium text-gray-800 truncate mb-1">
+                                    {user.name}
                                 </h3>
-
-                                {/* クリエイター情報 */}
-                                <div className="flex items-center mb-2">
-                                    <img
-                                        src={post.user.avatar}
-                                        alt={post.user.name}
-                                        className="w-6 h-6 rounded-full mr-2 object-cover"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs text-gray-600 truncate">{post.user.name}</p>
-                                        <p className="text-xs text-gray-400">{post.user.timeAgo}</p>
-                                    </div>
-                                </div>
-
-                                {/* 統計情報 */}
-                                <div className="flex items-center gap-3 text-xs">
-                                    <button 
-                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
-                                        onClick={() => toggleLike(post.id)}
-                                        data-testid={`like-button-${post.id}`}
-                                    >
-                                        <Heart 
-                                            className={`w-4 h-4 ${likedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
-                                        />
-                                        <span className="text-gray-600">{post.likes + (likedPosts.has(post.id) ? 1 : 0)}</span>
-                                    </button>
-                                    <button 
-                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
-                                        onClick={() => toggleBookmark(post.id)}
-                                        data-testid={`save-button-${post.id}`}
-                                    >
-                                        <Bookmark 
-                                            className={`w-4 h-4 ${bookmarkedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
-                                        />
-                                        <span className="text-gray-600">{post.bookmarks + (bookmarkedPosts.has(post.id) ? 1 : 0)}</span>
-                                    </button>
+                                <div className="flex items-center gap-3 text-xs text-gray-600">
+                                    <span className="flex items-center gap-1">
+                                        <Heart className="w-3 h-3 fill-pink-500 text-pink-500" />
+                                        {user.likes}
+                                    </span>
+                                    <span>{user.followers} フォロー</span>
                                 </div>
                             </div>
+
+                            {/* フォローボタン */}
+                            <button
+                                onClick={() => toggleFollow(user.id)}
+                                className="flex-shrink-0 w-10 h-10 rounded-full border-2 border-pink-500 flex items-center justify-center hover:bg-pink-50 transition-colors"
+                                data-testid={`follow-button-user-${user.id}`}
+                            >
+                                <UserPlus className="w-5 h-5 text-pink-500" />
+                            </button>
                         </motion.div>
-                    );
-                })}
-            </motion.div>
+                    ))}
+                </motion.div>
+            </div>
         </div>
     );
 };
