@@ -7,13 +7,19 @@ import { t } from "i18next";
 const CleanCreatorPage = () => {
     const [followingCreators, setFollowingCreators] = useState(new Set());
 
+    // アバター画像
+    const avatarImages = [
+        '/genre-1.png',
+        '/genre-2.png',
+        '/genre-3.png',
+    ];
+
     const creators = [
         {
             id: 1,
             name: "雄 -YUU- 彼氏持ち、人妻、ママをNTR",
             followers: "119.2K",
             likes: "73.4K",
-            avatar: "https://images.unsplash.com/photo-1494790108755-2616c933448c?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
         {
@@ -21,7 +27,6 @@ const CleanCreatorPage = () => {
             name: "風俗ブイログ【ただの趣味。】",
             followers: "21.6K",
             likes: "8.2K",
-            avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
         {
@@ -29,7 +34,6 @@ const CleanCreatorPage = () => {
             name: "💎👑裏垢Japan👑💎",
             followers: "392.7K",
             likes: "287.0K",
-            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
         {
@@ -37,7 +41,6 @@ const CleanCreatorPage = () => {
             name: "裏垢男子の日常",
             followers: "114.4K",
             likes: "88.2K",
-            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
         {
@@ -45,7 +48,6 @@ const CleanCreatorPage = () => {
             name: "ジュキヤ",
             followers: "47.7K",
             likes: "7.1K",
-            avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
         {
@@ -53,7 +55,6 @@ const CleanCreatorPage = () => {
             name: "大学生の日常",
             followers: "48.5K",
             likes: "74.8K",
-            avatar: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop&crop=face",
             isVerified: true,
         },
     ];
@@ -91,7 +92,11 @@ const CleanCreatorPage = () => {
                     </h2>
 
                     <div className="space-y-3">
-                        {creators.map((creator, index) => (
+                        {creators.map((creator, index) => {
+                            // 3つの画像を順番に繰り返す
+                            const avatarUrl = avatarImages[index % avatarImages.length];
+                            
+                            return (
                             <motion.div
                                 key={creator.id}
                                 whileHover={{ scale: 1.005 }}
@@ -107,7 +112,7 @@ const CleanCreatorPage = () => {
                                     {/* アバターと認証マーク */}
                                     <div className="relative flex-shrink-0">
                                         <img
-                                            src={creator.avatar}
+                                            src={avatarUrl}
                                             alt={creator.name}
                                             className="w-11 h-11 rounded-full object-cover"
                                         />
@@ -150,7 +155,8 @@ const CleanCreatorPage = () => {
                                     </button>
                                 </div>
                             </motion.div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </section>
 

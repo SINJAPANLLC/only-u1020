@@ -10,11 +10,17 @@ const CreatorPage = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
     
+    // アバター画像
+    const avatarImages = [
+        '/genre-1.png',
+        '/genre-2.png',
+        '/genre-3.png',
+    ];
+    
     const creators = [
         {
             id: 1,
             name: "Jukiya",
-            avatar: "https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face",
             likes: "33K",
             followers: "25.3K",
             isVerified: true,
@@ -22,7 +28,6 @@ const CreatorPage = () => {
         {
             id: 2,
             name: "The daily life of a secret account boy",
-            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
             likes: "64.6K",
             followers: "101.6K",
             isVerified: true,
@@ -30,7 +35,6 @@ const CreatorPage = () => {
         {
             id: 3,
             name: "Male -YUU- NTR with a boyfriend, a married...",
-            avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
             likes: "56.0K",
             followers: "106.3K",
             isVerified: true,
@@ -38,7 +42,6 @@ const CreatorPage = () => {
         {
             id: 4,
             name: "👑👑Secret Account Japan👑👑",
-            avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face",
             likes: "254.4K",
             followers: "379.2K",
             isVerified: true,
@@ -46,7 +49,6 @@ const CreatorPage = () => {
         {
             id: 5,
             name: "SNAPTOKYO",
-            avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
             likes: "186.8K",
             followers: "229.1K",
             isVerified: true,
@@ -54,7 +56,6 @@ const CreatorPage = () => {
         {
             id: 6,
             name: "Squirting Rurutan🧊",
-            avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face",
             likes: "16.7K",
             followers: "118.5K",
             isVerified: true,
@@ -121,6 +122,8 @@ const CreatorPage = () => {
                 <div className="space-y-3">
                     {creators.map((creator, index) => {
                         const isFollowing = followingCreators.has(creator.id);
+                        // 3つの画像を順番に繰り返す
+                        const avatarUrl = avatarImages[index % avatarImages.length];
 
                         return (
                             <motion.div
@@ -139,7 +142,7 @@ const CreatorPage = () => {
                                     {/* アバターと認証マーク */}
                                     <div className="relative flex-shrink-0">
                                         <img
-                                            src={creator.avatar}
+                                            src={avatarUrl}
                                             alt={creator.name}
                                             className="w-11 h-11 rounded-full object-cover"
                                         />
