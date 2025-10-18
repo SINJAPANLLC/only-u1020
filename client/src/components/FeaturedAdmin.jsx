@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Star, Bookmark, UserPlus } from 'lucide-react';
+import { Heart, Star, Bookmark, UserPlus, Check } from 'lucide-react';
 import { t } from 'i18next';
 
 const FeaturedAdminPage = () => {
@@ -288,58 +288,72 @@ const FeaturedAdminPage = () => {
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
-                    className="space-y-2"
+                    className="space-y-3"
                 >
-                    {featuredUsers.map((user, index) => (
-                        <motion.div
-                            key={user.id}
-                            variants={itemVariants}
-                            className="bg-white rounded-2xl p-3 border border-gray-100 hover:shadow-sm transition-all flex items-center gap-3"
-                            data-testid={`user-list-card-${user.id}`}
-                        >
-                            {/* ランキングバッジ */}
-                            <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center flex-shrink-0">
-                                <span className="text-white font-bold text-base">{index + 1}</span>
-                            </div>
-
-                            {/* ユーザーアバター */}
-                            <div className="relative flex-shrink-0">
-                                <img
-                                    src={user.avatar}
-                                    alt={user.name}
-                                    className="w-11 h-11 rounded-full object-cover"
-                                />
-                                {user.isVerified && (
-                                    <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center border-2 border-white">
-                                        <span className="text-white text-[9px] font-bold">✓</span>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* ユーザー情報 */}
-                            <div className="flex-1 min-w-0">
-                                <h3 className="text-sm font-semibold text-gray-900 truncate mb-0.5">
-                                    {user.name}
-                                </h3>
-                                <div className="flex items-center gap-2 text-xs text-gray-500">
-                                    <span className="flex items-center gap-1">
-                                        <Heart className="w-3 h-3 fill-pink-500 text-pink-500" />
-                                        {user.likes}
-                                    </span>
-                                    <span>{user.followers} フォロー</span>
-                                </div>
-                            </div>
-
-                            {/* フォローボタン */}
-                            <button
-                                onClick={() => toggleFollow(user.id)}
-                                className="flex-shrink-0 w-9 h-9 rounded-full border-2 border-pink-500 flex items-center justify-center hover:bg-pink-50 transition-colors"
-                                data-testid={`follow-button-user-${user.id}`}
+                    {featuredUsers.map((user, index) => {
+                        const avatarUrl = thumbnailImages[index % thumbnailImages.length];
+                        
+                        return (
+                            <motion.div
+                                key={user.id}
+                                variants={itemVariants}
+                                whileHover={{ scale: 1.005 }}
+                                className="bg-white rounded-xl p-3 border border-gray-200 hover:shadow-sm transition-all"
+                                data-testid={`user-list-card-${user.id}`}
                             >
-                                <UserPlus className="w-4 h-4 text-pink-500" />
-                            </button>
-                        </motion.div>
-                    ))}
+                                <div className="flex items-center gap-2.5">
+                                    {/* ランキングバッジ - 数字表示 */}
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                        <span className="text-sm font-bold">{index + 1}</span>
+                                    </div>
+
+                                    {/* アバターと認証マーク */}
+                                    <div className="relative flex-shrink-0">
+                                        <img
+                                            src={avatarUrl}
+                                            alt={user.name}
+                                            className="w-11 h-11 rounded-full object-cover"
+                                        />
+                                        {user.isVerified && (
+                                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
+                                                <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* ユーザー情報 */}
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="font-medium text-gray-800 text-sm truncate mb-0.5 leading-tight">
+                                            {user.name}
+                                        </h3>
+
+                                        <div className="flex items-center gap-2 text-xs">
+                                            <div className="flex items-center gap-0.5 text-pink-500">
+                                                <Heart size={12} className="fill-current" />
+                                                <span className="font-medium">{user.likes}</span>
+                                            </div>
+                                            <div className="text-gray-400">
+                                                {user.followers} フォロワー
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* フォローボタン */}
+                                    <button
+                                        onClick={() => toggleFollow(user.id)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border-2 flex items-center gap-1 flex-shrink-0 ${
+                                            followedUsers.has(user.id)
+                                                ? "bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200"
+                                                : "bg-white border-pink-500 text-pink-500 hover:bg-pink-50"
+                                        }`}
+                                        data-testid={`follow-button-user-${user.id}`}
+                                    >
+                                        <UserPlus size={14} />
+                                    </button>
+                                </div>
+                            </motion.div>
+                        );
+                    })}
                 </motion.div>
             </div>
         </div>
