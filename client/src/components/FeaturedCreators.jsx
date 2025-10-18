@@ -47,12 +47,32 @@ const FeaturedCreators = () => {
                         data-testid={`slider-desktop-${index}`}
                     >
                         <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
-                            <img 
+                            <motion.img 
                                 src={image}
                                 alt={`Featured ${index + 1}`}
                                 className="w-full h-full object-cover"
+                                animate={{ 
+                                    scale: [1, 1.1, 1],
+                                    x: [0, 10, 0]
+                                }}
+                                transition={{ 
+                                    duration: 12,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                    delay: index * 0.5
+                                }}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent group-hover:from-black/60 transition-all duration-300"></div>
+                            <motion.div 
+                                className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent group-hover:from-black/60 transition-all duration-300"
+                                animate={{
+                                    opacity: [0.6, 1, 0.6]
+                                }}
+                                transition={{
+                                    duration: 5,
+                                    repeat: Infinity,
+                                    ease: "easeInOut"
+                                }}
+                            ></motion.div>
                         </div>
                     </motion.div>
                 ))}
@@ -72,12 +92,31 @@ const FeaturedCreators = () => {
                             data-testid={`slider-mobile-${currentSlide}`}
                         >
                             <div className="relative h-full rounded-2xl overflow-hidden bg-gray-100">
-                                <img 
+                                <motion.img 
                                     src={sliderImages[currentSlide]}
                                     alt={`Featured ${currentSlide + 1}`}
                                     className="w-full h-full object-cover"
+                                    animate={{ 
+                                        scale: [1, 1.08, 1],
+                                        x: [0, -8, 0]
+                                    }}
+                                    transition={{ 
+                                        duration: 10,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                                <motion.div 
+                                    className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"
+                                    animate={{
+                                        opacity: [0.7, 1, 0.7]
+                                    }}
+                                    transition={{
+                                        duration: 4,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                ></motion.div>
                             </div>
                         </motion.div>
                     </AnimatePresence>

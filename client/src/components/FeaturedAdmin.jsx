@@ -245,8 +245,18 @@ const FeaturedAdminPage = () => {
                                         src={thumbnailUrl}
                                         alt={post.title}
                                         className="w-full h-full object-cover"
-                                        whileHover={{ scale: 1.1 }}
-                                        transition={{ duration: 0.3 }}
+                                        animate={{ 
+                                            scale: [1, 1.05, 1],
+                                            x: [0, -5, 0],
+                                            y: [0, 3, 0]
+                                        }}
+                                        transition={{ 
+                                            duration: 8,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                            delay: index * 0.2
+                                        }}
+                                        whileHover={{ scale: 1.15 }}
                                     />
                                     
                                     {/* ランキングバッジ */}
