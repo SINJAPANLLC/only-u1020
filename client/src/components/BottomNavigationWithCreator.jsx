@@ -31,9 +31,9 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
     const items = canCreatePosts ? [...baseItems, ...creatorItems] : baseItems;
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="flex items-center justify-between px-4 py-3">
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 shadow-lg">
+            <div className="max-w-6xl mx-auto">
+                <div className="flex items-center justify-around py-2">
                     {items.map((item) => {
                         const isActive = active.toLowerCase() === item.key;
                         
@@ -43,7 +43,7 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
                                 onClick={item.onClick}
                                 whileHover={{ scale: 1.15, y: -3 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="flex flex-col items-center p-2 transition-all duration-200 relative flex-1"
+                                className="flex flex-col items-center justify-center transition-all duration-200 relative min-w-[60px] max-w-[80px]"
                             >
                                 <motion.div 
                                     className="relative"
@@ -113,11 +113,12 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
                                     )}
                                 </motion.div>
                                 <motion.span 
-                                    className={`text-xs mt-1.5 whitespace-nowrap font-medium ${
+                                    className={`text-[10px] mt-1 font-medium text-center leading-tight ${
                                         isActive ? "text-pink-500" : "text-gray-500"
                                     }`}
                                     animate={isActive ? { scale: [1, 1.05, 1] } : {}}
                                     transition={{ duration: 2, repeat: Infinity }}
+                                    style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}
                                 >
                                     {t(`navigation.${item.key}`)}
                                 </motion.span>
