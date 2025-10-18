@@ -578,11 +578,19 @@ const Creator = ({ activeTimeFilter }) => {
 
             {/* View More Button */}
             <motion.button
-                whileHover={{ scale: 1.02 }}
-                className="w-full py-3 text-pink-500 border border-pink-200 rounded-lg font-medium hover:bg-pink-50 transition-colors flex items-center justify-center space-x-1"
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="relative w-full overflow-hidden rounded-full py-3.5 font-medium transition-all flex items-center justify-center gap-2 group"
+                style={{
+                    background: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+                    boxShadow: '0 4px 15px rgba(236, 72, 153, 0.3)'
+                }}
             >
-                <span>{t('creatorPage.viewmore')}</span>
-                <Eye className="w-4 h-4" />
+                <span className="relative z-10 text-white font-semibold flex items-center gap-2">
+                    {t('creatorPage.viewmore')}
+                    <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-rose-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </motion.button>
         </motion.div>
     );
