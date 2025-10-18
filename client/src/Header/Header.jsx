@@ -9,6 +9,7 @@ const Header = () => {
     const { t, i18n } = useTranslation();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedGender, setSelectedGender] = useState('General Adult');
+    const [notificationCount, setNotificationCount] = useState(0);
     const navigate = useNavigate();
 
     const handleGenderSelect = (gender) => setSelectedGender(gender.label);
@@ -42,11 +43,13 @@ const Header = () => {
                             data-testid="button-notifications"
                         >
                             <Bell className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
-                            <motion.div 
-                                animate={{ scale: [1, 1.2, 1] }}
-                                transition={{ duration: 2, repeat: Infinity }}
-                                className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-gradient-to-br from-red-400 to-red-600 rounded-full shadow-md"
-                            ></motion.div>
+                            {notificationCount > 0 && (
+                                <motion.div 
+                                    animate={{ scale: [1, 1.2, 1] }}
+                                    transition={{ duration: 2, repeat: Infinity }}
+                                    className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-gradient-to-br from-red-400 to-red-600 rounded-full shadow-md"
+                                ></motion.div>
+                            )}
                         </motion.button>
 
                         <motion.button
