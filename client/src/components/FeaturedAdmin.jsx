@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Star, Bookmark, UserPlus, Check } from 'lucide-react';
+import { Heart, Star, Bookmark } from 'lucide-react';
 import { t } from 'i18next';
 
 const FeaturedAdminPage = () => {
     const [likedPosts, setLikedPosts] = useState(new Set());
     const [bookmarkedPosts, setBookmarkedPosts] = useState(new Set());
-    const [followedUsers, setFollowedUsers] = useState(new Set());
 
     // サムネイル画像
     const thumbnailImages = [
@@ -70,57 +69,6 @@ const FeaturedAdminPage = () => {
         }
     ];
 
-    const featuredUsers = [
-        {
-            id: 1,
-            name: "Jukiya",
-            avatar: "/logo192.png",
-            likes: "33K",
-            followers: "253K",
-            isVerified: true
-        },
-        {
-            id: 2,
-            name: "The daily life of a secret a...",
-            avatar: "/logo192.png",
-            likes: "64.6K",
-            followers: "101.6K",
-            isVerified: false
-        },
-        {
-            id: 3,
-            name: "Male -YUU- NTR with a b...",
-            avatar: "/logo192.png",
-            likes: "56.0K",
-            followers: "106.3K",
-            isVerified: true
-        },
-        {
-            id: 4,
-            name: "🔥🔥Secret Account Jap...",
-            avatar: "/logo192.png",
-            likes: "254.4K",
-            followers: "379.2K",
-            isVerified: true
-        },
-        {
-            id: 5,
-            name: "SNAPTOKYO",
-            avatar: "/logo192.png",
-            likes: "186.8K",
-            followers: "229.1K",
-            isVerified: false
-        },
-        {
-            id: 6,
-            name: "Squirting Rurutan🩵",
-            avatar: "/logo192.png",
-            likes: "16.7K",
-            followers: "118.5K",
-            isVerified: true
-        }
-    ];
-
     const toggleLike = (postId) => {
         setLikedPosts(prev => {
             const newSet = new Set(prev);
@@ -140,18 +88,6 @@ const FeaturedAdminPage = () => {
                 newSet.delete(postId);
             } else {
                 newSet.add(postId);
-            }
-            return newSet;
-        });
-    };
-
-    const toggleFollow = (userId) => {
-        setFollowedUsers(prev => {
-            const newSet = new Set(prev);
-            if (newSet.has(userId)) {
-                newSet.delete(userId);
-            } else {
-                newSet.add(userId);
             }
             return newSet;
         });
@@ -182,7 +118,7 @@ const FeaturedAdminPage = () => {
     return (
         <div className="mb-12">
             {/* 運営Pickup投稿セクション */}
-            <div className="mb-8">
+            <div>
                 <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 flex items-center">
                     <Star className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
                     {t('featuredAdmin.header')}
@@ -275,81 +211,6 @@ const FeaturedAdminPage = () => {
                                             <span className="text-gray-600">{post.bookmarks + (bookmarkedPosts.has(post.id) ? 1 : 0)}</span>
                                         </button>
                                     </div>
-                                </div>
-                            </motion.div>
-                        );
-                    })}
-                </motion.div>
-            </div>
-
-            {/* ユーザーカードリスト */}
-            <div>
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="space-y-3"
-                >
-                    {featuredUsers.map((user, index) => {
-                        const avatarUrl = thumbnailImages[index % thumbnailImages.length];
-                        
-                        return (
-                            <motion.div
-                                key={user.id}
-                                variants={itemVariants}
-                                whileHover={{ scale: 1.005 }}
-                                className="bg-white rounded-xl p-3 border border-gray-200 hover:shadow-sm transition-all"
-                                data-testid={`user-list-card-${user.id}`}
-                            >
-                                <div className="flex items-center gap-2.5">
-                                    {/* ランキングバッジ - 数字表示 */}
-                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                                        <span className="text-sm font-bold">{index + 1}</span>
-                                    </div>
-
-                                    {/* アバターと認証マーク */}
-                                    <div className="relative flex-shrink-0">
-                                        <img
-                                            src={avatarUrl}
-                                            alt={user.name}
-                                            className="w-11 h-11 rounded-full object-cover"
-                                        />
-                                        {user.isVerified && (
-                                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
-                                                <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* ユーザー情報 */}
-                                    <div className="flex-1 min-w-0">
-                                        <h3 className="font-medium text-gray-800 text-sm truncate mb-0.5 leading-tight">
-                                            {user.name}
-                                        </h3>
-
-                                        <div className="flex items-center gap-2 text-xs">
-                                            <div className="flex items-center gap-0.5 text-pink-500">
-                                                <Heart size={12} className="fill-current" />
-                                                <span className="font-medium">{user.likes}</span>
-                                            </div>
-                                            <div className="text-gray-400">
-                                                {user.followers} フォロワー
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* フォローボタン */}
-                                    <button
-                                        onClick={() => toggleFollow(user.id)}
-                                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border-2 flex items-center gap-1 flex-shrink-0 ${
-                                            followedUsers.has(user.id)
-                                                ? "bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200"
-                                                : "bg-white border-pink-500 text-pink-500 hover:bg-pink-50"
-                                        }`}
-                                        data-testid={`follow-button-user-${user.id}`}
-                                    >
-                                        <UserPlus size={14} />
-                                    </button>
                                 </div>
                             </motion.div>
                         );
