@@ -12,7 +12,7 @@ const CleanCreatorPage = () => {
                     className="rounded-xl overflow-hidden cursor-pointer hover:shadow-lg transition-all"
                 >
                     <img
-                        src="/genre-1.png"
+                        src="/RECRUIT.png"
                         alt="Recruit Banner"
                         className="w-full h-auto object-cover"
                     />
