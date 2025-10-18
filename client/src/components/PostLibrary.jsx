@@ -62,7 +62,12 @@ const PostLibrary = ({ likedItems }) => {
             className="mb-8 sm:mb-12"
         >
             <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center">
-                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
+                <motion.div
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                    className="mr-2 p-1.5 rounded-lg bg-gradient-to-br from-pink-400 to-pink-600 shadow-md"
+                >
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-white" strokeWidth={2.5} />
+                </motion.div>
                 {t('postLibrary.title')}
             </h2>
 
@@ -91,10 +96,10 @@ const PostLibrary = ({ likedItems }) => {
                             }}
                         >
                             <motion.div
-                                whileHover={{ scale: 1.1 }}
-                                className={`w-10 h-10 mx-auto mb-2 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-md group-hover:shadow-lg transition-all`}
+                                whileHover={{ scale: 1.15, rotate: 5 }}
+                                className={`w-10 h-10 mx-auto mb-2 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-md group-hover:shadow-xl transition-all`}
                             >
-                                <IconComponent className="w-5 h-5 text-white" strokeWidth={2.5} />
+                                <IconComponent className="w-5 h-5 text-white drop-shadow-md" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-xs font-medium text-gray-700 mb-1 line-clamp-2">{stat.label}</p>
                             <p className={`text-lg font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
@@ -130,10 +135,10 @@ const PostLibrary = ({ likedItems }) => {
                             }}
                         >
                             <motion.div
-                                whileHover={{ scale: 1.1 }}
-                                className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-lg group-hover:shadow-xl transition-all`}
+                                whileHover={{ scale: 1.15, rotate: 5 }}
+                                className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center bg-gradient-to-br ${stat.gradient} shadow-lg group-hover:shadow-2xl transition-all`}
                             >
-                                <IconComponent className="w-8 h-8 text-white" strokeWidth={2.5} />
+                                <IconComponent className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-sm font-medium text-gray-700 mb-2">{stat.label}</p>
                             <p className={`text-3xl font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>

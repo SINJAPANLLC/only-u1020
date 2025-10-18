@@ -153,8 +153,8 @@ const CreatorPage = () => {
 
                                         <div className="flex items-center gap-2 text-xs">
                                             <div className="flex items-center gap-0.5 text-pink-500">
-                                                <Heart size={12} className="fill-current" />
-                                                <span className="font-medium">{creator.likes}</span>
+                                                <Heart size={12} className="fill-current drop-shadow-sm" strokeWidth={2.5} />
+                                                <span className="font-semibold">{creator.likes}</span>
                                             </div>
                                             <div className="text-gray-400">
                                                 {creator.followers} {t('creatorPage.followers')}
@@ -163,7 +163,9 @@ const CreatorPage = () => {
                                     </div>
 
                                     {/* フォローボタン */}
-                                    <button
+                                    <motion.button
+                                        whileHover={{ scale: 1.05 }}
+                                        whileTap={{ scale: 0.95 }}
                                         onClick={() => toggleFollow(creator.id)}
                                         className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border-2 flex items-center gap-1 flex-shrink-0 ${
                                             isFollowing
@@ -172,8 +174,8 @@ const CreatorPage = () => {
                                         }`}
                                         data-testid={`follow-button-${creator.id}`}
                                     >
-                                        <UserPlus size={14} />
-                                    </button>
+                                        <UserPlus size={14} strokeWidth={2.5} />
+                                    </motion.button>
                                 </div>
                             </motion.div>
                         );

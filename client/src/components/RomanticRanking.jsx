@@ -192,7 +192,13 @@ const Ranking = () => {
             {/* Header */}
             <div className="mb-6">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 flex items-center">
-                    <Crown className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
+                    <motion.div
+                        whileHover={{ scale: 1.1, rotate: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="mr-2 p-1.5 rounded-lg bg-gradient-to-br from-pink-400 to-pink-600 shadow-md"
+                    >
+                        <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" strokeWidth={2.5} />
+                    </motion.div>
                     総合ランキング
                 </h2>
             </div>
@@ -266,26 +272,32 @@ const Ranking = () => {
 
                                 {/* 統計情報 */}
                                 <div className="flex items-center gap-3 text-xs">
-                                    <button 
-                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                    <motion.button 
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        className="flex items-center gap-1 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
                                         onClick={(e) => handleLikeClick(post.id, e)}
                                         data-testid={`like-button-${post.id}`}
                                     >
                                         <Heart 
-                                            className={`w-4 h-4 ${localLikedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                            className={`w-4 h-4 transition-all ${localLikedPosts.has(post.id) ? 'fill-pink-500 text-pink-500 scale-110' : 'text-gray-400'}`}
+                                            strokeWidth={2.5}
                                         />
-                                        <span className="text-gray-600">{post.likes}</span>
-                                    </button>
-                                    <button 
-                                        className="flex items-center gap-1 hover:bg-gray-50 p-1 rounded transition-colors"
+                                        <span className="text-gray-600 font-medium">{post.likes}</span>
+                                    </motion.button>
+                                    <motion.button 
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        className="flex items-center gap-1 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
                                         onClick={(e) => handleSaveClick(post.id, e)}
                                         data-testid={`save-button-${post.id}`}
                                     >
                                         <Bookmark 
-                                            className={`w-4 h-4 ${localSavedPosts.has(post.id) ? 'fill-pink-500 text-pink-500' : 'text-gray-400'}`}
+                                            className={`w-4 h-4 transition-all ${localSavedPosts.has(post.id) ? 'fill-pink-500 text-pink-500 scale-110' : 'text-gray-400'}`}
+                                            strokeWidth={2.5}
                                         />
-                                        <span className="text-gray-600">{post.bookmarks}</span>
-                                    </button>
+                                        <span className="text-gray-600 font-medium">{post.bookmarks}</span>
+                                    </motion.button>
                                 </div>
                             </div>
                         </motion.div>

@@ -84,22 +84,28 @@ const FeaturedCreators = () => {
                 </div>
 
                 {/* Navigation Buttons */}
-                <button
+                <motion.button
                     onClick={prevSlide}
                     data-testid="button-slider-prev"
-                    className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white/20 backdrop-blur-sm rounded-full p-2 z-30 hover:bg-white/30 transition-colors"
+                    whileHover={{ scale: 1.1, x: -2 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-white/30 backdrop-blur-md rounded-full p-3 z-30 hover:bg-pink-500/80 transition-all shadow-lg"
+                    style={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                     aria-label="Previous slide"
                 >
-                    <ChevronLeft className="w-5 h-5 text-white" />
-                </button>
-                <button
+                    <ChevronLeft className="w-6 h-6 text-white drop-shadow-lg" strokeWidth={2.5} />
+                </motion.button>
+                <motion.button
                     onClick={nextSlide}
                     data-testid="button-slider-next"
-                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/20 backdrop-blur-sm rounded-full p-2 z-30 hover:bg-white/30 transition-colors"
+                    whileHover={{ scale: 1.1, x: 2 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/30 backdrop-blur-md rounded-full p-3 z-30 hover:bg-pink-500/80 transition-all shadow-lg"
+                    style={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                     aria-label="Next slide"
                 >
-                    <ChevronRight className="w-5 h-5 text-white" />
-                </button>
+                    <ChevronRight className="w-6 h-6 text-white drop-shadow-lg" strokeWidth={2.5} />
+                </motion.button>
 
                 {/* Slider Dots */}
                 <div className="flex justify-center mt-4 space-x-2">

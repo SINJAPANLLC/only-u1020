@@ -210,7 +210,13 @@ const FeaturedAdminPage = () => {
             {/* 運営Pickup投稿セクション */}
             <div className="mb-8">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 flex items-center">
-                    <Star className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
+                    <motion.div
+                        whileHover={{ scale: 1.1, rotate: 180 }}
+                        transition={{ duration: 0.3 }}
+                        className="mr-2 p-1.5 rounded-lg bg-gradient-to-br from-pink-400 to-pink-600 shadow-md"
+                    >
+                        <Star className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-white" strokeWidth={2.5} />
+                    </motion.div>
                     {t('featuredAdmin.header')}
                 </h2>
 
