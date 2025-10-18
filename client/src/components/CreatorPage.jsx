@@ -181,7 +181,6 @@ const CreatorPage = () => {
                                         data-testid={`follow-button-${creator.id}`}
                                     >
                                         <UserPlus size={14} />
-                                        <UserPlus size={14} />
                                     </button>
                                 </div>
                             </motion.div>
