@@ -77,13 +77,13 @@ const CreatorPage = () => {
     const getRankBadgeColor = (rank) => {
         switch (rank) {
             case 1:
-                return "bg-gradient-to-br from-yellow-400 to-yellow-500"; // 金色
+                return "bg-gradient-to-br from-yellow-400 to-yellow-500 text-white"; // 金色
             case 2:
-                return "bg-gradient-to-br from-gray-300 to-gray-400"; // 銀色
+                return "bg-gradient-to-br from-gray-300 to-gray-400 text-white"; // 銀色
             case 3:
-                return "bg-gradient-to-br from-orange-400 to-orange-500"; // 銅色
+                return "bg-gradient-to-br from-orange-400 to-orange-500 text-white"; // 銅色
             default:
-                return "bg-gradient-to-br from-gray-200 to-gray-300"; // その他
+                return "bg-gray-200 text-gray-600"; // その他
         }
     };
 
@@ -126,18 +126,14 @@ const CreatorPage = () => {
                             <motion.div
                                 key={creator.id}
                                 variants={itemVariants}
-                                whileHover={{ scale: 1.01 }}
-                                className="bg-white rounded-xl p-4 border border-gray-200 hover:shadow-sm transition-all"
+                                whileHover={{ scale: 1.005 }}
+                                className="bg-white rounded-xl p-3 border border-gray-200 hover:shadow-sm transition-all"
                                 data-testid={`creator-card-${creator.id}`}
                             >
-                                <div className="flex items-center gap-3">
-                                    {/* ランキングバッジ */}
-                                    <div className={`w-8 h-8 rounded-full ${getRankBadgeColor(index + 1)} flex items-center justify-center flex-shrink-0 shadow-sm`}>
-                                        {index < 3 ? (
-                                            <Crown className="w-4 h-4 text-white" />
-                                        ) : (
-                                            <span className="text-white text-xs font-bold">{index + 1}</span>
-                                        )}
+                                <div className="flex items-center gap-2.5">
+                                    {/* ランキングバッジ - 数字表示 */}
+                                    <div className={`w-10 h-10 rounded-full ${getRankBadgeColor(index + 1)} flex items-center justify-center flex-shrink-0 shadow-sm`}>
+                                        <span className="text-sm font-bold">{index + 1}</span>
                                     </div>
 
                                     {/* アバターと認証マーク */}
@@ -145,27 +141,27 @@ const CreatorPage = () => {
                                         <img
                                             src={creator.avatar}
                                             alt={creator.name}
-                                            className="w-12 h-12 rounded-full object-cover"
+                                            className="w-11 h-11 rounded-full object-cover"
                                         />
                                         {creator.isVerified && (
-                                            <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
-                                                <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-white">
+                                                <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
                                             </div>
                                         )}
                                     </div>
 
                                     {/* クリエイター情報 */}
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-medium text-gray-800 text-sm truncate mb-1">
+                                        <h3 className="font-medium text-gray-800 text-sm truncate mb-0.5 leading-tight">
                                             {creator.name}
                                         </h3>
 
-                                        <div className="flex items-center gap-3 text-xs">
-                                            <div className="flex items-center gap-1 text-pink-500">
-                                                <Heart size={14} className="fill-current" />
+                                        <div className="flex items-center gap-2 text-xs">
+                                            <div className="flex items-center gap-0.5 text-pink-500">
+                                                <Heart size={12} className="fill-current" />
                                                 <span className="font-medium">{creator.likes}</span>
                                             </div>
-                                            <div className="text-pink-500 font-medium">
+                                            <div className="text-gray-400">
                                                 {creator.followers} {t('creatorPage.followers')}
                                             </div>
                                         </div>
@@ -174,15 +170,15 @@ const CreatorPage = () => {
                                     {/* フォローボタン */}
                                     <button
                                         onClick={() => toggleFollow(creator.id)}
-                                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all border-2 flex items-center gap-1 flex-shrink-0 ${
+                                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border-2 flex items-center gap-1 flex-shrink-0 ${
                                             isFollowing
                                                 ? "bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200"
                                                 : "bg-white border-pink-500 text-pink-500 hover:bg-pink-50"
                                         }`}
                                         data-testid={`follow-button-${creator.id}`}
                                     >
-                                        <UserPlus size={16} />
-                                        <UserPlus size={16} />
+                                        <UserPlus size={14} />
+                                        <UserPlus size={14} />
                                     </button>
                                 </div>
                             </motion.div>
