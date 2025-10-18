@@ -10,6 +10,13 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
     const { t } = useTranslation();
     const [genreCounts, setGenreCounts] = useState({});
 
+    // ジャンルカード用の画像
+    const genreImages = [
+        '/genre-1.png',
+        '/genre-2.png',
+        '/genre-3.png',
+    ];
+
     const handleGenreClick = (genreName) => {
         navigate(`/genre/${encodeURIComponent(genreName)}`);
     };
@@ -52,36 +59,43 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
 
             {/* Responsive 2-column square grid for all screen sizes */}
             <div className="grid grid-cols-2 gap-3">
-                {genreData.map((genre, index) => (
-                    <motion.div
-                        key={genre.name}
-                        initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 + 0.8 }}
-                        whileHover={{ scale: 1.02 }}
-                        onClick={() => handleGenreClick(genre.name)}
-                        className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all group aspect-square flex flex-col"
-                    >
-                        {/* Thumbnail */}
-                        <div className="relative flex-1 bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center">
-                            <img 
-                                src="/logo.webp" 
-                                alt="OnlyU Logo" 
-                                className="w-16 h-16 object-contain"
-                            />
-                        </div>
-                        
-                        {/* Content */}
-                        <div className="p-3 flex-shrink-0">
-                            <h3 className="font-semibold text-gray-800 text-sm text-center mb-1">
-                                {t(`genres.${genre.nameKey}`)}
-                            </h3>
-                            <p className="text-xs text-gray-500 text-center">
-                                {(genreCounts[genre.nameKey] || genre.count).toLocaleString()} Videos
-                            </p>
-                        </div>
-                    </motion.div>
-                ))}
+                {genreData.map((genre, index) => {
+                    // 3つの画像を順番に繰り返す
+                    const imageUrl = genreImages[index % genreImages.length];
+                    
+                    return (
+                        <motion.div
+                            key={genre.name}
+                            initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.1 + 0.8 }}
+                            whileHover={{ scale: 1.02 }}
+                            onClick={() => handleGenreClick(genre.name)}
+                            className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all group aspect-square flex flex-col"
+                            data-testid={`genre-card-${genre.nameKey}`}
+                        >
+                            {/* Thumbnail */}
+                            <div className="relative flex-1 overflow-hidden">
+                                <img 
+                                    src={imageUrl}
+                                    alt={t(`genres.${genre.nameKey}`)}
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="p-3 flex-shrink-0 bg-white">
+                                <h3 className="font-semibold text-gray-800 text-sm text-center mb-1">
+                                    {t(`genres.${genre.nameKey}`)}
+                                </h3>
+                                <p className="text-xs text-gray-500 text-center">
+                                    {(genreCounts[genre.nameKey] || genre.count).toLocaleString()} Videos
+                                </p>
+                            </div>
+                        </motion.div>
+                    );
+                })}
             </div>
 
             <motion.button
@@ -89,6 +103,7 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
                 whileTap={{ scale: 0.95 }}
                 onClick={() => navigate('/GenreNavigationSystem')}
                 className="w-full mt-6 border border-pink-500 text-pink-600 rounded-full py-3 font-medium hover:bg-pink-50 transition-all shadow-sm text-sm sm:text-base flex items-center justify-center gap-2"
+                data-testid="button-see-more-genres"
             >
                 {t('genres.SeeMore')} <ChevronRight className="w-4 h-4" />
             </motion.button>
