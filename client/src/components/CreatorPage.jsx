@@ -127,9 +127,13 @@ const CreatorPage = () => {
                             >
                                 <div className="flex items-center gap-2.5">
                                     {/* ランキングバッジ - 数字表示 */}
-                                    <div className={`w-10 h-10 rounded-full ${getRankBadgeColor(index + 1)} flex items-center justify-center flex-shrink-0 shadow-sm`}>
-                                        <span className="text-sm font-bold">{index + 1}</span>
-                                    </div>
+                                    <motion.div 
+                                        whileHover={{ scale: 1.15, rotate: 5 }}
+                                        className={`w-11 h-11 rounded-full ${getRankBadgeColor(index + 1)} flex items-center justify-center flex-shrink-0`}
+                                        style={{ boxShadow: '0 4px 12px rgba(236, 72, 153, 0.4)' }}
+                                    >
+                                        <span className="text-sm font-black drop-shadow-md">{index + 1}</span>
+                                    </motion.div>
 
                                     {/* アバターと認証マーク */}
                                     <div className="relative flex-shrink-0">

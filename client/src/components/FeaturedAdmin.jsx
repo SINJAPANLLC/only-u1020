@@ -247,9 +247,13 @@ const FeaturedAdminPage = () => {
                                     />
                                     
                                     {/* ランキングバッジ */}
-                                    <div className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg">
-                                        <span className="text-white font-bold text-sm">{index + 1}</span>
-                                    </div>
+                                    <motion.div 
+                                        whileHover={{ scale: 1.1, rotate: 5 }}
+                                        className="absolute top-2 left-2 w-9 h-9 bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600 rounded-full flex items-center justify-center"
+                                        style={{ boxShadow: '0 4px 12px rgba(236, 72, 153, 0.4)' }}
+                                    >
+                                        <span className="text-white font-black text-sm drop-shadow-md">{index + 1}</span>
+                                    </motion.div>
                                     
                                     {/* NEWバッジ */}
                                     {post.isNew && (
@@ -335,9 +339,13 @@ const FeaturedAdminPage = () => {
                             >
                                 <div className="flex items-center gap-2.5">
                                     {/* ランキングバッジ - 数字表示 */}
-                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                                        <span className="text-sm font-bold">{index + 1}</span>
-                                    </div>
+                                    <motion.div 
+                                        whileHover={{ scale: 1.15, rotate: 5 }}
+                                        className="w-11 h-11 rounded-full bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600 text-white flex items-center justify-center flex-shrink-0"
+                                        style={{ boxShadow: '0 4px 12px rgba(236, 72, 153, 0.4)' }}
+                                    >
+                                        <span className="text-sm font-black drop-shadow-md">{index + 1}</span>
+                                    </motion.div>
 
                                     {/* アバターと認証マーク */}
                                     <div className="relative flex-shrink-0">

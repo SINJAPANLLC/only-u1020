@@ -102,7 +102,7 @@ const PostLibrary = ({ likedItems }) => {
                                 <IconComponent className="w-5 h-5 text-white drop-shadow-md" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-xs font-medium text-gray-700 mb-1 line-clamp-2">{stat.label}</p>
-                            <p className={`text-lg font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
+                            <p className={`text-lg font-black ${stat.count > 0 ? stat.iconColor : 'text-gray-400'} drop-shadow-sm`}>
                                 {stat.count}
                             </p>
                         </motion.div>
@@ -141,7 +141,7 @@ const PostLibrary = ({ likedItems }) => {
                                 <IconComponent className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={2.5} />
                             </motion.div>
                             <p className="text-sm font-medium text-gray-700 mb-2">{stat.label}</p>
-                            <p className={`text-3xl font-bold ${stat.count > 0 ? stat.iconColor : 'text-gray-400'}`}>
+                            <p className={`text-3xl font-black ${stat.count > 0 ? stat.iconColor : 'text-gray-400'} drop-shadow-md`}>
                                 {stat.count}
                             </p>
                         </motion.div>
