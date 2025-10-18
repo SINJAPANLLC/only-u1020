@@ -33,37 +33,10 @@ const Header = () => {
                     </div>
 
                     <div className="flex items-center space-x-2 sm:space-x-4">
-                        {/* ✅ Language Switcher */}
-                        <div className="flex items-center bg-gray-100 rounded-full p-1">
-                            {languageOptions.map(({ code, label }) => (
-                                <button
-                                    key={code}
-                                    onClick={() => {
-                                        i18n.changeLanguage(code).then(() => {
-                                            window.location.reload(); //reload after language change
-                                        });
-                                    }}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${i18n.language === code
-                                        ? 'bg-pink-500 text-white shadow-sm'
-                                        : 'text-gray-600 hover:text-pink-500'
-                                        }`}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Gender Selection Button */}
-                        <button
-                            onClick={() => setIsModalOpen(true)}
-                            className="flex items-center space-x-2 px-3 py-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full hover:shadow-lg transform transition-all hover:scale-105 text-sm font-medium"
-                        >
-                            <Users className="w-4 h-4" />
-                        </button>
-
                         <button
                             className="p-2 hover:bg-pink-50 rounded-full transition-colors relative"
                             onClick={() => navigate('/settings/notifications')}
+                            data-testid="button-notifications"
                         >
                             <Bell className="w-5 h-5 text-gray-600" />
                             <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
@@ -72,6 +45,7 @@ const Header = () => {
                         <button
                             className="p-2 hover:bg-pink-50 rounded-full transition-colors"
                             onClick={() => navigate('/search')}
+                            data-testid="button-search"
                         >
                             <Search className="w-5 h-5 text-gray-600" />
                         </button>
