@@ -78,11 +78,6 @@ const CleanCreatorPage = () => {
             <div className="max-w-6xl mx-auto">
                 {/* Creator Section */}
                 <section className="mb-8">
-                    <h2 className="text-lg sm:text-xl font-bold text-gray-800 mb-4 sm:mb-6 flex items-center">
-                        <Star className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-pink-500" />
-                        {t('creatorFollow.title')}
-                    </h2>
-
                     <div className="space-y-3">
                         {creators.map((creator, index) => {
                             // 3つの画像を順番に繰り返す
