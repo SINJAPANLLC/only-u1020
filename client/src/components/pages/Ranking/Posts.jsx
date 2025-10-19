@@ -820,7 +820,7 @@ const RankingPosts = () => {
             transition={{ duration: 0.3 }}
             className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
         >
-            <div className="relative aspect-[4/5]">
+            <div className="relative aspect-square">
                 <motion.img
                     src={item.thumbnail}
                     alt={item.title}
@@ -911,7 +911,7 @@ const RankingPosts = () => {
             transition={{ duration: 0.3 }}
             className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
         >
-            <div className="relative aspect-[4/5]">
+            <div className="relative aspect-square">
                 <motion.img
                     src={item.thumbnail}
                     alt={item.title}
