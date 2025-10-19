@@ -495,12 +495,8 @@ const MessagesUI = () => {
                           }}
                           className="relative"
                         >
-                          <div className="relative">
-                            <img
-                              src={conversation.userAvatar}
-                              alt={conversation.userName}
-                              className="w-14 h-14 rounded-full object-cover border-2 border-pink-200 shadow-md"
-                            />
+                          <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-200 shadow-md flex items-center justify-center">
+                            <Users className="w-7 h-7 text-white" />
                             <div className="absolute bottom-0 right-0 w-4 h-4 bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-white rounded-full shadow-sm"></div>
                           </div>
                           {isUnread && (
@@ -594,13 +590,9 @@ const MessagesUI = () => {
                         repeat: Infinity,
                         ease: "easeInOut"
                       }}
-                      className="relative"
+                      className="relative w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-300 shadow-md flex items-center justify-center"
                     >
-                      <img
-                        src={activeChat.userAvatar}
-                        alt={activeChat.userName}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-pink-300 shadow-md"
-                      />
+                      <Users className="w-6 h-6 text-white" />
                       <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-white rounded-full"></div>
                     </motion.div>
                     <div>
@@ -819,11 +811,9 @@ const MessagesUI = () => {
                         className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
                         data-testid={`user-select-${user.id}`}
                       >
-                        <img
-                          src={user.avatar}
-                          alt={user.name}
-                          className="w-14 h-14 rounded-full object-cover border-2 border-pink-200 shadow-md"
-                        />
+                        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-200 shadow-md flex items-center justify-center">
+                          <Users className="w-7 h-7 text-white" />
+                        </div>
                         <div className="flex-1">
                           <h4 className="font-semibold text-gray-900">{user.name}</h4>
                           <p className="text-sm text-gray-500">{user.email}</p>
