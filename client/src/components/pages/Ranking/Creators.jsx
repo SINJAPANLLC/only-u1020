@@ -359,21 +359,9 @@ const Creator = ({ activeTimeFilter }) => {
                 </div>
             </motion.div>
 
-            {/* Background Image Header */}
-            <div
-                className="relative h-40 sm:h-48 bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400"
-                style={{
-                    backgroundImage: `linear-gradient(135deg, rgba(251, 191, 36, 0.9), rgba(251, 146, 60, 0.9)), url(${creator.backgroundImage})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
-                }}
-            >
-                {/* Animated Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
-
-                {/* Profile Image */}
+            {/* Profile Image - No Background Header */}
+            <div className="pt-8 flex justify-center">
                 <motion.div 
-                    className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2"
                     animate={{ y: [0, -5, 0] }}
                     transition={{ duration: 3, repeat: Infinity }}
                 >
@@ -381,7 +369,7 @@ const Creator = ({ activeTimeFilter }) => {
                         <motion.img
                             src={creator.avatar}
                             alt={creator.name}
-                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white shadow-2xl"
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-pink-200 shadow-2xl"
                             whileHover={{ scale: 1.1, rotate: 5 }}
                             transition={{ duration: 0.3 }}
                             data-testid={`img-avatar-${creator.id}`}
@@ -401,7 +389,7 @@ const Creator = ({ activeTimeFilter }) => {
             </div>
 
             {/* Profile Content */}
-            <div className="pt-14 sm:pt-16 pb-4 px-4 text-center">
+            <div className="pt-4 pb-4 px-4 text-center">
                 <motion.h3 
                     className="text-xl sm:text-2xl font-bold text-gray-900 mb-2"
                     initial={{ opacity: 0 }}
@@ -447,26 +435,47 @@ const Creator = ({ activeTimeFilter }) => {
                     {creator.description}
                 </motion.p>
 
-                {/* Recommendation Box */}
+                {/* Stylish Subscription Plan Box */}
                 <motion.div 
-                    className="bg-gradient-to-br from-pink-50 to-pink-100 border-2 border-pink-200 rounded-xl p-4 mb-4 mx-2 shadow-sm"
+                    className="relative bg-gradient-to-br from-pink-500 via-pink-600 to-pink-700 rounded-2xl p-6 mb-4 mx-2 shadow-xl overflow-hidden"
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.5 }}
-                    whileHover={{ scale: 1.02 }}
+                    whileHover={{ scale: 1.03, y: -3 }}
                     data-testid={`plan-box-${creator.id}`}
                 >
-                    <div className="text-sm font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent mb-1">
-                        {t('creatorPage.recommended')}
+                    {/* Decorative Background Pattern */}
+                    <div className="absolute inset-0 opacity-10">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-full blur-3xl"></div>
+                        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white rounded-full blur-2xl"></div>
                     </div>
-                    <div className="text-sm text-pink-700 font-semibold mb-2" data-testid={`text-recommendation-${creator.id}`}>
-                        {creator.recommendation}
+                    
+                    {/* Content */}
+                    <div className="relative z-10">
+                        <motion.div 
+                            className="flex items-center justify-center mb-2"
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                        >
+                            <div className="text-white text-sm font-bold px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full border border-white/30">
+                                {t('creatorPage.recommended')}
+                            </div>
+                        </motion.div>
+                        
+                        <div className="text-base text-white font-semibold mb-3 drop-shadow-lg" data-testid={`text-recommendation-${creator.id}`}>
+                            {creator.recommendation}
+                        </div>
+                        
+                        <div className="text-4xl font-bold text-white mb-2 drop-shadow-xl" data-testid={`text-plan-price-${creator.id}`}>
+                            {creator.planPrice}
+                            <span className="text-sm font-normal text-white/80">/{t('creatorPage.monthly')}</span>
+                        </div>
+                        
+                        <div className="flex items-center justify-center space-x-1 text-xs font-semibold text-white/90" data-testid={`count-posts-${creator.id}`}>
+                            <Eye className="w-4 h-4" />
+                            <span>{t('creatorPage.posts')}: {creator.posts}</span>
+                        </div>
                     </div>
-                    <div className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent mb-1" data-testid={`text-plan-price-${creator.id}`}>
-                        {creator.planPrice}
-                        <span className="text-sm font-normal text-gray-500">/{t('creatorPage.monthly')}</span>
-                    </div>
-                    <div className="text-xs font-semibold text-pink-600" data-testid={`count-posts-${creator.id}`}>{t('creatorPage.posts')}: {creator.posts}</div>
                 </motion.div>
 
                 {/* Subscribe Button */}
