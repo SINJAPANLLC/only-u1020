@@ -231,56 +231,66 @@ const ProfilePage = () => {
             </motion.div>
 
             {/* Cover Image */}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="h-48 bg-gradient-to-br from-pink-400 via-purple-500 to-blue-500 relative overflow-hidden">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="h-56 bg-gradient-to-br from-pink-400 via-purple-500 to-blue-500 relative overflow-hidden">
                 <img src={profileData.coverImage} alt="Cover" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-pink-500/10 to-pink-600/30" />
                 <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} className="absolute -top-20 -right-20 w-64 h-64 bg-white/20 rounded-full blur-3xl" />
+                <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 40, repeat: Infinity, ease: "linear", delay: 2 }} className="absolute -bottom-20 -left-20 w-64 h-64 bg-pink-300/20 rounded-full blur-3xl" />
             </motion.div>
 
             {/* Profile Info */}
-            <div className="px-4 pb-4 -mt-16 relative">
+            <div className="px-4 pb-4 -mt-20 relative">
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex items-start justify-between mb-4">
-                    {/* Avatar with verification */}
+                    {/* Avatar with verification and glow */}
                     <div className="relative">
-                        <motion.img whileHover={{ scale: 1.05 }} src={profileData.avatar} alt={profileData.name} className="w-24 h-24 rounded-full border-4 border-white shadow-xl" />
+                        <motion.div animate={{ scale: [1, 1.02, 1] }} transition={{ duration: 3, repeat: Infinity }} className="absolute inset-0 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full blur-xl opacity-50" />
+                        <motion.img whileHover={{ scale: 1.05, rotate: 5 }} transition={{ type: "spring", stiffness: 300 }} src={profileData.avatar} alt={profileData.name} className="w-28 h-28 rounded-full border-4 border-white shadow-2xl relative z-10" />
                         {profileData.isVerified && (
-                            <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center">
+                            <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 2, repeat: Infinity }} className="absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-br from-green-400 to-green-600 text-white rounded-full flex items-center justify-center shadow-lg z-20">
                                 <CheckCircle size={20} />
                             </motion.div>
                         )}
                     </div>
                 </motion.div>
 
-                {/* Name and username */}
-                <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="mb-3">
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center" data-testid="text-profile-name">
+                {/* Name and username Card */}
+                <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="mb-4 bg-white rounded-2xl p-4 shadow-lg border-2 border-pink-100">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent flex items-center" data-testid="text-profile-name">
                         {profileData.name} {profileData.emoji}
                     </h1>
-                    <p className="text-gray-500 text-sm" data-testid="text-profile-username">{profileData.username}</p>
+                    <p className="text-pink-500 text-sm font-medium mt-1" data-testid="text-profile-username">{profileData.username}</p>
                 </motion.div>
 
-                {/* Stats */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="flex space-x-6 mb-4">
-                    <div>
-                        <span className="font-bold text-gray-900" data-testid="text-posts-count">{profileData.stats.posts}</span>
-                        <span className="text-gray-500 text-sm ml-1">投稿</span>
-                    </div>
-                    <div>
-                        <span className="font-bold text-gray-900" data-testid="text-likes-count">{profileData.stats.likes}</span>
-                        <span className="text-gray-500 text-sm ml-1">いいね</span>
-                    </div>
-                    <div>
-                        <span className="font-bold text-gray-900" data-testid="text-followers-count">{profileData.stats.followers}</span>
-                        <span className="text-gray-500 text-sm ml-1">フォロワー</span>
-                    </div>
-                    <div>
-                        <span className="font-bold text-gray-900" data-testid="text-following-count">{profileData.stats.following}</span>
-                        <span className="text-gray-500 text-sm ml-1">フォロー</span>
-                    </div>
+                {/* Stats - Modern Card Design */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="grid grid-cols-4 gap-2 mb-4">
+                    <motion.div whileHover={{ scale: 1.05, y: -2 }} className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl p-3 text-center shadow-md border border-pink-200">
+                        <div className="font-bold text-xl bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent" data-testid="text-posts-count">{profileData.stats.posts}</div>
+                        <div className="text-xs text-pink-600 font-medium mt-1">投稿</div>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, y: -2 }} className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 text-center shadow-md border border-purple-200">
+                        <div className="font-bold text-xl bg-gradient-to-r from-purple-600 to-purple-700 bg-clip-text text-transparent" data-testid="text-likes-count">{profileData.stats.likes}</div>
+                        <div className="text-xs text-purple-600 font-medium mt-1">いいね</div>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, y: -2 }} className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 text-center shadow-md border border-blue-200">
+                        <div className="font-bold text-xl bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent" data-testid="text-followers-count">{profileData.stats.followers}</div>
+                        <div className="text-xs text-blue-600 font-medium mt-1">フォロワー</div>
+                    </motion.div>
+                    <motion.div whileHover={{ scale: 1.05, y: -2 }} className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl p-3 text-center shadow-md border border-indigo-200">
+                        <div className="font-bold text-xl bg-gradient-to-r from-indigo-600 to-indigo-700 bg-clip-text text-transparent" data-testid="text-following-count">{profileData.stats.following}</div>
+                        <div className="text-xs text-indigo-600 font-medium mt-1">フォロー</div>
+                    </motion.div>
                 </motion.div>
 
-                {/* Bio */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-6">
-                    <p className="text-gray-800 text-sm whitespace-pre-line" data-testid="text-bio">{profileData.bio}</p>
+                {/* Bio - Elegant Card */}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mb-6 bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 rounded-2xl p-5 shadow-lg border-2 border-pink-100 relative overflow-hidden">
+                    <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-pink-200/30 rounded-full blur-2xl" />
+                    <div className="relative z-10">
+                        <div className="flex items-center mb-2">
+                            <Sparkles className="w-4 h-4 text-pink-500 mr-2" />
+                            <span className="text-xs font-bold text-pink-700">プロフィール</span>
+                        </div>
+                        <p className="text-gray-800 text-sm font-medium whitespace-pre-line leading-relaxed" data-testid="text-bio">{profileData.bio}</p>
+                    </div>
                 </motion.div>
 
                 {/* Genre Rankings */}
