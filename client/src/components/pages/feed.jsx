@@ -854,7 +854,7 @@ const SocialFeedScreen = () => {
             </div>
 
             {/* Bottom Content */}
-            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black via-black/90 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black via-black/95 to-black/30">
               {/* Watch Main Video Button */}
               <div className="mb-3 flex">
                 <motion.button
@@ -890,7 +890,7 @@ const SocialFeedScreen = () => {
 
               {/* More Button */}
               <motion.button 
-                className="text-white text-xs mb-3 flex items-center text-left"
+                className="text-white text-xs mb-2 flex items-center text-left"
                 whileTap={{ scale: 0.95 }}
               >
                 もっと見る
@@ -898,24 +898,20 @@ const SocialFeedScreen = () => {
               </motion.button>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 mb-3">
+              <div className="flex flex-wrap gap-1.5 mb-2">
                 {posts[currentPostIndex].tags?.map((tag, index) => (
-                  <motion.span 
+                  <span 
                     key={index} 
-                    className="bg-white/25 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-medium border border-white/40"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: index * 0.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    className="bg-gray-700/80 text-white text-[11px] px-2.5 py-1 rounded-sm font-medium"
                   >
                     {tag}
-                  </motion.span>
+                  </span>
                 ))}
               </div>
 
               {/* Progress Info */}
-              <div className="flex items-center space-x-2 text-white/80 text-[10px] font-medium text-left">
-                <span className="bg-white/25 px-1.5 py-0.5 rounded">サンプル</span>
+              <div className="flex items-center space-x-2 text-white/70 text-[10px] font-medium text-left">
+                <span className="bg-gray-700/60 px-1.5 py-0.5 rounded">サンプル</span>
                 <span>0:00 / 0:15</span>
                 <span>18日前</span>
                 <span>10/31 まで公開</span>
