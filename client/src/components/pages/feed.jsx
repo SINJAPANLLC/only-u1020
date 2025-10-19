@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowUp, ArrowDown, ChevronUp, ChevronDown, Film } from 'lucide-react';
+import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowUp, ArrowDown, ChevronUp, ChevronDown, Film, Maximize, Minimize } from 'lucide-react';
 import VideoPlayer from '../VideoPlayer';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { db } from '../../firebase';
@@ -64,7 +64,9 @@ const SocialFeedScreen = () => {
   const [touchStartY, setTouchStartY] = useState(0);
   const [touchEndY, setTouchEndY] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const videoRef = useRef(null);
+  const containerRef = useRef(null);
 
   // サンプルデータ（Firebaseが利用できない場合のフォールバック）
   const samplePosts = [
@@ -447,30 +449,61 @@ const SocialFeedScreen = () => {
     }
   };
 
-  // Handle fullscreen button - navigate to video page
-  const handleFullscreen = (e) => {
+  // Handle fullscreen toggle
+  const handleFullscreen = async (e) => {
     try {
-      e.stopPropagation(); // イベントの伝播を停止
-      e.preventDefault(); // デフォルトの動作を防止
+      e.stopPropagation();
+      e.preventDefault();
       
       console.log('Fullscreen button clicked');
-      console.log('Current post:', posts[currentPostIndex]);
-      console.log('Post ID:', posts[currentPostIndex]?.id);
       
-      // 動画ページに遷移
-      const videoId = posts[currentPostIndex]?.id;
-      if (videoId) {
-        console.log('Navigating to video page:', `/video/${videoId}`);
-        navigate(`/video/${videoId}`);
+      if (!document.fullscreenElement) {
+        // Enter fullscreen
+        const element = containerRef.current;
+        if (element) {
+          if (element.requestFullscreen) {
+            await element.requestFullscreen();
+          } else if (element.webkitRequestFullscreen) {
+            await element.webkitRequestFullscreen();
+          } else if (element.msRequestFullscreen) {
+            await element.msRequestFullscreen();
+          }
+          setIsFullscreen(true);
+          console.log('Entered fullscreen mode');
+        }
       } else {
-        console.error('No video ID found');
-        alert('動画IDが見つかりません');
+        // Exit fullscreen
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          await document.msExitFullscreen();
+        }
+        setIsFullscreen(false);
+        console.log('Exited fullscreen mode');
       }
     } catch (error) {
-      console.error('Error navigating to video page:', error);
-      alert('動画ページに遷移できませんでした');
+      console.error('Error toggling fullscreen:', error);
     }
   };
+  
+  // Listen for fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('msfullscreenchange', handleFullscreenChange);
+    
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('msfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   // Get Cloudinary optimized URL
   const getOptimizedImageUrl = (originalUrl, width = 400, height = 600) => {
@@ -621,7 +654,7 @@ const SocialFeedScreen = () => {
   }
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden">
+    <div ref={containerRef} className="relative w-full h-screen bg-black overflow-hidden">
       {/* Top Navigation */}
       <motion.div 
         className="absolute top-0 left-0 right-0 z-20 p-4"
@@ -961,11 +994,14 @@ const SocialFeedScreen = () => {
                 data-testid="button-fullscreen"
               >
                 <motion.div 
-                  className="w-7 h-7 border-2 border-white rounded flex items-center justify-center"
                   animate={{ y: [0, -2, 0] }}
                   transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
                 >
-                  <div className="w-3.5 h-3.5 border border-white rounded"></div>
+                  {isFullscreen ? (
+                    <Minimize size={32} className="text-white" strokeWidth={1.5} />
+                  ) : (
+                    <Maximize size={32} className="text-white" strokeWidth={1.5} />
+                  )}
                 </motion.div>
               </motion.div>
             </div>
