@@ -616,7 +616,7 @@ const SocialFeedScreen = () => {
     <div className="relative w-full h-screen bg-black overflow-hidden">
       {/* Top Navigation */}
       <motion.div 
-        className="absolute top-0 left-0 right-0 z-20 pb-20 pt-4 px-4 bg-gradient-to-b from-black/80 via-black/40 to-transparent"
+        className="absolute top-0 left-0 right-0 z-20 p-4"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
