@@ -814,27 +814,39 @@ const RankingPosts = () => {
     // Content card for carousel sections
     const ContentCard = ({ item, showRanking = false, rank }) => (
         <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="bg-white rounded-2xl overflow-hidden shadow-md relative cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ scale: 1.05, y: -5 }}
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
         >
             <div className="relative aspect-[4/5]">
-                <img
+                <motion.img
                     src={item.thumbnail}
                     alt={item.title}
                     className="w-full h-full object-cover"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ duration: 0.4 }}
                 />
                 {/* Gradient overlay at bottom */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                 
                 {item.isNew && (
-                    <div className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
+                    <motion.div 
+                        className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
+                        animate={{ scale: [1, 1.1, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
                         NEW
-                    </div>
+                    </motion.div>
                 )}
                 {showRanking && (
-                    <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-lg font-semibold">
+                    <motion.div 
+                        className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-purple-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
+                        whileHover={{ scale: 1.1 }}
+                    >
                         #{rank}
-                    </div>
+                    </motion.div>
                 )}
                 <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
                     {item.duration}
@@ -842,29 +854,50 @@ const RankingPosts = () => {
             </div>
 
             <div className="p-3">
-                <h3 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                <motion.h3 
+                    className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.1 }}
+                >
                     {item.title}
-                </h3>
+                </motion.h3>
 
-                <div className="flex items-center gap-2 mb-3">
+                <motion.div 
+                    className="flex items-center gap-2 mb-3"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                >
                     <img
                         src="https://via.placeholder.com/24x24/cccccc/ffffff?text=U"
                         alt="Creator"
                         className="w-6 h-6 rounded-full"
                     />
                     <span className="text-xs text-gray-600 truncate">{item.creator}</span>
-                </div>
+                </motion.div>
 
-                <div className="flex items-center gap-4 text-sm text-gray-600">
-                    <div className="flex items-center gap-1.5">
-                        <Heart className="w-4 h-4" />
-                        <span className="font-semibold">{item.likes}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <Bookmark className="w-4 h-4" />
-                        <span className="font-semibold">{item.bookmarks}</span>
-                    </div>
-                </div>
+                <motion.div 
+                    className="flex items-center gap-4 text-sm"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                >
+                    <motion.div 
+                        className="flex items-center gap-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Heart className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.likes}</span>
+                    </motion.div>
+                    <motion.div 
+                        className="flex items-center gap-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Bookmark className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.bookmarks}</span>
+                    </motion.div>
+                </motion.div>
             </div>
         </motion.div>
     );
@@ -872,67 +905,110 @@ const RankingPosts = () => {
     // Grid card for overall ranking
     const GridCard = ({ item, rank }) => (
         <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="bg-white rounded-2xl overflow-hidden shadow-md relative cursor-pointer"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ scale: 1.05, y: -5 }}
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
         >
             <div className="relative aspect-[4/5]">
-                <img
+                <motion.img
                     src={item.thumbnail}
                     alt={item.title}
                     className="w-full h-full object-cover"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ duration: 0.4 }}
                 />
                 {/* Gradient overlay at bottom */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
                 
                 {item.isNew && (
-                    <div className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
+                    <motion.div 
+                        className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
+                        animate={{ scale: [1, 1.1, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
                         NEW
-                    </div>
+                    </motion.div>
                 )}
-                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-lg font-semibold">
+                <motion.div 
+                    className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-purple-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                >
                     #{rank}
-                </div>
+                </motion.div>
                 <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
                     {item.duration}
                 </div>
             </div>
 
             <div className="p-3">
-                <h3 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                <motion.h3 
+                    className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.1 }}
+                >
                     {item.title}
-                </h3>
+                </motion.h3>
 
-                <div className="flex items-center gap-2 mb-3">
+                <motion.div 
+                    className="flex items-center gap-2 mb-3"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                >
                     <img
                         src="/logo.webp"
                         alt="Creator"
                         className="w-6 h-6 rounded-full"
                     />
                     <span className="text-xs text-gray-600 truncate">{t('rankingPage.creatorName')}</span>
-                </div>
+                </motion.div>
 
-                <div className="flex items-center gap-4 text-sm text-gray-600">
-                    <div className="flex items-center gap-1.5">
-                        <Heart className="w-4 h-4" />
-                        <span className="font-semibold">{item.likes}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <Bookmark className="w-4 h-4" />
-                        <span className="font-semibold">{item.bookmarks}</span>
-                    </div>
-                </div>
+                <motion.div 
+                    className="flex items-center gap-4 text-sm"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                >
+                    <motion.div 
+                        className="flex items-center gap-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Heart className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.likes}</span>
+                    </motion.div>
+                    <motion.div 
+                        className="flex items-center gap-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Bookmark className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.bookmarks}</span>
+                    </motion.div>
+                </motion.div>
             </div>
         </motion.div>
     );
 
     const CarouselSection = ({ title, data, carouselRef, showRanking = false, sectionRef }) => (
         <div ref={sectionRef} className="mb-6 sm:mb-8">
-            <div className="flex items-center mb-4">
+            <motion.div 
+                className="flex items-center mb-4"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5 }}
+            >
                 <div className="flex items-center space-x-2">
-                    <Crown className="w-5 h-5 text-pink-500" />
-                    <h2 className="text-lg font-bold text-gray-800">{title}</h2>
+                    <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        <Crown className="w-6 h-6 text-pink-500 fill-pink-500" />
+                    </motion.div>
+                    <h2 className="text-lg font-bold bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">{title}</h2>
                 </div>
-            </div>
+            </motion.div>
 
             <div className="overflow-x-auto scrollbar-hide">
                 <div className="flex space-x-3 pb-4" style={{ width: 'max-content' }}>
@@ -1009,12 +1085,22 @@ const RankingPosts = () => {
                     >
                         {/* Overall Ranking Section - 2 Column Square Grid */}
                         <div ref={overallSectionRef} className="mb-6 sm:mb-8">
-                            <div className="flex items-center mb-4">
+                            <motion.div 
+                                className="flex items-center mb-4"
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.5 }}
+                            >
                                 <div className="flex items-center space-x-2">
-                                    <Crown className="w-5 h-5 text-yellow-500" />
-                                    <h2 className="text-lg font-bold text-gray-800">{t('rankingPage.overallRanking')}</h2>
+                                    <motion.div
+                                        animate={{ rotate: [0, 10, -10, 0] }}
+                                        transition={{ duration: 3, repeat: Infinity }}
+                                    >
+                                        <Crown className="w-6 h-6 text-pink-500 fill-pink-500" />
+                                    </motion.div>
+                                    <h2 className="text-lg font-bold bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">{t('rankingPage.overallRanking')}</h2>
                                 </div>
-                            </div>
+                            </motion.div>
                             <div className="overflow-x-auto scrollbar-hide">
                                 <div className="flex space-x-3 pb-4" style={{ width: 'max-content' }}>
                                     {overallRankingData[activeTimeFilter]?.reduce((pairs, item, index) => {
