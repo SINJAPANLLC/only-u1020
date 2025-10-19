@@ -118,57 +118,61 @@ const GenrePage = () => {
     const posts = [
         {
             id: 1,
-            title: '🎁天公開映像プレゼント企画開催中🎁※3日間限定【本編無料】テンパで...',
-            author: 'クリエイター名',
-            likes: 125,
-            bookmarks: 101,
+            title: '😘 反響殺到すぎて－ 限定投稿 23時59分まで...',
+            author: '姫木(ナン)/TOKYO',
+            likes: 820,
+            bookmarks: 788,
             timeAgo: '1 day ago',
             type: 'video',
+            thumbnail: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=300&fit=crop',
             user: {
                 id: 'creator_1',
-                name: 'クリエイター名',
-                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
-            }
-        },
-        {
-            id: 2,
-            title: 'かほちゃん、🐻が見える動画です☆ えろうな体操服を見つけたのでお着...',
-            author: '別のクリエイター',
-            likes: 141,
-            bookmarks: 54,
-            timeAgo: '1 day ago',
-            type: 'image',
-            user: {
-                id: 'creator_2',
-                name: '別のクリエイター',
+                name: '姫木(ナン)/TOKYO',
                 avatar: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face'
             }
         },
         {
-            id: 3,
-            title: 'サンプル動画投稿 3',
-            author: 'クリエイター 3',
-            likes: 89,
-            bookmarks: 67,
-            timeAgo: '2 days ago',
+            id: 2,
+            title: '【プレゼント企画あり】Gカップグラビア...',
+            author: 'じじのハメ撮り...',
+            likes: 660,
+            bookmarks: 633,
+            timeAgo: '1 day ago',
             type: 'video',
+            thumbnail: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400&h=300&fit=crop',
             user: {
-                id: 'creator_3',
-                name: 'クリエイター 3',
+                id: 'creator_2',
+                name: 'じじのハメ撮り...',
                 avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
             }
         },
         {
+            id: 3,
+            title: '【限定公開】スレンダー美女との激しいハメ撮り動画',
+            author: '人気クリエイター A',
+            likes: 542,
+            bookmarks: 498,
+            timeAgo: '2 days ago',
+            type: 'video',
+            thumbnail: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&h=300&fit=crop',
+            user: {
+                id: 'creator_3',
+                name: '人気クリエイター A',
+                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
+            }
+        },
+        {
             id: 4,
-            title: 'サンプル画像投稿 4',
-            author: 'クリエイター 4',
-            likes: 203,
-            bookmarks: 156,
+            title: '【新作】Fカップ美女との濃厚プレイ映像',
+            author: '人気クリエイター B',
+            likes: 423,
+            bookmarks: 387,
             timeAgo: '3 days ago',
-            type: 'image',
+            type: 'video',
+            thumbnail: 'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=400&h=300&fit=crop',
             user: {
                 id: 'creator_4',
-                name: 'クリエイター 4',
+                name: '人気クリエイター B',
                 avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face'
             }
         }
@@ -301,9 +305,9 @@ const GenrePage = () => {
                                                whileHover={{ scale: 1.05 }}
                                                transition={{ duration: 0.3 }}
                                            >
-                                               {/* サムネイル画像のプレースホルダー */}
+                                               {/* サムネイル画像 */}
                                                <motion.img
-                                                   src={`https://picsum.photos/300/200?random=${post.id}`}
+                                                   src={post.thumbnail || `https://images.unsplash.com/photo-${1500000000000 + post.id * 100000000}?w=400&h=300&fit=crop`}
                                                    alt={post.title}
                                                    className="w-full h-full object-cover"
                                                    animate={{ scale: [1, 1.05, 1] }}
