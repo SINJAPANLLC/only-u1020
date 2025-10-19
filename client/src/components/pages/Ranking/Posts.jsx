@@ -13,6 +13,8 @@ import rankingImg6 from '@assets/00465-2336099699_0_1760917144954.jpg';
 const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
     const [activeTab] = useState('Post');
     const [visibleSection, setVisibleSection] = useState('overall');
+    const [likedPosts, setLikedPosts] = useState(new Set());
+    const [bookmarkedPosts, setBookmarkedPosts] = useState(new Set());
     const { t } = useTranslation();
     const navigate = useNavigate();
 
@@ -36,6 +38,33 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
     const handleGenreList = () => {
         navigate('/GenreNavigationSystem');
     };
+    
+    // Toggle like function
+    const toggleLike = (postId) => {
+        setLikedPosts(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(postId)) {
+                newSet.delete(postId);
+            } else {
+                newSet.add(postId);
+            }
+            return newSet;
+        });
+    };
+
+    // Toggle bookmark function
+    const toggleBookmark = (postId) => {
+        setBookmarkedPosts(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(postId)) {
+                newSet.delete(postId);
+            } else {
+                newSet.add(postId);
+            }
+            return newSet;
+        });
+    };
+    
     // Helper function to check if a post is new (within 3 days)
     const isPostNew = (createdAt) => {
         const now = new Date();
@@ -861,188 +890,284 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
     };
 
     // Content card for carousel sections
-    const ContentCard = ({ item, showRanking = false, rank }) => (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ scale: 1.05, y: -5 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
-        >
-            <div className="relative aspect-square">
-                <motion.img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    className="w-full h-full object-cover"
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.4 }}
-                />
-                {/* Gradient overlay at bottom */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                
-                {item.isNew && (
-                    <motion.div 
-                        className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        data-testid={`new-badge-${item.id}`}
+    const ContentCard = ({ item, showRanking = false, rank }) => {
+        const isLiked = likedPosts.has(item.id);
+        const isBookmarked = bookmarkedPosts.has(item.id);
+        
+        return (
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ scale: 1.05, y: -5 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
+                data-testid={`content-card-${item.id}`}
+            >
+                <div className="relative aspect-square">
+                    <motion.img
+                        src={item.thumbnail}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        whileHover={{ scale: 1.1 }}
+                        transition={{ duration: 0.4 }}
+                    />
+                    {/* Gradient overlay at bottom */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    
+                    {item.isNew && (
+                        <motion.div 
+                            className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                            data-testid={`new-badge-${item.id}`}
+                        >
+                            NEW
+                        </motion.div>
+                    )}
+                    {showRanking && (
+                        <motion.div 
+                            className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-pink-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
+                            whileHover={{ scale: 1.1 }}
+                            data-testid={`rank-badge-${rank}`}
+                        >
+                            #{rank}
+                        </motion.div>
+                    )}
+                    <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
+                        {item.duration}
+                    </div>
+                </div>
+
+                <div className="p-3">
+                    <motion.h3 
+                        className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.1 }}
                     >
-                        NEW
+                        {item.title}
+                    </motion.h3>
+
+                    <motion.div 
+                        className="flex items-center gap-2 mb-3"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2 }}
+                    >
+                        <img
+                            src="https://via.placeholder.com/24x24/cccccc/ffffff?text=U"
+                            alt="Creator"
+                            className="w-6 h-6 rounded-full"
+                        />
+                        <span className="text-xs text-gray-600 truncate">{item.creator}</span>
                     </motion.div>
-                )}
-                {showRanking && (
+
+                    <motion.div 
+                        className="flex items-center gap-4 text-sm"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                    >
+                        <motion.button 
+                            className="flex items-center gap-1.5 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleLike(item.id);
+                            }}
+                            data-testid={`button-like-${item.id}`}
+                        >
+                            <Heart 
+                                className={`w-4 h-4 transition-all ${
+                                    isLiked 
+                                        ? 'text-pink-500 fill-pink-500' 
+                                        : 'text-gray-400 hover:text-pink-500'
+                                }`}
+                            />
+                            <span 
+                                className={`font-bold ${
+                                    isLiked 
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent' 
+                                        : 'text-gray-600'
+                                }`}
+                                data-testid={`count-likes-${item.id}`}
+                            >
+                                {item.likes + (isLiked ? 1 : 0)}
+                            </span>
+                        </motion.button>
+                        <motion.button 
+                            className="flex items-center gap-1.5 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleBookmark(item.id);
+                            }}
+                            data-testid={`button-bookmark-${item.id}`}
+                        >
+                            <Bookmark 
+                                className={`w-4 h-4 transition-all ${
+                                    isBookmarked 
+                                        ? 'text-pink-500 fill-pink-500' 
+                                        : 'text-gray-400 hover:text-pink-500'
+                                }`}
+                            />
+                            <span 
+                                className={`font-bold ${
+                                    isBookmarked 
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent' 
+                                        : 'text-gray-600'
+                                }`}
+                                data-testid={`count-bookmarks-${item.id}`}
+                            >
+                                {item.bookmarks + (isBookmarked ? 1 : 0)}
+                            </span>
+                        </motion.button>
+                    </motion.div>
+                </div>
+            </motion.div>
+        );
+    };
+
+    // Grid card for overall ranking
+    const GridCard = ({ item, rank }) => {
+        const isLiked = likedPosts.has(item.id);
+        const isBookmarked = bookmarkedPosts.has(item.id);
+        
+        return (
+            <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ scale: 1.05, y: -5 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
+                data-testid={`grid-card-${item.id}`}
+            >
+                <div className="relative aspect-square">
+                    <motion.img
+                        src={item.thumbnail}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        whileHover={{ scale: 1.1 }}
+                        transition={{ duration: 0.4 }}
+                    />
+                    {/* Gradient overlay at bottom */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    
+                    {item.isNew && (
+                        <motion.div 
+                            className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
+                            animate={{ scale: [1, 1.1, 1] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                            data-testid={`new-badge-${item.id}`}
+                        >
+                            NEW
+                        </motion.div>
+                    )}
                     <motion.div 
                         className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-pink-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
-                        whileHover={{ scale: 1.1 }}
+                        whileHover={{ scale: 1.1, rotate: 5 }}
                         data-testid={`rank-badge-${rank}`}
                     >
                         #{rank}
                     </motion.div>
-                )}
-                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
-                    {item.duration}
+                    <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
+                        {item.duration}
+                    </div>
                 </div>
-            </div>
 
-            <div className="p-3">
-                <motion.h3 
-                    className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                >
-                    {item.title}
-                </motion.h3>
-
-                <motion.div 
-                    className="flex items-center gap-2 mb-3"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <img
-                        src="https://via.placeholder.com/24x24/cccccc/ffffff?text=U"
-                        alt="Creator"
-                        className="w-6 h-6 rounded-full"
-                    />
-                    <span className="text-xs text-gray-600 truncate">{item.creator}</span>
-                </motion.div>
-
-                <motion.div 
-                    className="flex items-center gap-4 text-sm"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                >
-                    <motion.div 
-                        className="flex items-center gap-1.5"
-                        whileHover={{ scale: 1.1 }}
+                <div className="p-3">
+                    <motion.h3 
+                        className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.1 }}
                     >
-                        <Heart className="w-4 h-4 text-pink-500 fill-pink-500" />
-                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.likes}</span>
-                    </motion.div>
-                    <motion.div 
-                        className="flex items-center gap-1.5"
-                        whileHover={{ scale: 1.1 }}
-                    >
-                        <Bookmark className="w-4 h-4 text-pink-500 fill-pink-500" />
-                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.bookmarks}</span>
-                    </motion.div>
-                </motion.div>
-            </div>
-        </motion.div>
-    );
+                        {item.title}
+                    </motion.h3>
 
-    // Grid card for overall ranking
-    const GridCard = ({ item, rank }) => (
-        <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.05, y: -5 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl relative cursor-pointer"
-        >
-            <div className="relative aspect-square">
-                <motion.img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    className="w-full h-full object-cover"
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.4 }}
-                />
-                {/* Gradient overlay at bottom */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                
-                {item.isNew && (
                     <motion.div 
-                        className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
-                        animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        data-testid={`new-badge-${item.id}`}
+                        className="flex items-center gap-2 mb-3"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2 }}
                     >
-                        NEW
+                        <img
+                            src="/logo.webp"
+                            alt="Creator"
+                            className="w-6 h-6 rounded-full"
+                        />
+                        <span className="text-xs text-gray-600 truncate">{t('rankingPage.creatorName')}</span>
                     </motion.div>
-                )}
-                <motion.div 
-                    className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-pink-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    data-testid={`rank-badge-${rank}`}
-                >
-                    #{rank}
-                </motion.div>
-                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
-                    {item.duration}
+
+                    <motion.div 
+                        className="flex items-center gap-4 text-sm"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                    >
+                        <motion.button 
+                            className="flex items-center gap-1.5 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleLike(item.id);
+                            }}
+                            data-testid={`button-like-${item.id}`}
+                        >
+                            <Heart 
+                                className={`w-4 h-4 transition-all ${
+                                    isLiked 
+                                        ? 'text-pink-500 fill-pink-500' 
+                                        : 'text-gray-400 hover:text-pink-500'
+                                }`}
+                            />
+                            <span 
+                                className={`font-bold ${
+                                    isLiked 
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent' 
+                                        : 'text-gray-600'
+                                }`}
+                                data-testid={`count-likes-${item.id}`}
+                            >
+                                {item.likes + (isLiked ? 1 : 0)}
+                            </span>
+                        </motion.button>
+                        <motion.button 
+                            className="flex items-center gap-1.5 hover:bg-pink-50 p-1.5 rounded-lg transition-colors"
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleBookmark(item.id);
+                            }}
+                            data-testid={`button-bookmark-${item.id}`}
+                        >
+                            <Bookmark 
+                                className={`w-4 h-4 transition-all ${
+                                    isBookmarked 
+                                        ? 'text-pink-500 fill-pink-500' 
+                                        : 'text-gray-400 hover:text-pink-500'
+                                }`}
+                            />
+                            <span 
+                                className={`font-bold ${
+                                    isBookmarked 
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent' 
+                                        : 'text-gray-600'
+                                }`}
+                                data-testid={`count-bookmarks-${item.id}`}
+                            >
+                                {item.bookmarks + (isBookmarked ? 1 : 0)}
+                            </span>
+                        </motion.button>
+                    </motion.div>
                 </div>
-            </div>
-
-            <div className="p-3">
-                <motion.h3 
-                    className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                >
-                    {item.title}
-                </motion.h3>
-
-                <motion.div 
-                    className="flex items-center gap-2 mb-3"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <img
-                        src="/logo.webp"
-                        alt="Creator"
-                        className="w-6 h-6 rounded-full"
-                    />
-                    <span className="text-xs text-gray-600 truncate">{t('rankingPage.creatorName')}</span>
-                </motion.div>
-
-                <motion.div 
-                    className="flex items-center gap-4 text-sm"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                >
-                    <motion.div 
-                        className="flex items-center gap-1.5"
-                        whileHover={{ scale: 1.1 }}
-                    >
-                        <Heart className="w-4 h-4 text-pink-500 fill-pink-500" />
-                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.likes}</span>
-                    </motion.div>
-                    <motion.div 
-                        className="flex items-center gap-1.5"
-                        whileHover={{ scale: 1.1 }}
-                    >
-                        <Bookmark className="w-4 h-4 text-pink-500 fill-pink-500" />
-                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{item.bookmarks}</span>
-                    </motion.div>
-                </motion.div>
-            </div>
-        </motion.div>
-    );
+            </motion.div>
+        );
+    };
 
     const CarouselSection = ({ title, data, carouselRef, showRanking = false, sectionRef }) => (
         <div ref={sectionRef} className="mb-6 sm:mb-8">
@@ -1136,10 +1261,10 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3 }}
                     >
-                        {/* Overall Ranking Section - 2 Column Square Grid */}
+                        {/* Overall Ranking Section - Horizontal Swipeable Grid */}
                         <div ref={overallSectionRef} className="mb-6 sm:mb-8">
                             <motion.div 
-                                className="flex items-center mb-4"
+                                className="flex items-center justify-between mb-4"
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ duration: 0.5 }}
@@ -1153,8 +1278,18 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                                     </motion.div>
                                     <h2 className="text-lg font-bold bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">{t('rankingPage.overallRanking')}</h2>
                                 </div>
+                                <div className="text-xs text-gray-500 hidden sm:block">
+                                    👉 スワイプ
+                                </div>
                             </motion.div>
-                            <div className="overflow-x-auto scrollbar-hide">
+                            <div 
+                                className="overflow-x-auto scrollbar-hide touch-pan-x snap-x snap-mandatory"
+                                style={{ 
+                                    WebkitOverflowScrolling: 'touch',
+                                    scrollBehavior: 'smooth'
+                                }}
+                                data-testid="overall-ranking-scroll-container"
+                            >
                                 <div className="flex space-x-3 pb-4" style={{ width: 'max-content' }}>
                                     {overallRankingData[activeTimeFilter]?.reduce((pairs, item, index) => {
                                         if (index % 2 === 0) {
@@ -1168,7 +1303,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                                             initial={{ opacity: 0, x: 20 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             transition={{ duration: 0.3, delay: pairIndex * 0.1 }}
-                                            className="flex space-x-3 flex-shrink-0"
+                                            className="flex space-x-3 flex-shrink-0 snap-start"
                                         >
                                             <div className="w-48 aspect-square">
                                                 <GridCard
