@@ -18,7 +18,7 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
         '/genre-4.png',
         '/genre-5.png',
         '/genre-6.png',
-        '/genre-3.png',
+        '/genre-7.png',
         '/genre-8.png',
     ];
 
