@@ -59,32 +59,13 @@ const LandingPage = () => {
                 />
             </div>
 
-            {/* CTA Button Section with Pink Gradient */}
-            <div className="w-full py-16 bg-gradient-to-r from-pink-400 to-pink-600">
-                <div className="max-w-4xl mx-auto px-4 text-center">
-                    <h2 className="text-3xl md:text-4xl font-bold text-white mb-6" data-testid="text-cta-title">
-                        Only-Uで、あなたの物語を始めよう
-                    </h2>
-                    <p className="text-lg md:text-xl text-white/90 mb-8" data-testid="text-cta-subtitle">
-                        今すぐ無料で登録して、特別なコミュニティに参加しましょう
-                    </p>
-                    <button
-                        onClick={handleGetStarted}
-                        className="px-12 py-4 bg-white text-pink-600 font-bold text-lg rounded-full hover:scale-105 active:scale-95 transition-transform duration-200 shadow-lg hover:shadow-xl"
-                        data-testid="button-get-started"
-                    >
-                        無料登録
-                    </button>
-                </div>
-            </div>
-
             {/* Footer */}
             <div className="w-full py-12 bg-gray-50">
                 <div className="max-w-4xl mx-auto px-4">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-6">
                         <div className="flex flex-col items-center md:items-start">
                             <img 
-                                src="/images/logo.webp" 
+                                src="/logo.webp" 
                                 alt="Only-U Logo" 
                                 className="h-12 mb-4"
                                 data-testid="img-footer-logo"
