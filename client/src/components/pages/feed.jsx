@@ -947,9 +947,10 @@ const SocialFeedScreen = () => {
                   whileHover={{ scale: 1.02 }}
                   onClick={handleVideoClick}
                   className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2.5 px-4 rounded-lg flex items-center shadow-lg"
+                  data-testid="button-watch-main-video"
                 >
                   <Film size={16} className="mr-1.5" strokeWidth={2.5} />
-                  <span className="font-bold text-xs">本編（36分）を視聴する</span>
+                  <span className="font-bold text-xs">本編を視聴する</span>
                   <ChevronDown size={14} className="ml-1 rotate-[-90deg]" strokeWidth={2.5} />
                 </motion.button>
               </motion.div>
