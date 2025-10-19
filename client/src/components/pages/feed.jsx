@@ -849,12 +849,7 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <motion.div
-                  animate={{ rotate: [0, -10, 10, -10, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-                >
-                  <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
-                </motion.div>
+                <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
                 <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].comments}</span>
               </motion.div>
 
