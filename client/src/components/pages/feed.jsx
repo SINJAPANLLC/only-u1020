@@ -621,39 +621,7 @@ const SocialFeedScreen = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-6">
-            <motion.div 
-              className="flex flex-col items-center"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <motion.span 
-                className="text-white text-base font-bold"
-                whileTap={{ scale: 0.95 }}
-              >
-                おすすめ
-              </motion.span>
-              <motion.div 
-                className="w-12 h-0.5 bg-white rounded-full mt-1"
-                initial={{ width: 0 }}
-                animate={{ width: 48 }}
-                transition={{ delay: 0.3, duration: 0.4 }}
-              />
-            </motion.div>
-            <motion.span 
-              className="text-gray-400 text-base font-medium"
-              whileTap={{ scale: 0.95 }}
-              whileHover={{ color: "#ffffff" }}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              フォロー中
-            </motion.span>
-          </div>
-          
+        <div className="flex items-center justify-end">
           <div className="flex items-center space-x-3">
             <motion.button 
               whileTap={{ scale: 0.9 }}
