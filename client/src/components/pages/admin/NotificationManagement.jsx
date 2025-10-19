@@ -96,119 +96,51 @@ const NotificationManagement = () => {
     setStats(newStats);
   }, [notifications]);
 
-  // 通知データを読み込み（モックデータ）
-  const loadNotifications = () => {
-    const mockNotifications = [
-      {
-        id: '1',
-        type: 'system',
-        title: 'システムメンテナンスのお知らせ',
-        message: '2025年1月15日 2:00-4:00にシステムメンテナンスを実施します',
-        status: 'sent',
-        priority: 'high',
-        createdAt: new Date('2025-01-10T10:00:00'),
-        sentAt: new Date('2025-01-10T10:05:00'),
-        recipients: 1250,
-        readCount: 890
-      },
-      {
-        id: '2',
-        type: 'payment',
-        title: '支払い完了通知',
-        message: '¥12,500の支払いが完了しました',
-        status: 'sent',
-        priority: 'high',
-        createdAt: new Date('2025-01-10T09:30:00'),
-        sentAt: new Date('2025-01-10T09:32:00'),
-        recipients: 1,
-        readCount: 1
-      },
-      {
-        id: '3',
-        type: 'marketing',
-        title: '新機能リリースのお知らせ',
-        message: '新しい投稿機能がリリースされました！',
-        status: 'pending',
-        priority: 'medium',
-        createdAt: new Date('2025-01-10T08:00:00'),
-        sentAt: null,
-        recipients: 5000,
-        readCount: 0
-      },
-      {
-        id: '4',
-        type: 'creator',
-        title: 'クリエイター申請の承認',
-        message: 'クリエイター申請が承認されました',
-        status: 'sent',
-        priority: 'high',
-        createdAt: new Date('2025-01-09T15:20:00'),
-        sentAt: new Date('2025-01-09T15:25:00'),
-        recipients: 1,
-        readCount: 1
-      },
-      {
-        id: '5',
-        type: 'follow',
-        title: '新しいフォロワー',
-        message: '新しいフォロワーが増えました',
-        status: 'failed',
-        priority: 'low',
-        createdAt: new Date('2025-01-09T14:00:00'),
-        sentAt: null,
-        recipients: 1,
-        readCount: 0
-      }
-    ];
-    setNotifications(mockNotifications);
+  // 通知データを読み込み
+  const loadNotifications = async () => {
+    try {
+      const response = await fetch('/api/notifications');
+      const data = await response.json();
+      const formattedData = data.map(n => ({
+        ...n,
+        createdAt: new Date(n.createdAt),
+        sentAt: n.sentAt ? new Date(n.sentAt) : null
+      }));
+      setNotifications(formattedData);
+    } catch (error) {
+      console.error('通知の読み込みに失敗しました:', error);
+      // フォールバック: 空配列
+      setNotifications([]);
+    }
   };
 
   // 通知を送信
   const sendNotification = async (notificationData) => {
-    const newNotification = {
-      id: Date.now().toString(),
-      ...notificationData,
-      status: 'pending',
-      createdAt: new Date(),
-      sentAt: null,
-      recipients: notificationData.recipients || 0,
-      readCount: 0
-    };
-
-    setNotifications(prev => [newNotification, ...prev]);
-    
-    // 実際の送信処理（APIコール）
     try {
-      // モック送信処理
-      console.log('通知送信中:', notificationData);
+      const response = await fetch('/api/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(notificationData)
+      });
+
+      if (!response.ok) {
+        throw new Error('通知の送信に失敗しました');
+      }
+
+      const newNotification = await response.json();
       
-      // 送信成功をシミュレート
-      setTimeout(() => {
-        setNotifications(prev =>
-          prev.map(n =>
-            n.id === newNotification.id
-              ? { 
-                  ...n, 
-                  status: 'sent', 
-                  sentAt: new Date(),
-                  recipients: notificationData.type === 'allUsers' ? 1000 : 1,
-                  readCount: 0
-                }
-              : n
-          )
-        );
-        
-        // 成功通知を表示
-        alert('通知が正常に送信されました！');
-      }, 2000);
+      // ローカル状態を更新
+      setNotifications(prev => [{
+        ...newNotification,
+        createdAt: new Date(newNotification.createdAt),
+        sentAt: new Date(newNotification.sentAt)
+      }, ...prev]);
+      
+      alert('通知が正常に送信されました！');
     } catch (error) {
-      setNotifications(prev =>
-        prev.map(n =>
-          n.id === newNotification.id
-            ? { ...n, status: 'failed' }
-            : n
-        )
-      );
+      console.error('通知送信エラー:', error);
       alert('通知の送信に失敗しました。');
     }
   };
@@ -254,8 +186,21 @@ const NotificationManagement = () => {
   };
 
   // 通知を削除
-  const deleteNotification = (id) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+  const deleteNotification = async (id) => {
+    try {
+      const response = await fetch(`/api/notifications/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        throw new Error('通知の削除に失敗しました');
+      }
+
+      setNotifications(prev => prev.filter(n => n.id !== id));
+    } catch (error) {
+      console.error('通知削除エラー:', error);
+      alert('通知の削除に失敗しました。');
+    }
   };
 
   // 複数選択
@@ -278,11 +223,22 @@ const NotificationManagement = () => {
   };
 
   // 一括削除
-  const deleteSelected = () => {
-    setNotifications(prev =>
-      prev.filter(n => !selectedNotifications.includes(n.id))
-    );
-    setSelectedNotifications([]);
+  const deleteSelected = async () => {
+    try {
+      await Promise.all(
+        selectedNotifications.map(id =>
+          fetch(`/api/notifications/${id}`, { method: 'DELETE' })
+        )
+      );
+      
+      setNotifications(prev =>
+        prev.filter(n => !selectedNotifications.includes(n.id))
+      );
+      setSelectedNotifications([]);
+    } catch (error) {
+      console.error('一括削除エラー:', error);
+      alert('一部の通知の削除に失敗しました。');
+    }
   };
 
   // 優先度の色を取得
@@ -311,12 +267,13 @@ const NotificationManagement = () => {
       {/* ヘッダー */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">通知管理</h1>
-          <p className="text-gray-600">プッシュ通知とメール通知を管理します</p>
+          <h1 className="text-2xl font-bold text-gray-900" data-testid="heading-notification-management">通知管理</h1>
+          <p className="text-gray-600" data-testid="text-notification-subtitle">プッシュ通知とメール通知を管理します</p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
           className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2"
+          data-testid="button-create-notification"
         >
           <Plus className="w-5 h-5" />
           <span>通知作成</span>
@@ -376,6 +333,7 @@ const NotificationManagement = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                data-testid="input-search-notifications"
               />
             </div>
           </div>
@@ -386,6 +344,7 @@ const NotificationManagement = () => {
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              data-testid="select-filter-type"
             >
               {notificationTypes.map(type => (
                 <option key={type.value} value={type.value}>
@@ -401,6 +360,7 @@ const NotificationManagement = () => {
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              data-testid="select-filter-status"
             >
               {notificationStatuses.map(status => (
                 <option key={status.value} value={status.value}>
@@ -416,11 +376,12 @@ const NotificationManagement = () => {
       <div className="bg-white rounded-lg shadow">
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">通知一覧</h2>
+            <h2 className="text-lg font-semibold text-gray-900" data-testid="heading-notification-list">通知一覧</h2>
             <div className="flex items-center space-x-2">
               <button
                 onClick={selectAll}
                 className="text-sm text-pink-600 hover:text-pink-700"
+                data-testid="button-select-all"
               >
                 全選択
               </button>
@@ -428,6 +389,7 @@ const NotificationManagement = () => {
               <button
                 onClick={deselectAll}
                 className="text-sm text-gray-600 hover:text-gray-700"
+                data-testid="button-deselect-all"
               >
                 選択解除
               </button>
@@ -437,6 +399,7 @@ const NotificationManagement = () => {
                   <button
                     onClick={deleteSelected}
                     className="text-sm text-red-600 hover:text-red-700 flex items-center space-x-1"
+                    data-testid="button-delete-selected"
                   >
                     <Trash2 className="w-4 h-4" />
                     <span>削除 ({selectedNotifications.length})</span>
@@ -456,6 +419,7 @@ const NotificationManagement = () => {
                   checked={selectedNotifications.includes(notification.id)}
                   onChange={() => toggleSelection(notification.id)}
                   className="mt-1 h-4 w-4 text-pink-600 focus:ring-pink-500 border-gray-300 rounded"
+                  data-testid={`checkbox-notification-${notification.id}`}
                 />
                 
                 <div className="flex-1 min-w-0">
@@ -472,15 +436,22 @@ const NotificationManagement = () => {
                       </span>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <button className="text-gray-400 hover:text-gray-600">
+                      <button 
+                        className="text-gray-400 hover:text-gray-600"
+                        data-testid={`button-view-${notification.id}`}
+                      >
                         <Eye className="w-5 h-5" />
                       </button>
-                      <button className="text-gray-400 hover:text-gray-600">
+                      <button 
+                        className="text-gray-400 hover:text-gray-600"
+                        data-testid={`button-edit-${notification.id}`}
+                      >
                         <Edit3 className="w-5 h-5" />
                       </button>
                       <button 
                         onClick={() => deleteNotification(notification.id)}
                         className="text-red-400 hover:text-red-600"
+                        data-testid={`button-delete-${notification.id}`}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
@@ -508,16 +479,50 @@ const NotificationManagement = () => {
       {showCreateModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold mb-4">通知作成</h3>
-            <div className="space-y-4">
+            <h3 className="text-lg font-semibold mb-4" data-testid="text-modal-title">通知作成</h3>
+            <form onSubmit={handleSendNotification} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  送信先
+                </label>
+                <select
+                  value={notificationType}
+                  onChange={(e) => setNotificationType(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                  data-testid="select-notification-type"
+                >
+                  <option value="allUsers">全ユーザー</option>
+                  <option value="specificUser">特定ユーザー</option>
+                  <option value="creator">クリエイター</option>
+                </select>
+              </div>
+              {(notificationType === 'specificUser' || notificationType === 'creator') && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    ユーザーID
+                  </label>
+                  <input
+                    type="text"
+                    value={targetUserId}
+                    onChange={(e) => setTargetUserId(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                    placeholder="ユーザーIDを入力"
+                    data-testid="input-target-user"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   タイトル
                 </label>
                 <input
                   type="text"
+                  value={messageTitle}
+                  onChange={(e) => setMessageTitle(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
                   placeholder="通知タイトルを入力"
+                  required
+                  data-testid="input-notification-title"
                 />
               </div>
               <div>
@@ -525,26 +530,33 @@ const NotificationManagement = () => {
                   メッセージ
                 </label>
                 <textarea
+                  value={messageBody}
+                  onChange={(e) => setMessageBody(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
                   rows="3"
                   placeholder="通知メッセージを入力"
+                  required
+                  data-testid="textarea-notification-message"
                 />
               </div>
               <div className="flex justify-end space-x-2">
                 <button
+                  type="button"
                   onClick={() => setShowCreateModal(false)}
                   className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                  data-testid="button-cancel"
                 >
                   キャンセル
                 </button>
                 <button
-                  onClick={() => setShowCreateModal(false)}
+                  type="submit"
                   className="px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600"
+                  data-testid="button-send-notification"
                 >
-                  作成
+                  送信
                 </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
       )}

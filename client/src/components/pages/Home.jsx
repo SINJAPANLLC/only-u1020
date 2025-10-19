@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 // import { useAuth } from '../../context/AuthContext';
 import Header from '../../Header/Header';
 // import Notifications from '../../Header/Notifications';
+import UserNotifications from '../UserNotifications';
 import FeaturedCreators from '../FeaturedCreators';
 import PostLibrary from '../PostLibrary';
 import RecommendedGenres from '../RecommendedGenres';
@@ -106,7 +107,9 @@ const Home = () => {
                     </div>
                 )} */}
 
-                {/* <Notifications /> */}
+                {/* Admin Notifications */}
+                <UserNotifications />
+                
                 <FeaturedCreators />
                 <PostLibrary likedItems={likedItems} />
                 <RecommendedGenres likedItems={likedItems} toggleLike={toggleLike} />
