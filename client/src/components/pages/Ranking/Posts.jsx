@@ -31,8 +31,16 @@ const RankingPosts = () => {
     const handleGenreList = () => {
         navigate('/GenreNavigationSystem');
     };
+    // Helper function to check if a post is new (within 3 days)
+    const isPostNew = (createdAt) => {
+        const now = new Date();
+        const postDate = new Date(createdAt);
+        const diffInDays = (now - postDate) / (1000 * 60 * 60 * 24);
+        return diffInDays <= 3;
+    };
+
     // Overall ranking data by time period
-    const overallRankingData = {
+    const overallRankingDataRaw = {
         Daily: [
             {
                 id: 1,
@@ -40,7 +48,8 @@ const RankingPosts = () => {
                 duration: "2:00:00",
                 likes: 433,
                 bookmarks: 151,
-                isNew: true,
+                purchaseAmount: 15000,
+                createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
                 thumbnail: "https://shorturl.at/hxxv1",
                 creator: "Creator Name",
                 timeAgo: "2 hours ago"
@@ -51,10 +60,11 @@ const RankingPosts = () => {
                 duration: "1:59:31",
                 likes: 147,
                 bookmarks: 138,
-                isNew: true,
+                purchaseAmount: 12000,
+                createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
                 thumbnail: "https://shorturl.at/adB97",
                 creator: "Creator Name",
-                timeAgo: "3 hours ago"
+                timeAgo: "1 day ago"
             },
             {
                 id: 3,
@@ -62,7 +72,8 @@ const RankingPosts = () => {
                 duration: "1:01:26",
                 likes: 157,
                 bookmarks: 133,
-                isNew: true,
+                purchaseAmount: 8500,
+                createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
                 thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
                 creator: "Creator Name",
                 timeAgo: "5 hours ago"
@@ -73,10 +84,11 @@ const RankingPosts = () => {
                 duration: "2:54:02",
                 likes: 157,
                 bookmarks: 89,
-                isNew: true,
+                purchaseAmount: 6200,
+                createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
                 thumbnail: "https://images.unsplash.com/photo-1518717758536-85ae29035b6d",
                 creator: "Creator Name",
-                timeAgo: "1 day ago"
+                timeAgo: "2 days ago"
             },
             {
                 id: 5,
@@ -84,7 +96,8 @@ const RankingPosts = () => {
                 duration: "1:36:25",
                 likes: 48,
                 bookmarks: 36,
-                isNew: true,
+                purchaseAmount: 5800,
+                createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Creator Name",
                 timeAgo: "6 hours ago"
@@ -95,10 +108,11 @@ const RankingPosts = () => {
                 duration: "1:15:30",
                 likes: 89,
                 bookmarks: 67,
-                isNew: false,
+                purchaseAmount: 3200,
+                createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(), // 8 days ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Creator Name",
-                timeAgo: "8 hours ago"
+                timeAgo: "8 days ago"
             }
         ],
         Weekly: [
@@ -108,7 +122,8 @@ const RankingPosts = () => {
                 duration: "2:15:45",
                 likes: 892,
                 bookmarks: 456,
-                isNew: true,
+                purchaseAmount: 45000,
+                createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Top Creator",
                 timeAgo: "2 days ago"
@@ -119,7 +134,8 @@ const RankingPosts = () => {
                 duration: "1:45:20",
                 likes: 567,
                 bookmarks: 234,
-                isNew: false,
+                purchaseAmount: 32000,
+                createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(), // 4 days ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Popular Creator",
                 timeAgo: "4 days ago"
@@ -130,7 +146,8 @@ const RankingPosts = () => {
                 duration: "1:30:15",
                 likes: 345,
                 bookmarks: 123,
-                isNew: false,
+                purchaseAmount: 28000,
+                createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Rising Creator",
                 timeAgo: "5 days ago"
@@ -141,10 +158,11 @@ const RankingPosts = () => {
                 duration: "55:30",
                 likes: 234,
                 bookmarks: 89,
-                isNew: true,
+                purchaseAmount: 18000,
+                createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "New Creator",
-                timeAgo: "6 days ago"
+                timeAgo: "1 day ago"
             },
             {
                 id: 11,
@@ -152,7 +170,8 @@ const RankingPosts = () => {
                 duration: "2:05:45",
                 likes: 198,
                 bookmarks: 78,
-                isNew: false,
+                purchaseAmount: 15000,
+                createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 1 week ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Veteran Creator",
                 timeAgo: "1 week ago"
@@ -163,10 +182,11 @@ const RankingPosts = () => {
                 duration: "1:20:10",
                 likes: 167,
                 bookmarks: 65,
-                isNew: false,
+                purchaseAmount: 12000,
+                createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(), // 6 days ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Trending Creator",
-                timeAgo: "1 week ago"
+                timeAgo: "6 days ago"
             }
         ],
         Monthly: [
@@ -176,7 +196,8 @@ const RankingPosts = () => {
                 duration: "3:00:00",
                 likes: 2456,
                 bookmarks: 1234,
-                isNew: false,
+                purchaseAmount: 185000,
+                createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(), // 2 weeks ago
                 thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
                 creator: "Champion Creator",
                 timeAgo: "2 weeks ago"
@@ -187,7 +208,8 @@ const RankingPosts = () => {
                 duration: "2:30:45",
                 likes: 1567,
                 bookmarks: 789,
-                isNew: false,
+                purchaseAmount: 125000,
+                createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString(), // 3 weeks ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Elite Creator",
                 timeAgo: "3 weeks ago"
@@ -198,7 +220,8 @@ const RankingPosts = () => {
                 duration: "2:00:30",
                 likes: 1234,
                 bookmarks: 567,
-                isNew: false,
+                purchaseAmount: 98000,
+                createdAt: new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString(), // 1 month ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Popular Creator",
                 timeAgo: "1 month ago"
@@ -209,7 +232,8 @@ const RankingPosts = () => {
                 duration: "1:45:15",
                 likes: 987,
                 bookmarks: 456,
-                isNew: false,
+                purchaseAmount: 76000,
+                createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), // ~3 weeks ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Consistent Creator",
                 timeAgo: "3 weeks ago"
@@ -220,10 +244,11 @@ const RankingPosts = () => {
                 duration: "1:30:00",
                 likes: 765,
                 bookmarks: 345,
-                isNew: true,
+                purchaseAmount: 65000,
+                createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Rising Star",
-                timeAgo: "2 weeks ago"
+                timeAgo: "2 days ago"
             },
             {
                 id: 18,
@@ -231,7 +256,8 @@ const RankingPosts = () => {
                 duration: "2:15:30",
                 likes: 654,
                 bookmarks: 298,
-                isNew: false,
+                purchaseAmount: 52000,
+                createdAt: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString(), // ~1 month ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Quality Creator",
                 timeAgo: "1 month ago"
@@ -244,7 +270,8 @@ const RankingPosts = () => {
                 duration: "4:00:00",
                 likes: 15678,
                 bookmarks: 8901,
-                isNew: false,
+                purchaseAmount: 850000,
+                createdAt: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString(), // 6 months ago
                 thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
                 creator: "Legend Creator",
                 timeAgo: "6 months ago"
@@ -255,7 +282,8 @@ const RankingPosts = () => {
                 duration: "3:30:45",
                 likes: 12345,
                 bookmarks: 6789,
-                isNew: false,
+                purchaseAmount: 620000,
+                createdAt: new Date(Date.now() - 240 * 24 * 60 * 60 * 1000).toISOString(), // 8 months ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Master Creator",
                 timeAgo: "8 months ago"
@@ -266,7 +294,8 @@ const RankingPosts = () => {
                 duration: "2:45:20",
                 likes: 9876,
                 bookmarks: 5432,
-                isNew: false,
+                purchaseAmount: 490000,
+                createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year ago
                 thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
                 creator: "Legendary Creator",
                 timeAgo: "1 year ago"
@@ -277,7 +306,8 @@ const RankingPosts = () => {
                 duration: "3:15:10",
                 likes: 7890,
                 bookmarks: 4321,
-                isNew: false,
+                purchaseAmount: 380000,
+                createdAt: new Date(Date.now() - 300 * 24 * 60 * 60 * 1000).toISOString(), // 10 months ago
                 thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
                 creator: "Classic Creator",
                 timeAgo: "10 months ago"
@@ -288,7 +318,8 @@ const RankingPosts = () => {
                 duration: "2:20:35",
                 likes: 6543,
                 bookmarks: 3210,
-                isNew: false,
+                purchaseAmount: 290000,
+                createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year ago
                 thumbnail: "https://via.placeholder.com/300x200/ff1493/ffffff?text=Alltime+5",
                 creator: "Timeless Creator",
                 timeAgo: "1 year ago"
@@ -299,13 +330,26 @@ const RankingPosts = () => {
                 duration: "2:50:45",
                 likes: 5678,
                 bookmarks: 2890,
-                isNew: false,
+                purchaseAmount: 210000,
+                createdAt: new Date(Date.now() - 240 * 24 * 60 * 60 * 1000).toISOString(), // 8 months ago
                 thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
                 creator: "Hall of Fame Creator",
                 timeAgo: "8 months ago"
             }
         ]
     };
+
+    // Sort and process ranking data
+    const overallRankingData = Object.keys(overallRankingDataRaw).reduce((acc, period) => {
+        // Sort by purchaseAmount (highest first)
+        const sorted = [...overallRankingDataRaw[period]].sort((a, b) => b.purchaseAmount - a.purchaseAmount);
+        // Add isNew flag based on createdAt
+        acc[period] = sorted.map(item => ({
+            ...item,
+            isNew: isPostNew(item.createdAt)
+        }));
+        return acc;
+    }, {});
 
     const adultServicesData = [
         {
@@ -836,14 +880,16 @@ const RankingPosts = () => {
                         className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 2, repeat: Infinity }}
+                        data-testid={`new-badge-${item.id}`}
                     >
                         NEW
                     </motion.div>
                 )}
                 {showRanking && (
                     <motion.div 
-                        className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-purple-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
+                        className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-pink-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
                         whileHover={{ scale: 1.1 }}
+                        data-testid={`rank-badge-${rank}`}
                     >
                         #{rank}
                     </motion.div>
@@ -927,13 +973,15 @@ const RankingPosts = () => {
                         className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg"
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 2, repeat: Infinity }}
+                        data-testid={`new-badge-${item.id}`}
                     >
                         NEW
                     </motion.div>
                 )}
                 <motion.div 
-                    className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-purple-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
+                    className="absolute top-3 left-3 bg-gradient-to-br from-pink-500 to-pink-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold shadow-lg"
                     whileHover={{ scale: 1.1, rotate: 5 }}
+                    data-testid={`rank-badge-${rank}`}
                 >
                     #{rank}
                 </motion.div>
