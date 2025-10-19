@@ -740,6 +740,7 @@ const SocialFeedScreen = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.1 }}
                 onClick={() => {
                   console.log('Swipe indicator clicked');
                   goToNextPost();
@@ -747,8 +748,8 @@ const SocialFeedScreen = () => {
               >
                 <motion.div 
                   className="flex flex-col items-center"
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                 >
                   <ChevronDown size={28} className="text-white" strokeWidth={1.5} />
                   <span className="text-white text-[11px] font-medium mt-0.5">Swipe</span>
@@ -758,18 +759,27 @@ const SocialFeedScreen = () => {
               {/* Creator Profile */}
               <motion.div 
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.1 }}
                 onClick={() => handleAccountClick(posts[currentPostIndex])}
                 className="cursor-pointer relative"
               >
-                <img
+                <motion.img
                   src={posts[currentPostIndex].userAvatar}
                   alt={posts[currentPostIndex].userName}
                   className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
+                  animate={{ 
+                    boxShadow: [
+                      "0 0 0 0 rgba(255, 255, 255, 0.4)",
+                      "0 0 0 8px rgba(255, 255, 255, 0)",
+                      "0 0 0 0 rgba(255, 255, 255, 0)"
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
                 />
                 <motion.div 
                   className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg"
                   animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
                 >
                   <span className="text-white text-[11px] font-bold">+</span>
                 </motion.div>
@@ -778,6 +788,7 @@ const SocialFeedScreen = () => {
               {/* Like Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.15 }}
                 onClick={(e) => handleToggleLike(posts[currentPostIndex].id, e)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
@@ -785,9 +796,15 @@ const SocialFeedScreen = () => {
               >
                 <motion.div
                   animate={localLikedPosts.has(posts[currentPostIndex].id) ? {
-                    scale: [1, 1.2, 1],
-                  } : {}}
-                  transition={{ duration: 0.3 }}
+                    scale: [1, 1.3, 1],
+                    rotate: [0, -15, 15, 0]
+                  } : {
+                    y: [0, -2, 0]
+                  }}
+                  transition={localLikedPosts.has(posts[currentPostIndex].id) ? 
+                    { duration: 0.5 } : 
+                    { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                  }
                 >
                   <Heart
                     size={32}
@@ -809,6 +826,7 @@ const SocialFeedScreen = () => {
               {/* Bookmark Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.15 }}
                 onClick={(e) => handleToggleBookmark(posts[currentPostIndex].id, e)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
@@ -816,9 +834,15 @@ const SocialFeedScreen = () => {
               >
                 <motion.div
                   animate={localSavedPosts.has(posts[currentPostIndex].id) ? {
-                    scale: [1, 1.2, 1],
-                  } : {}}
-                  transition={{ duration: 0.3 }}
+                    scale: [1, 1.3, 1],
+                    rotate: [0, -15, 15, 0]
+                  } : {
+                    y: [0, -2, 0]
+                  }}
+                  transition={localSavedPosts.has(posts[currentPostIndex].id) ? 
+                    { duration: 0.5 } : 
+                    { duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }
+                  }
                 >
                   <Bookmark
                     size={32}
@@ -840,6 +864,7 @@ const SocialFeedScreen = () => {
               {/* Comment Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.15 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   console.log('Comment clicked');
@@ -849,7 +874,12 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
+                <motion.div
+                  animate={{ y: [0, -2, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+                >
+                  <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
+                </motion.div>
                 <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].comments}</span>
               </motion.div>
 
@@ -857,6 +887,7 @@ const SocialFeedScreen = () => {
               {posts[currentPostIndex].type === 'video' && (
                 <motion.div
                   whileTap={{ scale: 0.9 }}
+                  whileHover={{ scale: 1.15 }}
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleMute();
@@ -865,25 +896,35 @@ const SocialFeedScreen = () => {
                   onTouchStart={(e) => e.stopPropagation()}
                   className="flex flex-col items-center cursor-pointer"
                 >
-                  {isMuted ? (
-                    <VolumeX size={32} className="text-white" strokeWidth={1.5} />
-                  ) : (
-                    <Volume2 size={32} className="text-white" strokeWidth={1.5} />
-                  )}
+                  <motion.div
+                    animate={{ y: [0, -2, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.9 }}
+                  >
+                    {isMuted ? (
+                      <VolumeX size={32} className="text-white" strokeWidth={1.5} />
+                    ) : (
+                      <Volume2 size={32} className="text-white" strokeWidth={1.5} />
+                    )}
+                  </motion.div>
                 </motion.div>
               )}
 
               {/* Fullscreen Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.15 }}
                 onClick={handleFullscreen}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <div className="w-7 h-7 border-2 border-white rounded flex items-center justify-center">
+                <motion.div 
+                  className="w-7 h-7 border-2 border-white rounded flex items-center justify-center"
+                  animate={{ y: [0, -2, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+                >
                   <div className="w-3.5 h-3.5 border border-white rounded"></div>
-                </div>
+                </motion.div>
               </motion.div>
             </div>
 
