@@ -249,8 +249,7 @@ const AppRoutes = () => {
         path="/"
         element={
           isAuthenticated ? <Navigate to="/home" replace /> :
-            !isVerified ? <AgeVerification onVerify={handleVerification} /> :
-              <Navigate to="/login" replace />
+            <LandingPage />
         }
       />
     </Routes>
