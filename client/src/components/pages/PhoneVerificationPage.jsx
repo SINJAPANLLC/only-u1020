@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
   Phone, 
@@ -7,23 +8,22 @@ import {
   Clock,
   Shield,
   ArrowRight,
-  RotateCcw
+  RotateCcw,
+  Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const PhoneVerificationPage = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1); // 1: 電話番号入力, 2: 認証コード入力, 3: 完了
+  const [step, setStep] = useState(1);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [countdown, setCountdown] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [attempts, setAttempts] = useState(0);
-  const [isVerified, setIsVerified] = useState(false);
 
-  // カウントダウンタイマー
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -32,24 +32,15 @@ const PhoneVerificationPage = () => {
   }, [countdown]);
 
   const formatPhoneNumber = (value) => {
-    // 数字のみ抽出
     const numbers = value.replace(/\D/g, '');
-    
-    // 日本の電話番号フォーマット
-    if (numbers.length <= 3) {
-      return numbers;
-    } else if (numbers.length <= 7) {
-      return `${numbers.slice(0, 3)}-${numbers.slice(3)}`;
-    } else if (numbers.length <= 11) {
-      return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7)}`;
-    } else {
-      return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7, 11)}`;
-    }
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 7) return `${numbers.slice(0, 3)}-${numbers.slice(3)}`;
+    if (numbers.length <= 11) return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7)}`;
+    return `${numbers.slice(0, 3)}-${numbers.slice(3, 7)}-${numbers.slice(7, 11)}`;
   };
 
   const handlePhoneChange = (e) => {
-    const formatted = formatPhoneNumber(e.target.value);
-    setPhoneNumber(formatted);
+    setPhoneNumber(formatPhoneNumber(e.target.value));
     setError('');
   };
 
@@ -58,20 +49,15 @@ const PhoneVerificationPage = () => {
       setError('有効な電話番号を入力してください');
       return;
     }
-
     setIsLoading(true);
     setError('');
-
     try {
-      // シミュレーション: 実際のAPIコール
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      console.log('SMS sent to:', phoneNumber);
       setStep(2);
-      setCountdown(300); // 5分間
+      setCountdown(300);
       setAttempts(0);
     } catch (err) {
-      setError('認証コードの送信に失敗しました。もう一度お試しください。');
+      setError('認証コードの送信に失敗しました。');
     } finally {
       setIsLoading(false);
     }
@@ -82,34 +68,25 @@ const PhoneVerificationPage = () => {
       setError('6桁の認証コードを入力してください');
       return;
     }
-
     setIsLoading(true);
     setError('');
-
     try {
-      // シミュレーション: 実際のAPIコール
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // 簡単な検証（実際のアプリでは適切な検証が必要）
       if (verificationCode === '123456') {
-        setIsVerified(true);
         setStep(3);
-        console.log('Phone verification successful');
       } else {
         setAttempts(prev => prev + 1);
         if (attempts >= 2) {
-          setError('認証回数が上限に達しました。最初からやり直してください。');
+          setError('認証回数が上限に達しました。');
           setStep(1);
           setPhoneNumber('');
           setVerificationCode('');
           setAttempts(0);
         } else {
-          setError(`認証コードが正しくありません。残り試行回数: ${3 - attempts - 1}`);
+          setError(`認証コードが正しくありません。残り${3 - attempts - 1}回`);
           setVerificationCode('');
         }
       }
-    } catch (err) {
-      setError('認証に失敗しました。もう一度お試しください。');
     } finally {
       setIsLoading(false);
     }
@@ -117,235 +94,160 @@ const PhoneVerificationPage = () => {
 
   const handleResendCode = async () => {
     if (countdown > 0) return;
-    
     setIsLoading(true);
-    setError('');
-
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
       setCountdown(300);
       setAttempts(0);
       setVerificationCode('');
-      console.log('Resending SMS to:', phoneNumber);
-    } catch (err) {
-      setError('認証コードの再送に失敗しました。');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleStartOver = () => {
-    setStep(1);
-    setPhoneNumber('');
-    setVerificationCode('');
-    setCountdown(0);
-    setError('');
-    setAttempts(0);
-    setIsVerified(false);
-  };
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center z-10">
-        <button 
-          onClick={() => navigate(-1)} 
-          className="text-pink-600 mr-4"
-        >
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
           <ArrowLeft size={24} />
-        </button>
+        </motion.button>
         <div className="flex items-center">
-          <Phone className="w-6 h-6 text-gray-700 mr-2" />
-          <h1 className="text-lg font-semibold text-gray-900">電話番号認証</h1>
+          <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+            <Phone className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">電話番号認証</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4">
-        {/* ステップ1: 電話番号入力 */}
-        {step === 1 && (
-          <div className="max-w-md mx-auto">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Phone className="w-8 h-8 text-pink-600" />
-              </div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">電話番号を入力</h2>
-              <p className="text-gray-600">
-                認証用のSMSを送信するために、電話番号を入力してください
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  電話番号
-                </label>
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={handlePhoneChange}
-                  placeholder="090-1234-5678"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg"
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  ハイフンなしで入力してください
-                </p>
+      <div className="p-6">
+        <AnimatePresence mode="wait">
+          {step === 1 && (
+            <motion.div key="step1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-md mx-auto">
+              <div className="text-center mb-8">
+                <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity }} className="w-20 h-20 bg-gradient-to-br from-pink-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-pink-200 shadow-lg">
+                  <Phone className="w-10 h-10 text-pink-600" />
+                </motion.div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">電話番号を入力</h2>
+                <p className="text-gray-600 leading-relaxed">認証用のSMSを送信するために、電話番号を入力してください</p>
               </div>
 
-              {error && (
-                <div className="flex items-center space-x-2 text-red-600 bg-red-50 p-3 rounded-lg">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="text-sm">{error}</span>
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-3">電話番号</label>
+                  <input type="tel" value={phoneNumber} onChange={handlePhoneChange} placeholder="090-1234-5678" className="w-full px-5 py-4 border-2 border-pink-200 rounded-2xl focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg font-semibold shadow-sm" data-testid="input-phone" />
+                  <p className="text-sm text-gray-500 mt-2 font-medium">ハイフンなしで入力してください</p>
                 </div>
-              )}
 
-              <button
-                onClick={handleSendCode}
-                disabled={isLoading || !phoneNumber}
-                className="w-full bg-pink-500 text-white py-4 rounded-xl font-semibold text-lg hover:bg-pink-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
-              >
-                {isLoading ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>送信中...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>認証コードを送信</span>
-                    <ArrowRight className="w-5 h-5" />
-                  </>
+                {error && (
+                  <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center space-x-3 text-red-600 bg-red-50 p-4 rounded-xl border-2 border-red-200">
+                    <AlertCircle className="w-6 h-6" />
+                    <span className="text-sm font-bold">{error}</span>
+                  </motion.div>
                 )}
-              </button>
-            </div>
-          </div>
-        )}
 
-        {/* ステップ2: 認証コード入力 */}
-        {step === 2 && (
-          <div className="max-w-md mx-auto">
-            <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-8 h-8 text-blue-600" />
-              </div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">認証コードを入力</h2>
-              <p className="text-gray-600 mb-2">
-                {phoneNumber} に送信された6桁のコードを入力してください
-              </p>
-              {countdown > 0 && (
-                <p className="text-sm text-pink-600 flex items-center justify-center space-x-1">
-                  <Clock className="w-4 h-4" />
-                  <span>残り時間: {Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, '0')}</span>
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  認証コード
-                </label>
-                <input
-                  type="text"
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="123456"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg text-center tracking-widest"
-                />
-              </div>
-
-              {error && (
-                <div className="flex items-center space-x-2 text-red-600 bg-red-50 p-3 rounded-lg">
-                  <AlertCircle className="w-5 h-5" />
-                  <span className="text-sm">{error}</span>
-                </div>
-              )}
-
-              <div className="space-y-3">
-                <button
-                  onClick={handleVerifyCode}
-                  disabled={isLoading || !verificationCode || verificationCode.length !== 6}
-                  className="w-full bg-pink-500 text-white py-4 rounded-xl font-semibold text-lg hover:bg-pink-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
-                >
+                <motion.button onClick={handleSendCode} disabled={isLoading || !phoneNumber} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold text-lg hover:shadow-2xl disabled:opacity-50 transition-all flex items-center justify-center space-x-3 shadow-lg" data-testid="button-send-code">
                   {isLoading ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>認証中...</span>
+                      <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>送信中...</span>
                     </>
                   ) : (
                     <>
-                      <span>認証する</span>
-                      <CheckCircle className="w-5 h-5" />
+                      <span>認証コードを送信</span>
+                      <ArrowRight className="w-6 h-6" />
                     </>
                   )}
-                </button>
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
 
-                <button
-                  onClick={handleResendCode}
-                  disabled={countdown > 0 || isLoading}
-                  className="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>
-                    {countdown > 0 ? `再送信 (${Math.floor(countdown / 60)}:${(countdown % 60).toString().padStart(2, '0')})` : '認証コードを再送信'}
-                  </span>
-                </button>
+          {step === 2 && (
+            <motion.div key="step2" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} className="max-w-md mx-auto">
+              <div className="text-center mb-8">
+                <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-blue-200 shadow-lg">
+                  <Shield className="w-10 h-10 text-blue-600" />
+                </motion.div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">認証コードを入力</h2>
+                <p className="text-gray-600 mb-3">{phoneNumber} に送信された6桁のコードを入力</p>
+                {countdown > 0 && (
+                  <p className="text-sm font-bold text-pink-600 flex items-center justify-center space-x-2">
+                    <Clock className="w-5 h-5" />
+                    <span>残り {Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, '0')}</span>
+                  </p>
+                )}
               </div>
 
-              <button
-                onClick={handleStartOver}
-                className="w-full text-pink-600 py-2 font-medium hover:text-pink-700 transition-colors"
-              >
-                電話番号を変更する
-              </button>
-            </div>
-          </div>
-        )}
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-3">認証コード</label>
+                  <input type="text" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" className="w-full px-5 py-4 border-2 border-pink-200 rounded-2xl focus:ring-2 focus:ring-pink-500 text-lg text-center tracking-widest font-bold shadow-sm" data-testid="input-code" />
+                </div>
 
-        {/* ステップ3: 完了 */}
-        {step === 3 && (
-          <div className="max-w-md mx-auto text-center">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-10 h-10 text-green-600" />
-            </div>
-            
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">認証完了！</h2>
-            <p className="text-gray-600 mb-8">
-              電話番号の認証が完了しました。<br />
-              {phoneNumber} が認証済みとして登録されました。
-            </p>
+                {error && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center space-x-3 text-red-600 bg-red-50 p-4 rounded-xl border-2 border-red-200">
+                    <AlertCircle className="w-6 h-6" />
+                    <span className="text-sm font-bold">{error}</span>
+                  </motion.div>
+                )}
 
-            <div className="space-y-4">
-              <button
-                onClick={() => navigate('/settings')}
-                className="w-full bg-pink-500 text-white py-4 rounded-xl font-semibold text-lg hover:bg-pink-600 transition-colors"
-              >
-                設定に戻る
-              </button>
+                <div className="space-y-3">
+                  <motion.button onClick={handleVerifyCode} disabled={isLoading || !verificationCode || verificationCode.length !== 6} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold text-lg hover:shadow-2xl disabled:opacity-50 transition-all flex items-center justify-center space-x-3 shadow-lg" data-testid="button-verify">
+                    {isLoading ? (
+                      <>
+                        <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>認証中...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>認証する</span>
+                        <CheckCircle className="w-6 h-6" />
+                      </>
+                    )}
+                  </motion.button>
+
+                  <motion.button onClick={handleResendCode} disabled={countdown > 0 || isLoading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="w-full bg-gray-100 text-gray-700 py-4 rounded-2xl font-bold hover:bg-gray-200 disabled:opacity-50 transition-all flex items-center justify-center space-x-2">
+                    <RotateCcw className="w-5 h-5" />
+                    <span>{countdown > 0 ? `再送信 (${Math.floor(countdown / 60)}:${(countdown % 60).toString().padStart(2, '0')})` : '認証コードを再送信'}</span>
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div key="step3" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="max-w-md mx-auto text-center">
+              <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, 360] }} transition={{ duration: 1 }} className="w-24 h-24 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-8 border-4 border-green-300 shadow-2xl">
+                <CheckCircle className="w-12 h-12 text-green-600" />
+              </motion.div>
               
-              <button
-                onClick={handleStartOver}
-                className="w-full text-gray-600 py-2 font-medium hover:text-gray-700 transition-colors"
-              >
-                別の電話番号を認証する
-              </button>
-            </div>
-          </div>
-        )}
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">認証完了！</h2>
+              <p className="text-gray-600 mb-8 text-lg leading-relaxed">
+                電話番号の認証が完了しました。<br />
+                {phoneNumber} が認証済みとして登録されました。
+              </p>
 
-        {/* ヘルプ情報 */}
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start space-x-3">
-            <Shield className="w-5 h-5 text-blue-500 mt-0.5" />
+              <motion.button onClick={() => navigate('/account')} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold text-lg hover:shadow-2xl transition-all shadow-lg">
+                アカウントに戻る
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-8 bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6 relative overflow-hidden">
+          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl" />
+          <div className="flex items-start space-x-4 relative z-10">
+            <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
             <div>
-              <h4 className="font-semibold text-blue-900 mb-1">電話番号認証について</h4>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• 認証コードは5分間有効です</li>
-                <li>• 認証コードは3回まで入力できます</li>
-                <li>• 認証コードが届かない場合は、迷惑メールフォルダをご確認ください</li>
-                <li>• 認証完了後、電話番号は安全に管理されます</li>
+              <h4 className="font-bold text-pink-900 mb-2 text-lg">電話番号認証について</h4>
+              <ul className="text-base text-pink-800 space-y-2">
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />認証コードは5分間有効です</li>
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />認証は3回まで試行できます</li>
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />認証完了後、安全に管理されます</li>
               </ul>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <BottomNavigationWithCreator active="account" />
