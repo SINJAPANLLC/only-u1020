@@ -831,7 +831,7 @@ const SocialFeedScreen = () => {
             </div>
 
             {/* Bottom Content */}
-            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black via-black/95 to-transparent">
+            <div className="absolute bottom-20 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black via-black/95 to-transparent">
               {/* Watch Main Video Button */}
               <div className="mb-3 flex">
                 <motion.button
