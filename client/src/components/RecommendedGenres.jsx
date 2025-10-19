@@ -17,8 +17,10 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
         '/genre-3.png',
     ];
 
-    const handleGenreClick = (genreName) => {
-        navigate(`/genre/${encodeURIComponent(genreName)}`);
+    const handleGenreClick = (genreNameKey) => {
+        // 翻訳されたジャンル名を取得
+        const translatedName = t(`genres.${genreNameKey}`);
+        navigate(`/genre/${encodeURIComponent(translatedName)}`);
     };
 
     // ジャンル別動画数を取得
@@ -77,7 +79,7 @@ const RecommendedGenres = ({ likedItems, toggleLike }) => {
                             transition={{ delay: index * 0.1 + 0.8 }}
                             whileHover={{ scale: 1.05, y: -5 }}
                             whileTap={{ scale: 0.98 }}
-                            onClick={() => handleGenreClick(genre.name)}
+                            onClick={() => handleGenreClick(genre.nameKey)}
                             className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all group aspect-square flex flex-col"
                             data-testid={`genre-card-${genre.nameKey}`}
                         >
