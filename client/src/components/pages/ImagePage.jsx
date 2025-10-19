@@ -50,7 +50,7 @@ const ImagePage = () => {
             avatar: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face',
             isVerified: true
         },
-        imageUrl: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=1200&fit=crop',
+        imageUrl: '/images/sample-1.png',
         views: 8750,
         likes: 456,
         comments: 89,
@@ -64,9 +64,9 @@ const ImagePage = () => {
 
     // 複数画像のサンプル（ギャラリー表示用）
     const galleryImages = [
-        'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=1200&fit=crop',
-        'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=800&h=1200&fit=crop',
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1200&fit=crop'
+        '/images/sample-1.png',
+        '/images/sample-2.png',
+        '/images/sample-3.png'
     ];
 
     const comments = [

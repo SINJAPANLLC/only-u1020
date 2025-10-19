@@ -57,7 +57,7 @@ const VideoPage = () => {
         },
         type: 'video',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        thumbnail: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=450&fit=crop',
+        thumbnail: '/attached_assets/スクリーンショット 2025-10-08 22.17.31_1760851177864.png',
         likes: 2000,
         comments: 1900,
         bookmarks: 1800,

@@ -43,7 +43,7 @@ const ProfilePage = () => {
         username: "@milk_av",
         bio: "Twitter: @milk_av\n\n会った女の子たちと\nOOOOOOO\nOOOOOOOOO",
         avatar: "https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face",
-        coverImage: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=800&h=200&fit=crop",
+        coverImage: "/images/sample-1.png",
         isVerified: true,
         stats: {
             posts: 45,
