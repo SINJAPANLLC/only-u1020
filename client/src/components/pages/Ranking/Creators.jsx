@@ -403,88 +403,133 @@ const Creator = ({ activeTimeFilter }) => {
 
     const TopCreatorCard = ({ creator, categoryTitle }) => (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 mb-4 relative"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            whileHover={{ y: -5 }}
+            transition={{ duration: 0.3 }}
+            className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl border border-gray-100 mb-4 relative"
         >
             {/* Ranking Badge */}
-            <div className="absolute top-4 left-4 z-10">
-                <div className="bg-pink-500 text-white text-lg font-bold px-3 py-1 rounded-full shadow-lg">
+            <motion.div 
+                className="absolute top-4 left-4 z-10"
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+            >
+                <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white text-lg font-bold px-4 py-2 rounded-full shadow-lg">
                     1位
                 </div>
-            </div>
+            </motion.div>
 
             {/* Background Image Header */}
             <div
-                className="relative h-32 sm:h-40 bg-cover bg-center"
+                className="relative h-40 sm:h-48 bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400"
                 style={{
-                    backgroundImage: `url(${creator.backgroundImage})`,
-                    backgroundColor: '#ffd700'
+                    backgroundImage: `linear-gradient(135deg, rgba(251, 191, 36, 0.9), rgba(251, 146, 60, 0.9)), url(${creator.backgroundImage})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
                 }}
             >
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-black bg-opacity-20"></div>
+                {/* Animated Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
 
                 {/* Profile Image */}
-                <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2">
+                <motion.div 
+                    className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2"
+                    animate={{ y: [0, -5, 0] }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                >
                     <div className="relative">
-                        <img
+                        <motion.img
                             src={creator.avatar}
                             alt={creator.name}
-                            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-white shadow-lg"
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white shadow-2xl"
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                            transition={{ duration: 0.3 }}
                         />
                         {creator.isVerified && (
-                            <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full p-1">
-                                <Crown className="w-3 h-3 sm:w-4 sm:h-4" />
-                            </div>
+                            <motion.div 
+                                className="absolute -top-1 -right-1 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-full p-1.5 shadow-lg"
+                                animate={{ rotate: [0, 10, -10, 0] }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                            >
+                                <Crown className="w-4 h-4 sm:w-5 sm:h-5 fill-white" />
+                            </motion.div>
                         )}
                     </div>
-                </div>
+                </motion.div>
             </div>
 
             {/* Profile Content */}
-            <div className="pt-12 sm:pt-14 pb-4 px-4 text-center">
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-1">
+            <div className="pt-14 sm:pt-16 pb-4 px-4 text-center">
+                <motion.h3 
+                    className="text-xl sm:text-2xl font-bold text-gray-900 mb-2"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.2 }}
+                >
                     {creator.name}
-                </h3>
+                </motion.h3>
 
-                <div className="flex items-center justify-center space-x-4 text-sm text-gray-500 mb-2">
-                    <div className="flex items-center space-x-1">
-                        <Heart className="w-4 h-4 text-red-500" />
-                        <span>{creator.likes}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                        <Users className="w-4 h-4 text-blue-500" />
-                        <span>{creator.followers} {t('creatorPage.followers')}</span>
-                    </div>
-                </div>
+                <motion.div 
+                    className="flex items-center justify-center space-x-6 text-sm mb-3"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                >
+                    <motion.div 
+                        className="flex items-center space-x-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Heart className="w-5 h-5 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{creator.likes}</span>
+                    </motion.div>
+                    <motion.div 
+                        className="flex items-center space-x-1.5"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Users className="w-5 h-5 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{creator.followers}</span>
+                        <span className="text-gray-500 text-xs">{t('creatorPage.followers')}</span>
+                    </motion.div>
+                </motion.div>
 
-                <p className="text-sm text-gray-600 mb-4 px-2">
+                <motion.p 
+                    className="text-sm text-gray-600 mb-4 px-2"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                >
                     {creator.description}
-                </p>
+                </motion.p>
 
                 {/* Recommendation Box */}
-                <div className="bg-pink-50 border border-pink-200 rounded-lg p-3 mb-4 mx-2">
-                    <div className="text-sm text-pink-800 font-medium mb-1">
+                <motion.div 
+                    className="bg-gradient-to-br from-pink-50 to-pink-100 border-2 border-pink-200 rounded-xl p-4 mb-4 mx-2 shadow-sm"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.5 }}
+                    whileHover={{ scale: 1.02 }}
+                >
+                    <div className="text-sm font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent mb-1">
                         {t('creatorPage.recommended')}
                     </div>
-                    <div className="text-sm text-pink-600 mb-1">
+                    <div className="text-sm text-pink-700 font-semibold mb-2">
                         {creator.recommendation}
                     </div>
-                    <div className="text-lg font-bold text-pink-600 mb-1">
+                    <div className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent mb-1">
                         {creator.planPrice}
                         <span className="text-sm font-normal text-gray-500">/{t('creatorPage.monthly')}</span>
                     </div>
-                    <div className="text-xs text-pink-600">{t('creatorPage.posts')}: {creator.posts}</div>
-                </div>
+                    <div className="text-xs font-semibold text-pink-600">{t('creatorPage.posts')}: {creator.posts}</div>
+                </motion.div>
 
                 {/* Subscribe Button */}
                 <motion.button
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-full bg-pink-500 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-pink-600 transition-colors flex items-center justify-center space-x-2"
+                    className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3 rounded-xl text-base font-bold hover:from-pink-600 hover:to-pink-700 transition-all shadow-lg shadow-pink-200 flex items-center justify-center space-x-2"
                 >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-5 h-5" />
                     <span>{t('creatorPage.subscribe')}</span>
                 </motion.button>
             </div>
@@ -493,49 +538,70 @@ const Creator = ({ activeTimeFilter }) => {
 
     const CreatorListItem = ({ creator, rank }) => (
         <motion.div
-            whileHover={{ scale: 1.01 }}
-            className="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 shadow-sm mb-2"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            whileHover={{ scale: 1.02, x: 5 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center space-x-3 p-4 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md mb-2"
         >
-            <div className="flex-shrink-0">
-                <div className="bg-pink-500 text-white text-sm font-bold px-2 py-1 rounded-full w-8 h-8 flex items-center justify-center">
+            <motion.div 
+                className="flex-shrink-0"
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.5 }}
+            >
+                <div className="bg-gradient-to-br from-pink-400 to-pink-600 text-white text-sm font-bold px-2.5 py-1.5 rounded-full w-10 h-10 flex items-center justify-center shadow-md">
                     {rank}位
                 </div>
-            </div>
+            </motion.div>
 
-            <div className="relative flex-shrink-0">
+            <motion.div 
+                className="relative flex-shrink-0"
+                whileHover={{ scale: 1.1 }}
+            >
                 <img
                     src={creator.avatar}
                     alt={creator.name}
-                    className="w-12 h-12 rounded-full object-cover"
+                    className="w-14 h-14 rounded-full object-cover border-2 border-pink-100 shadow-sm"
                 />
                 {creator.isVerified && (
-                    <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full p-0.5">
-                        <Crown className="w-2.5 h-2.5" />
-                    </div>
+                    <motion.div 
+                        className="absolute -top-1 -right-1 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-full p-1 shadow-md"
+                        animate={{ scale: [1, 1.2, 1] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                    >
+                        <Crown className="w-3 h-3 fill-white" />
+                    </motion.div>
                 )}
-            </div>
+            </motion.div>
 
             <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-medium text-gray-800 truncate">
+                <h4 className="text-base font-bold text-gray-900 truncate mb-1">
                     {creator.name}
                 </h4>
-                <div className="flex items-center space-x-3 text-xs text-gray-500">
-                    <div className="flex items-center space-x-1">
-                        <Heart className="w-3 h-3 text-red-500" />
-                        <span>{creator.likes}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                        <Users className="w-3 h-3 text-blue-500" />
-                        <span>{creator.followers}</span>
-                    </div>
+                <div className="flex items-center space-x-4 text-sm">
+                    <motion.div 
+                        className="flex items-center space-x-1"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Heart className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{creator.likes}</span>
+                    </motion.div>
+                    <motion.div 
+                        className="flex items-center space-x-1"
+                        whileHover={{ scale: 1.1 }}
+                    >
+                        <Users className="w-4 h-4 text-pink-500 fill-pink-500" />
+                        <span className="font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{creator.followers}</span>
+                    </motion.div>
                 </div>
             </div>
 
             <motion.button
                 whileHover={{ scale: 1.05 }}
-                className="flex-shrink-0 bg-pink-500 text-white px-3 py-1.5 rounded-full text-xs font-medium hover:bg-pink-600 transition-colors flex items-center space-x-1"
+                whileTap={{ scale: 0.95 }}
+                className="flex-shrink-0 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-4 py-2 rounded-full text-sm font-bold hover:from-pink-600 hover:to-pink-700 transition-all shadow-md flex items-center space-x-1.5"
             >
-                <Plus className="w-3 h-3" />
+                <Plus className="w-4 h-4" />
                 <span>{t('creatorPage.follow')}</span>
             </motion.button>
         </motion.div>
@@ -549,16 +615,25 @@ const Creator = ({ activeTimeFilter }) => {
             className="mb-8 sm:mb-12"
         >
             {/* Section Header */}
-            <div className="flex items-center justify-between mb-4 sm:mb-6 sticky top-26 z-60">
+            <motion.div 
+                className="flex items-center justify-between mb-4 sm:mb-6 sticky top-26 z-60"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5 }}
+            >
                 <div className="flex items-center space-x-2 sm:space-x-3">
-                    <div className="bg-pink-100 p-2 rounded-lg">
-                        <category.icon className="w-5 h-5 sm:w-6 sm:h-6 text-pink-500" />
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+                    <motion.div 
+                        className="bg-gradient-to-br from-pink-100 to-pink-200 p-2.5 rounded-xl shadow-sm"
+                        animate={{ rotate: [0, 5, -5, 0] }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                    >
+                        <category.icon className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600" />
+                    </motion.div>
+                    <h2 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent">
                         {category.title}
                     </h2>
                 </div>
-            </div>
+            </motion.div>
 
             {/* Top Creator Profile */}
             <TopCreatorCard creator={category.topCreator} categoryTitle={category.title} />
