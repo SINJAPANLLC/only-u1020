@@ -711,25 +711,33 @@ const SocialFeedScreen = () => {
             {/* Background Video/Image */}
             <div className="absolute inset-0">
               {posts[currentPostIndex].type === 'video' ? (
-                <VideoPlayer
-                  videoUrl={posts[currentPostIndex].videoUrl}
-                  posterUrl={posts[currentPostIndex].thumbnail}
-                  title={posts[currentPostIndex].title}
-                  isSubscribed={true} // 仮にtrueに設定（実際はユーザーのサブスク状況を確認）
-                  onQualityChange={(quality) => {
-                    console.log('Quality changed to:', quality);
+                <video
+                  ref={videoRef}
+                  src={posts[currentPostIndex].videoUrl}
+                  poster={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
+                  className="w-full h-full object-cover"
+                  playsInline
+                  loop
+                  muted={isMuted}
+                  autoPlay
+                  onError={(e) => {
+                    console.error('Video error:', e);
+                    // Fallback to thumbnail on error
+                    e.target.style.display = 'none';
                   }}
                 />
               ) : (
                 <img
-                  src={getOptimizedImageUrl(posts[currentPostIndex].imageUrl)}
+                  src={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
                   alt={posts[currentPostIndex].title}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    console.error('Image load error:', e);
+                    // Fallback to placeholder
+                    e.target.src = '/logo192.png';
+                  }}
                 />
               )}
-              
-              {/* Blur overlay */}
-              <div className="absolute inset-0 bg-black/20 backdrop-blur-sm"></div>
             </div>
 
             {/* Center Play Button for videos */}
