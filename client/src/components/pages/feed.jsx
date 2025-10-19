@@ -854,7 +854,7 @@ const SocialFeedScreen = () => {
             </div>
 
             {/* Bottom Content */}
-            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black via-black/90 to-transparent">
               {/* Watch Main Video Button */}
               <div className="mb-3 flex">
                 <motion.button
@@ -878,19 +878,19 @@ const SocialFeedScreen = () => {
               </div>
 
               {/* Video Title */}
-              <div className="text-white text-sm font-bold mb-1.5">
+              <div className="text-white text-sm font-bold mb-1.5 text-left">
                 ハメラニアン
               </div>
 
               {/* Video Description */}
-              <div className="text-white/90 text-xs mb-2 line-clamp-2">
+              <div className="text-white/90 text-xs mb-2 line-clamp-2 text-left">
                 MyFansでの投稿開始、祝・1周年！！😭<br />
                 これまでのベスト100を皆様に特別価格でお届け💥
               </div>
 
               {/* More Button */}
               <motion.button 
-                className="text-white text-xs mb-3 flex items-center"
+                className="text-white text-xs mb-3 flex items-center text-left"
                 whileTap={{ scale: 0.95 }}
               >
                 もっと見る
@@ -902,7 +902,7 @@ const SocialFeedScreen = () => {
                 {posts[currentPostIndex].tags?.map((tag, index) => (
                   <motion.span 
                     key={index} 
-                    className="bg-white/20 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-medium border border-white/30"
+                    className="bg-white/25 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded font-medium border border-white/40"
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.05 }}
@@ -914,8 +914,8 @@ const SocialFeedScreen = () => {
               </div>
 
               {/* Progress Info */}
-              <div className="flex items-center space-x-2 text-white/70 text-[10px] font-medium">
-                <span className="bg-white/20 px-1.5 py-0.5 rounded">サンプル</span>
+              <div className="flex items-center space-x-2 text-white/80 text-[10px] font-medium text-left">
+                <span className="bg-white/25 px-1.5 py-0.5 rounded">サンプル</span>
                 <span>0:00 / 0:15</span>
                 <span>18日前</span>
                 <span>10/31 まで公開</span>
