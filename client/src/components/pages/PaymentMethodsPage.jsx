@@ -12,7 +12,7 @@ import {
   Lock
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const PaymentMethodsPage = () => {
   const navigate = useNavigate();
@@ -317,7 +317,7 @@ const PaymentMethodsPage = () => {
         </div>
       )}
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

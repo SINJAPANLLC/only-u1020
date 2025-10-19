@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MessageCircle, Heart, Reply, Flag, MoreHorizontal, Search, Calendar, User, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const PostCommentsPage = () => {
   const navigate = useNavigate();
@@ -322,7 +322,7 @@ const PostCommentsPage = () => {
         )}
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, CreditCard, CheckCircle, AlertCircle, Plus, Edit3, Trash2, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const BankAccountRegistrationPage = () => {
   const navigate = useNavigate();
@@ -373,7 +373,7 @@ const BankAccountRegistrationPage = () => {
         )}
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

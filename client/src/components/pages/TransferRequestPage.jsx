@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, DollarSign, CreditCard, Clock, CheckCircle, AlertCircle, Calendar, Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const TransferRequestPage = () => {
   const navigate = useNavigate();
@@ -401,7 +401,7 @@ const TransferRequestPage = () => {
         </motion.div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

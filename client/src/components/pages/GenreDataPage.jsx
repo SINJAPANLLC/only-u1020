@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Search, Video, Image as ImageIcon, Heart, Bookmark, Sparkles } from 'lucide-react';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
 
@@ -379,7 +379,7 @@ const GenrePage = () => {
                 </div>
             </motion.div>
 
-            <BottomNavigation activeTab="Ranking" handleNavigation={handleNavigation} />
+            <BottomNavigationWithCreator active="ranking" />
         </>
     );
 };

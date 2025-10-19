@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, Edit3, Trash2, Eye, Heart, MessageCircle, Share2, MoreHorizontal, Search, Calendar } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const MyPostsPage = () => {
   const navigate = useNavigate();
@@ -395,7 +395,7 @@ const MyPostsPage = () => {
         )}
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

@@ -11,7 +11,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const EmailVerificationPage = () => {
   const navigate = useNavigate();
@@ -351,7 +351,7 @@ const EmailVerificationPage = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

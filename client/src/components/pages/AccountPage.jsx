@@ -244,7 +244,7 @@ const AccountPage = () => {
                 )}
             </AnimatePresence>
 
-            <BottomNavigationWithCreator activeTab="Account" handleNavigation={handleNavigation} />
+            <BottomNavigationWithCreator active="account" />
         </>
     );
 };

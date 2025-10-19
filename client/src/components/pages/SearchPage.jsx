@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Hash, Triangle, Search, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const dummyData = {
     freeWords: [
@@ -293,7 +293,7 @@ const SearchPage = () => {
                 </motion.div>
 
             </div>
-            <BottomNavigation />
+            <BottomNavigationWithCreator active="account" />
         </motion.div>
     );
 };

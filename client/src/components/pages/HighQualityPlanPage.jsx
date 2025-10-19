@@ -13,7 +13,7 @@ import {
   Info
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const HighQualityPlanPage = () => {
   const navigate = useNavigate();
@@ -318,7 +318,7 @@ const HighQualityPlanPage = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

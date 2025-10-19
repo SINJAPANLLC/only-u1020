@@ -15,7 +15,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const EmailNotificationSettingsPage = () => {
   const navigate = useNavigate();
@@ -227,7 +227,7 @@ const EmailNotificationSettingsPage = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

@@ -116,7 +116,7 @@ const Home = () => {
                 <CleanCreatorPage />
             </div>
 
-            <BottomNavigationWithCreator activeTab={activeTab} handleNavigation={handleNavigation} />
+            <BottomNavigationWithCreator active="home" />
 
             {/* Padding for fixed nav */}
             <div className="h-20"></div>

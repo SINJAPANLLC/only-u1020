@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Crown, Trophy, Medal, Star, TrendingUp, Users, Heart, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const CreatorRankingPage = () => {
   const navigate = useNavigate();
@@ -296,7 +296,7 @@ const CreatorRankingPage = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

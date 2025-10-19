@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Settings, FileText, MoreHorizontal, CreditCard, UserCheck, Lock, BarChart, PenTool, Video } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { signOut } from 'firebase/auth';
@@ -323,7 +323,7 @@ const LoggedInAccountPage = () => {
                         </button>
                     </motion.div>
                 )}
-                <BottomNavigation onNavigate={handleNavigation} active="account" />
+                <BottomNavigationWithCreator active="account" />
             </AnimatePresence>
 
         </>

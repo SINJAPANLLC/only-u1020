@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Globe, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const LanguageSettings = () => {
     const navigate = useNavigate();
@@ -132,7 +132,7 @@ const LanguageSettings = () => {
                 </motion.div>
             </div>
 
-            <BottomNavigation />
+            <BottomNavigationWithCreator active="account" />
         </div>
     );
 };

@@ -891,7 +891,7 @@ const MessagesUI = () => {
                   </div>
                 </motion.div>
               </div>
-            )}      <BottomNavigationWithCreator active="Messages" />
+            )}      <BottomNavigationWithCreator active="messages" />
     </div>
   );
 };

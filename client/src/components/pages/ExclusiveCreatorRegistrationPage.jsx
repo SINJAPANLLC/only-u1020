@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Crown, Star, CheckCircle, Users, DollarSign, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const ExclusiveCreatorRegistrationPage = () => {
   const navigate = useNavigate();
@@ -78,7 +78,7 @@ const ExclusiveCreatorRegistrationPage = () => {
           </motion.div>
         </div>
 
-        <BottomNavigation />
+        <BottomNavigationWithCreator active="account" />
       </div>
     );
   }
@@ -178,7 +178,7 @@ const ExclusiveCreatorRegistrationPage = () => {
         </div>
       </div>
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

@@ -477,7 +477,7 @@ const SocialFeedScreen = () => {
             コンテンツを読み込み中...
           </motion.p>
         </motion.div>
-        <BottomNavigationWithCreator active="Feed" />
+        <BottomNavigationWithCreator active="feed" />
       </div>
     );
   }
@@ -524,7 +524,7 @@ const SocialFeedScreen = () => {
             詳細はブラウザのコンソール（F12）をご確認ください
           </p>
         </motion.div>
-        <BottomNavigationWithCreator active="Feed" />
+        <BottomNavigationWithCreator active="feed" />
       </div>
     );
   }
@@ -559,7 +559,7 @@ const SocialFeedScreen = () => {
             最初の投稿を作成
           </motion.button>
         </motion.div>
-        <BottomNavigationWithCreator active="Feed" />
+        <BottomNavigationWithCreator active="feed" />
       </div>
     );
   }
@@ -578,7 +578,7 @@ const SocialFeedScreen = () => {
           </p>
           <p className="text-gray-600 text-sm">新しい投稿をお待ちください</p>
         </motion.div>
-        <BottomNavigationWithCreator active="Feed" />
+        <BottomNavigationWithCreator active="feed" />
       </div>
     );
   }
@@ -1027,7 +1027,7 @@ const SocialFeedScreen = () => {
 
       </div>
 
-      <BottomNavigationWithCreator active="Feed" onNavClick={handleBottomNavClick} />
+      <BottomNavigationWithCreator active="feed" onNavClick={handleBottomNavClick} />
     </div>
   );
 };

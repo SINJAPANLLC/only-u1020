@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Creator from './Ranking/Creators';
 import RankingPosts from './Ranking/Posts';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useTranslation } from 'react-i18next';
 
 const RankingPage = () => {
@@ -93,7 +93,7 @@ const RankingPage = () => {
             </div>
 
             {/* ---------------- Bottom Navigation ---------------- */}
-            <BottomNavigation active="Ranking" />
+            <BottomNavigationWithCreator active="ranking" />
         </div>
     );
 };

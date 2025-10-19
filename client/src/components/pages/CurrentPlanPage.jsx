@@ -14,7 +14,7 @@ import {
   Shield
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const CurrentPlanPage = () => {
   const navigate = useNavigate();
@@ -379,7 +379,7 @@ const CurrentPlanPage = () => {
         </div>
       )}
 
-      <BottomNavigation />
+      <BottomNavigationWithCreator active="account" />
     </div>
   );
 };

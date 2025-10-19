@@ -15,7 +15,7 @@ import {
     Star
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const NotificationPage = () => {
     const navigate = useNavigate();
@@ -381,7 +381,7 @@ const NotificationPage = () => {
                 </div>
             </div>
 
-            <BottomNavigation />
+            <BottomNavigationWithCreator active="account" />
         </div>
     );
 };

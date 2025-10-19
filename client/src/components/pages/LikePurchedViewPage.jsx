@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft, Grid3x3, Video, Image as ImageIcon, ChevronDown, Heart, Bookmark, Sparkles
 } from 'lucide-react';
-import BottomNavigation from '../BottomNavigation';
+import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { t } from 'i18next';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
@@ -590,7 +590,7 @@ const UserContentPage = () => {
                 </div>
             </div>
 
-            <BottomNavigation activeTab="Account" handleNavigation={handleNavigation} />
+            <BottomNavigationWithCreator active="account" />
         </>
     );
 };
