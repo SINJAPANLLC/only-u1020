@@ -584,21 +584,19 @@ const SocialFeedScreen = () => {
   }
 
   return (
-    <div className="relative w-full h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-pink-100 overflow-hidden">
+    <div className="relative w-full h-screen bg-black overflow-hidden">
       {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-white/80 to-transparent backdrop-blur-md">
+      <div className="absolute top-0 left-0 right-0 z-20 p-3 bg-gradient-to-b from-black/20 to-transparent backdrop-blur-sm">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-4">
             <motion.span 
-              className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-pink-700 text-lg font-bold border-b-2 border-pink-500 pb-1"
+              className="text-white text-base font-bold border-b-2 border-white pb-1"
               whileTap={{ scale: 0.95 }}
-              animate={{ scale: [1, 1.02, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
             >
               おすすめ
             </motion.span>
             <motion.span 
-              className="text-gray-500 text-lg font-medium"
+              className="text-white/60 text-base font-medium"
               whileTap={{ scale: 0.95 }}
               whileHover={{ scale: 1.05 }}
             >
@@ -609,7 +607,7 @@ const SocialFeedScreen = () => {
           <div className="flex items-center space-x-2">
             <motion.button 
               whileTap={{ scale: 0.9 }}
-              whileHover={{ scale: 1.1, rotate: 15 }}
+              whileHover={{ scale: 1.1 }}
               onClick={(e) => {
                 e.stopPropagation();
                 try {
@@ -624,13 +622,13 @@ const SocialFeedScreen = () => {
                   alert('シェア機能でエラーが発生しました');
                 }
               }}
-              className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
+              className="w-10 h-10 bg-pink-500/90 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
             >
-              <Share size={16} className="text-white" strokeWidth={2.5} />
+              <Share size={18} className="text-white" strokeWidth={2.5} />
             </motion.button>
             <motion.button 
               whileTap={{ scale: 0.9 }}
-              whileHover={{ scale: 1.1, rotate: -15 }}
+              whileHover={{ scale: 1.1 }}
               onClick={(e) => {
                 e.stopPropagation();
                 try {
@@ -641,9 +639,9 @@ const SocialFeedScreen = () => {
                   alert('ダウンロードでエラーが発生しました');
                 }
               }}
-              className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
+              className="w-10 h-10 bg-pink-500/90 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
             >
-              <ArrowDown size={16} className="text-white" strokeWidth={2.5} />
+              <ArrowDown size={18} className="text-white" strokeWidth={2.5} />
             </motion.button>
             <motion.button 
               whileTap={{ scale: 0.9 }}
@@ -658,9 +656,9 @@ const SocialFeedScreen = () => {
                   alert('オプション機能でエラーが発生しました');
                 }
               }}
-              className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
+              className="w-10 h-10 bg-pink-500/90 rounded-full flex items-center justify-center cursor-pointer shadow-lg"
             >
-              <MoreHorizontal size={16} className="text-white" strokeWidth={2.5} />
+              <MoreHorizontal size={18} className="text-white" strokeWidth={2.5} />
             </motion.button>
           </div>
         </div>
@@ -725,43 +723,41 @@ const SocialFeedScreen = () => {
             )}
 
             {/* Right Side Actions */}
-            <div className="absolute right-3 bottom-32 z-20 flex flex-col space-y-3">
+            <div className="absolute right-3 bottom-28 z-20 flex flex-col space-y-4">
               {/* Swipe Indicator */}
               <motion.div 
                 className="flex flex-col items-center space-y-1 cursor-pointer"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={() => {
                   console.log('Swipe indicator clicked');
                   goToNextPost();
                 }}
               >
                 <motion.div 
-                  className="w-11 h-11 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg"
-                  animate={{ y: [0, -5, 0] }}
+                  className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg"
+                  animate={{ y: [0, -3, 0] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <ChevronDown size={22} className="text-white" strokeWidth={2.5} />
+                  <ChevronDown size={24} className="text-white" strokeWidth={2.5} />
                 </motion.div>
-                <span className="text-pink-600 text-xs font-bold">Swipe</span>
+                <span className="text-white text-[10px] font-semibold">Swipe</span>
               </motion.div>
 
               {/* Creator Profile */}
               <motion.div 
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1, rotate: 5 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={() => handleAccountClick(posts[currentPostIndex])}
                 className="flex flex-col items-center cursor-pointer"
               >
                 <div className="relative">
-                  <motion.img
+                  <img
                     src={posts[currentPostIndex].userAvatar}
                     alt={posts[currentPostIndex].userName}
-                    className="w-11 h-11 rounded-full border-3 border-pink-500 shadow-lg"
-                    animate={{ scale: [1, 1.05, 1] }}
-                    transition={{ duration: 3, repeat: Infinity }}
+                    className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
                   />
                 </div>
               </motion.div>
@@ -769,53 +765,45 @@ const SocialFeedScreen = () => {
               {/* Like Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1, rotate: 15 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={(e) => handleToggleLike(posts[currentPostIndex].id, e)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center space-y-1"
               >
-                <motion.div 
-                  className={`w-11 h-11 ${localLikedPosts.has(posts[currentPostIndex].id) ? 'bg-gradient-to-br from-red-400 to-red-600' : 'bg-gradient-to-br from-pink-400 to-pink-600'} rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg`}
-                  animate={localLikedPosts.has(posts[currentPostIndex].id) ? { scale: [1, 1.2, 1] } : {}}
-                  transition={{ duration: 0.3 }}
-                >
+                <div className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg">
                   <Heart
-                    size={20}
-                    className="text-white fill-white"
-                    strokeWidth={2.5}
+                    size={24}
+                    className={`${localLikedPosts.has(posts[currentPostIndex].id) ? 'text-white fill-white' : 'text-white'}`}
+                    strokeWidth={2}
                   />
-                </motion.div>
-                <span className="text-pink-600 text-xs font-bold">{posts[currentPostIndex].likes}</span>
+                </div>
+                <span className="text-white text-[10px] font-semibold">{posts[currentPostIndex].likes}</span>
               </motion.div>
 
               {/* Bookmark Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1, rotate: -15 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={(e) => handleToggleBookmark(posts[currentPostIndex].id, e)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center space-y-1"
               >
-                <motion.div 
-                  className={`w-11 h-11 ${localSavedPosts.has(posts[currentPostIndex].id) ? 'bg-gradient-to-br from-yellow-400 to-yellow-600' : 'bg-gradient-to-br from-pink-400 to-pink-600'} rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg`}
-                  animate={localSavedPosts.has(posts[currentPostIndex].id) ? { scale: [1, 1.2, 1] } : {}}
-                  transition={{ duration: 0.3 }}
-                >
+                <div className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg">
                   <Bookmark
-                    size={20}
-                    className="text-white fill-white"
-                    strokeWidth={2.5}
+                    size={24}
+                    className={`${localSavedPosts.has(posts[currentPostIndex].id) ? 'text-white fill-white' : 'text-white'}`}
+                    strokeWidth={2}
                   />
-                </motion.div>
-                <span className="text-pink-600 text-xs font-bold">{posts[currentPostIndex].bookmarks}</span>
+                </div>
+                <span className="text-white text-[10px] font-semibold">{posts[currentPostIndex].bookmarks}</span>
               </motion.div>
 
               {/* Comment Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   console.log('Comment clicked');
@@ -825,20 +813,16 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center space-y-1 cursor-pointer"
               >
-                <motion.div 
-                  className="w-11 h-11 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg"
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 3, repeat: Infinity }}
-                >
-                  <MessageCircle size={20} className="text-white" strokeWidth={2.5} />
-                </motion.div>
-                <span className="text-pink-600 text-xs font-bold">{posts[currentPostIndex].comments}</span>
+                <div className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg">
+                  <MessageCircle size={24} className="text-white" strokeWidth={2} />
+                </div>
+                <span className="text-white text-[10px] font-semibold">{posts[currentPostIndex].comments}</span>
               </motion.div>
 
               {/* Share Button */}
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1, rotate: 15 }}
+                whileHover={{ scale: 1.05 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   try {
@@ -857,17 +841,17 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center space-y-1 cursor-pointer"
               >
-                <div className="w-11 h-11 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg">
-                  <Share size={20} className="text-white" strokeWidth={2.5} />
+                <div className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg">
+                  <Share size={24} className="text-white" strokeWidth={2} />
                 </div>
-                <span className="text-pink-600 text-xs font-bold">シェア</span>
+                <span className="text-white text-[10px] font-semibold">シェア</span>
               </motion.div>
 
               {/* Mute Button for videos */}
               {posts[currentPostIndex].type === 'video' && (
                 <motion.div
                   whileTap={{ scale: 0.9 }}
-                  whileHover={{ scale: 1.1 }}
+                  whileHover={{ scale: 1.05 }}
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleMute();
@@ -876,108 +860,52 @@ const SocialFeedScreen = () => {
                   onTouchStart={(e) => e.stopPropagation()}
                   className="flex flex-col items-center space-y-1"
                 >
-                  <div className="w-11 h-11 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg">
+                  <div className="w-12 h-12 bg-pink-500/90 rounded-full flex items-center justify-center shadow-lg">
                     {isMuted ? (
-                      <VolumeX size={20} className="text-white" strokeWidth={2.5} />
+                      <VolumeX size={24} className="text-white" strokeWidth={2} />
                     ) : (
-                      <Volume2 size={20} className="text-white" strokeWidth={2.5} />
+                      <Volume2 size={24} className="text-white" strokeWidth={2} />
                     )}
                   </div>
-                  <span className="text-pink-600 text-xs font-bold">
-                    {isMuted ? 'ミュート' : '音声'}
-                  </span>
                 </motion.div>
               )}
-
-              {/* Fullscreen Button */}
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                whileHover={{ scale: 1.1 }}
-                onClick={handleFullscreen}
-                onMouseDown={(e) => e.stopPropagation()}
-                onTouchStart={(e) => e.stopPropagation()}
-                className="flex flex-col items-center space-y-1 cursor-pointer"
-              >
-                <div className="w-11 h-11 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center backdrop-blur-sm shadow-lg">
-                  <div className="w-5 h-5 border-2 border-white rounded"></div>
-                </div>
-                <span className="text-pink-600 text-xs font-bold">全画面</span>
-              </motion.div>
             </div>
 
             {/* Bottom Content */}
-            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-white/90 via-white/80 to-transparent backdrop-blur-md">
+            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-6 bg-gradient-to-t from-black/40 via-black/20 to-transparent backdrop-blur-sm">
               {/* Watch Main Video Button */}
               <div className="mb-3 flex justify-center">
                 <motion.button
                   whileTap={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.05 }}
+                  whileHover={{ scale: 1.02 }}
                   onClick={handleVideoClick}
-                  className="bg-gradient-to-r from-pink-500 to-pink-700 text-white py-3 px-6 rounded-full flex items-center justify-center shadow-lg"
-                  animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  className="bg-pink-500/90 text-white py-2.5 px-5 rounded-full flex items-center justify-center shadow-lg"
                 >
-                  <Film size={16} className="mr-2" strokeWidth={2.5} />
-                  <span className="font-bold text-sm">本編を視聴する &gt;</span>
+                  <Film size={14} className="mr-1.5" strokeWidth={2.5} />
+                  <span className="font-bold text-xs">本編を視聴する &gt;</span>
                 </motion.button>
               </div>
 
               {/* Video Title */}
-              <motion.div 
-                className="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-pink-800 text-base font-bold mb-2"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
+              <div className="text-white text-sm font-bold mb-1.5">
                 P活専門動画 {posts[currentPostIndex].userName}
-              </motion.div>
+              </div>
 
               {/* Video Description */}
-              <motion.div 
-                className="text-gray-700 text-sm mb-3 line-clamp-2"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-              >
+              <div className="text-white/90 text-xs mb-2 line-clamp-2">
                 {posts[currentPostIndex].description}
-              </motion.div>
+              </div>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-3">
+              <div className="flex flex-wrap gap-1.5 mb-2">
                 {posts[currentPostIndex].tags?.map((tag, index) => (
-                  <motion.span 
+                  <span 
                     key={index} 
-                    className="bg-gradient-to-r from-pink-400 to-pink-600 text-white text-xs px-3 py-1 rounded-full shadow-md font-medium"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: index * 0.1 }}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.95 }}
+                    className="bg-white/20 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded-full font-medium"
                   >
                     {tag}
-                  </motion.span>
+                  </span>
                 ))}
-              </div>
-
-              {/* Progress Bar */}
-              <div className="flex items-center justify-between text-gray-600 text-xs mb-2 font-medium">
-                <span>サンプル</span>
-                <span>0:02 / 0:30</span>
-                <span>1日前</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2 relative shadow-inner">
-                <motion.div 
-                  className="bg-gradient-to-r from-pink-400 to-pink-600 h-2 rounded-full shadow-md" 
-                  style={{ width: '6.7%' }}
-                  initial={{ width: 0 }}
-                  animate={{ width: '6.7%' }}
-                  transition={{ duration: 1 }}
-                >
-                  <motion.div 
-                    className="w-3 h-3 bg-pink-500 rounded-full absolute -top-0.5 -right-0.5 shadow-lg border-2 border-white"
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  ></motion.div>
-                </motion.div>
               </div>
             </div>
           </motion.div>
