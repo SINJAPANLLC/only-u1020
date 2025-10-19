@@ -109,6 +109,15 @@ server/
 - ピンクグラデーション統一: ランク番号バッジをfrom-pink-500 to-pink-600に変更
 - data-testid属性: NEWラベル（new-badge-${id}）、ランクバッジ（rank-badge-${rank}）
 
+### 運営Pick UP機能実装
+- Admin管理画面: 投稿を選択して運営Pick UPに追加・削除・並び替え可能（/admin/featured-pickup）
+- API実装: GET/POST/PATCH/DELETE エンドポイント（/api/featured-pickup）
+- 投稿リストAPI: 全投稿取得エンドポイント（/api/posts）
+- 実データ連携: 投稿者のアバター、ユーザー名、フォロワー数を実際のデータから表示
+- ドラッグ&ドロップ: Framer Motion Reorder.Groupによる直感的な順序変更
+- ホーム画面表示: API経由で運営Pick UP投稿を動的に取得して表示
+- data-testid属性: すべてのインタラクティブ要素と表示要素に追加
+
 ## 現在の状態
 - プロジェクトファイルはGitHubリポジトリからコピー済み
 - 依存関係はインストール済み

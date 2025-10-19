@@ -5,6 +5,127 @@ import express from "express";
 // In-memory notifications storage (replace with database later)
 const notifications: any[] = [];
 
+// In-memory featured pickup storage (replace with database later)
+// Seed with initial data for demo
+const featuredPickups: any[] = [
+  {
+    id: '1',
+    postId: 'post_1',
+    position: 1,
+    createdAt: new Date().toISOString(),
+    addedBy: 'admin'
+  },
+  {
+    id: '2',
+    postId: 'post_2',
+    position: 2,
+    createdAt: new Date().toISOString(),
+    addedBy: 'admin'
+  },
+  {
+    id: '3',
+    postId: 'post_3',
+    position: 3,
+    createdAt: new Date().toISOString(),
+    addedBy: 'admin'
+  },
+  {
+    id: '4',
+    postId: 'post_4',
+    position: 4,
+    createdAt: new Date().toISOString(),
+    addedBy: 'admin'
+  }
+];
+
+// Mock post database (in production, this would be Firebase/MongoDB)
+const mockPostsDatabase: any = {
+  'post_1': {
+    id: 'post_1',
+    title: "Boing boing",
+    duration: "00:06",
+    thumbnail: '/genre-1.png',
+    userId: 'user_1',
+    userName: 'Sakura',
+    userAvatar: '/logo192.png',
+    userFollowers: 25300,
+    likes: 32,
+    bookmarks: 19,
+    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: true
+  },
+  'post_2': {
+    id: 'post_2',
+    title: "After groping her I-cup breasts with their lewdly huge areolas and interviewing her...",
+    duration: "49:30",
+    thumbnail: '/genre-2.png',
+    userId: 'user_2',
+    userName: 'Big Breasts Academy',
+    userAvatar: '/logo192.png',
+    userFollowers: 101600,
+    likes: 11,
+    bookmarks: 11,
+    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: true
+  },
+  'post_3': {
+    id: 'post_3',
+    title: "Obon Limited!! Giveaway!! [Please read carefully to the end] Special price.",
+    duration: "Limited",
+    thumbnail: '/genre-3.png',
+    userId: 'user_3',
+    userName: 'Yoga Teacher',
+    userAvatar: '/logo192.png',
+    userFollowers: 78900,
+    likes: 57,
+    bookmarks: 50,
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: true
+  },
+  'post_4': {
+    id: 'post_4',
+    title: "A short elementary school teacher with big tits came to the room, so I hugged he...",
+    duration: "26:31",
+    thumbnail: '/genre-1.png',
+    userId: 'user_4',
+    userName: 'Kei',
+    userAvatar: '/logo192.png',
+    userFollowers: 45200,
+    likes: 111,
+    bookmarks: 111,
+    createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: false
+  },
+  'post_5': {
+    id: 'post_5',
+    title: "Special limited edition content available now",
+    duration: "55:22",
+    thumbnail: '/genre-2.png',
+    userId: 'user_5',
+    userName: 'Premium Creator',
+    userAvatar: '/logo192.png',
+    userFollowers: 89300,
+    likes: 245,
+    bookmarks: 198,
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: false
+  },
+  'post_6': {
+    id: 'post_6',
+    title: "Exclusive behind the scenes footage",
+    duration: "38:45",
+    thumbnail: '/genre-3.png',
+    userId: 'user_6',
+    userName: 'Studio Content',
+    userAvatar: '/logo192.png',
+    userFollowers: 134500,
+    likes: 89,
+    bookmarks: 72,
+    createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    isNew: false
+  }
+};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // API routes for the application
   app.use(express.json());
@@ -95,6 +216,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     notification.readCount = (notification.readCount || 0) + 1;
     
     res.json(notification);
+  });
+
+  // ===== Featured Pickup Management Endpoints =====
+
+  // Get all posts (for admin selection)
+  app.get("/api/posts", (_req, res) => {
+    const posts = Object.values(mockPostsDatabase);
+    res.json(posts);
+  });
+
+  // Get all featured pickups with post details
+  app.get("/api/featured-pickup", (_req, res) => {
+    const pickupsWithDetails = featuredPickups
+      .map(pickup => {
+        const post = mockPostsDatabase[pickup.postId];
+        if (!post) return null;
+        return {
+          ...pickup,
+          post
+        };
+      })
+      .filter(item => item !== null)
+      .sort((a, b) => a.position - b.position);
+    
+    res.json(pickupsWithDetails);
+  });
+
+  // Add a post to featured pickup
+  app.post("/api/featured-pickup", (req, res) => {
+    const { postId, position } = req.body;
+
+    if (!postId) {
+      return res.status(400).json({ error: "Post ID is required" });
+    }
+
+    // Check if post already exists in featured pickup
+    const existingPickup = featuredPickups.find(p => p.postId === postId);
+    if (existingPickup) {
+      return res.status(400).json({ error: "Post already in featured pickup" });
+    }
+
+    const newPickup = {
+      id: Date.now().toString(),
+      postId,
+      position: position || featuredPickups.length + 1,
+      createdAt: new Date().toISOString(),
+      addedBy: 'admin' // In production, use actual admin user ID
+    };
+
+    featuredPickups.push(newPickup);
+    
+    res.status(201).json(newPickup);
+  });
+
+  // Update featured pickup position
+  app.patch("/api/featured-pickup/:id", (req, res) => {
+    const { id } = req.params;
+    const { position } = req.body;
+    
+    const pickup = featuredPickups.find(p => p.id === id);
+    
+    if (!pickup) {
+      return res.status(404).json({ error: "Featured pickup not found" });
+    }
+
+    if (position !== undefined) {
+      pickup.position = position;
+    }
+    
+    res.json(pickup);
+  });
+
+  // Reorder featured pickups
+  app.patch("/api/featured-pickup/reorder", (req, res) => {
+    const { pickupIds } = req.body;
+    
+    if (!Array.isArray(pickupIds)) {
+      return res.status(400).json({ error: "pickupIds must be an array" });
+    }
+
+    pickupIds.forEach((id, index) => {
+      const pickup = featuredPickups.find(p => p.id === id);
+      if (pickup) {
+        pickup.position = index + 1;
+      }
+    });
+    
+    res.json(featuredPickups.sort((a, b) => a.position - b.position));
+  });
+
+  // Delete a featured pickup
+  app.delete("/api/featured-pickup/:id", (req, res) => {
+    const { id } = req.params;
+    const index = featuredPickups.findIndex(p => p.id === id);
+    
+    if (index === -1) {
+      return res.status(404).json({ error: "Featured pickup not found" });
+    }
+
+    featuredPickups.splice(index, 1);
+    
+    // Reorder remaining pickups
+    featuredPickups.sort((a, b) => a.position - b.position)
+      .forEach((p, i) => p.position = i + 1);
+    
+    res.json({ message: "Featured pickup deleted successfully" });
   });
 
   const httpServer = createServer(app);

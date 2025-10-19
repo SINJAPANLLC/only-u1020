@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell } from "lucide-react";
+import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export default function Sidebar({ open, setOpen, onLogout }) {
@@ -11,6 +11,7 @@ export default function Sidebar({ open, setOpen, onLogout }) {
     { name: t('AdminPage.userPage.title'), path: "/admin/users", icon: Users },
     { name: t('AdminPage.creatorPage.title'), path: "/admin/creators", icon: UserPlus },
     { name: t('AdminPage.reportsPage.title'), path: "/admin/reports", icon: FileText },
+    { name: "運営Pick UP管理", path: "/admin/featured-pickup", icon: Star },
     { name: t('AdminPage.postsPage.title'), path: "/admin/posts", icon: FileText },
     { name: t('AdminPage.salesPage.title'), path: "/admin/sales", icon: DollarSign },
     { name: t('AdminPage.verificationPage.title'), path: "/admin/verification", icon: Shield },

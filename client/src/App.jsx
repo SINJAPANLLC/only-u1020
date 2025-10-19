@@ -82,6 +82,7 @@ import KPIDashboard from "./components/pages/admin/KPIDashboard";
 import ReportManagement from "./components/pages/admin/ReportManagement";
 import EmailNotificationManagement from "./components/pages/admin/EmailNotificationManagement";
 import PushNotificationManagement from "./components/pages/admin/PushNotificationManagement";
+import FeaturedPickupManagement from "./components/pages/admin/FeaturedPickupManagement";
 import AdminLogin from "./components/pages/admin/AdminLogin";
 
 const AccountWrapper = () => {
@@ -234,6 +235,7 @@ const AppRoutes = () => {
                 <Route path="reports" element={<ReportManagement />} />
                 <Route path="email-notifications" element={<EmailNotificationManagement />} />
                 <Route path="push-notifications" element={<PushNotificationManagement />} />
+        <Route path="featured-pickup" element={<FeaturedPickupManagement />} />
         <Route path="posts" element={<PostManagement />} />
         <Route path="sales" element={<RevenueManagement />} />
         <Route path="verification" element={<KYCManagement />} />
