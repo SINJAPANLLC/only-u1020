@@ -82,6 +82,39 @@ server/
 
 ## 最近の変更 (2025-10-19)
 
+### ヘッダーとナビゲーション改善
+- Header.jsx: ユーザーアイコンとユーザー名を表示
+  - Firestoreからユーザーデータを取得
+  - プロフィール画像を丸アイコンで表示
+  - ユーザー名（displayName）を表示
+  - クリックでプロフィールページへ遷移
+  - ピンクグラデーションデザイン
+  - data-testid属性追加
+
+### Accountページ完全実装
+- すべてのメニュー項目の遷移先を実装：
+  - 決済バナー → /payment-methods
+  - 通知バナー → /settings/notifications
+  - プレミアムバナー → /premium
+  - 設定 → /settings
+  - アカウント切り替え → /switch-account
+  - Terms of Use → /terms
+  - Privacy Policy → /privacy
+  - Legal Notice → /legal
+  - Content Guidelines → /guidelines
+  - Help → /settings/help
+- フローティングボタン → /create-post
+- クリエイター登録モーダル → /register-creator
+- すべてのバナーとボタンにonClickアクション実装
+- ピンクグラデーションデザイン統一
+- data-testid属性完全実装
+
+### BottomNavigation改善
+- クリエイターダッシュボードの文字サイズを8pxに縮小
+- より見やすく、スペース効率を改善
+
+## 最近の変更 (2025-10-19)
+
 ### プロフィールページの実データ連携実装
 - ProfilePage.jsx: Firestoreから実際のユーザーデータを取得して表示
 - ユーザーの投稿をFirestoreから取得（新しい順にソート）

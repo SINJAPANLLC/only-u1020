@@ -165,6 +165,7 @@ const AccountPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
                         whileHover={{ scale: 1.02, y: -2 }}
+                        onClick={() => navigate('/payment-methods')}
                         className="bg-white rounded-2xl p-5 shadow-xl border-2 border-pink-100 cursor-pointer"
                         data-testid="banner-payment"
                     >
@@ -196,7 +197,8 @@ const AccountPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
                         whileHover={{ scale: 1.02, y: -2 }}
-                        className="bg-white rounded-2xl p-5 shadow-xl border-2 border-purple-100 cursor-pointer"
+                        onClick={() => navigate('/settings/notifications')}
+                        className="bg-white rounded-2xl p-5 shadow-xl border-2 border-pink-100 cursor-pointer"
                         data-testid="banner-notice"
                     >
                         <div className="flex items-center justify-between">
@@ -210,7 +212,7 @@ const AccountPage = () => {
                                         repeat: Infinity,
                                         ease: "easeInOut"
                                     }}
-                                    className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg"
+                                    className="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
                                 >
                                     <Bell className="w-6 h-6 text-white" />
                                 </motion.div>
@@ -218,7 +220,7 @@ const AccountPage = () => {
                                     {t('AccountPage.noticeterm')}
                                 </p>
                             </div>
-                            <ChevronRight className="w-6 h-6 text-purple-500" />
+                            <ChevronRight className="w-6 h-6 text-pink-500" />
                         </div>
                     </motion.div>
 
@@ -323,6 +325,7 @@ const AccountPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.7 }}
                         whileHover={{ scale: 1.02, y: -2 }}
+                        onClick={() => navigate('/premium')}
                         className="bg-gradient-to-r from-pink-500 to-pink-600 rounded-2xl p-6 shadow-2xl border-2 border-pink-300 cursor-pointer overflow-hidden relative"
                         data-testid="banner-premium"
                     >
@@ -374,7 +377,7 @@ const AccountPage = () => {
 
             {/* Floating Create Button */}
             <motion.button
-                onClick={handleCancel}
+                onClick={handleCreatePost}
                 whileHover={{ scale: 1.1, y: -3 }}
                 whileTap={{ scale: 0.9 }}
                 animate={{ 
@@ -442,7 +445,7 @@ const AccountPage = () => {
                             <motion.button
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
-                                onClick={handleRegisterModal}
+                                onClick={() => navigate('/register-creator')}
                                 className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-4 rounded-full w-full font-bold shadow-xl mb-3 text-base"
                                 data-testid="button-register-creator"
                             >

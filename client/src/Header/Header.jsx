@@ -1,19 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Bell, Search, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import GenderSelectionModal from './GenderModal';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { db } from '../firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 const Header = () => {
     const { t, i18n } = useTranslation();
+    const { currentUser } = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedGender, setSelectedGender] = useState('General Adult');
     const [notificationCount, setNotificationCount] = useState(0);
+    const [userData, setUserData] = useState(null);
     const navigate = useNavigate();
 
     const handleGenderSelect = (gender) => setSelectedGender(gender.label);
     const handleConfirm = (gender) => console.log('Selected gender preference:', gender);
+
+    // Firestoreからユーザーデータを取得
+    useEffect(() => {
+        const fetchUserData = async () => {
+            if (!currentUser) return;
+
+            try {
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    setUserData(userDoc.data());
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        };
+
+        fetchUserData();
+    }, [currentUser]);
 
     // Languages you want to allow quick switching
     const languageOptions = [
@@ -21,6 +46,12 @@ const Header = () => {
         { code: 'ja', label: '日本語' },
     ];
 
+    // ユーザープロフィールへ遷移
+    const handleProfileClick = () => {
+        if (currentUser) {
+            navigate(`/profile/${currentUser.uid}`);
+        }
+    };
 
     return (
         <>
@@ -100,6 +131,49 @@ const Header = () => {
                         >
                             <Search className="w-5 h-5 text-gray-600 group-hover:text-pink-500 transition-colors" strokeWidth={2.5} />
                         </motion.button>
+
+                        {/* User Profile Section */}
+                        {currentUser && (
+                            <motion.div
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                onClick={handleProfileClick}
+                                className="flex items-center space-x-2 cursor-pointer bg-gradient-to-br from-pink-50 to-rose-50 hover:from-pink-100 hover:to-rose-100 rounded-full px-3 py-1.5 transition-all border border-pink-200"
+                                data-testid="button-user-profile"
+                            >
+                                {/* User Avatar */}
+                                <motion.div
+                                    animate={{ 
+                                        boxShadow: [
+                                            '0 0 0 0 rgba(236, 72, 153, 0)',
+                                            '0 0 0 4px rgba(236, 72, 153, 0.2)',
+                                            '0 0 0 0 rgba(236, 72, 153, 0)'
+                                        ]
+                                    }}
+                                    transition={{ 
+                                        duration: 2,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                    className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-pink-300 shadow-md"
+                                >
+                                    <img
+                                        src={userData?.photoURL || userData?.avatar || 'https://via.placeholder.com/150'}
+                                        alt="User Avatar"
+                                        className="w-full h-full object-cover"
+                                        data-testid="img-user-avatar"
+                                    />
+                                </motion.div>
+
+                                {/* User Name */}
+                                <span 
+                                    className="text-sm font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent max-w-[100px] truncate hidden sm:block"
+                                    data-testid="text-user-name"
+                                >
+                                    {userData?.displayName || userData?.name || 'User'}
+                                </span>
+                            </motion.div>
+                        )}
                     </div>
                 </div>
             </header>
