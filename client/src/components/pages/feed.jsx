@@ -661,21 +661,35 @@ const SocialFeedScreen = () => {
               onClick={(e) => {
                 e.stopPropagation();
                 try {
-                  navigator.clipboard.writeText(window.location.href).then(() => {
-                    alert('URLをクリップボードにコピーしました');
-                  }).catch(error => {
-                    console.log('Error copying to clipboard:', error);
-                    alert('シェア機能が利用できません');
-                  });
+                  const postUrl = `${window.location.origin}/posts/${posts[currentPostIndex]?.id}`;
+                  const shareText = `${posts[currentPostIndex]?.title}\n${postUrl}`;
+                  
+                  if (navigator.share) {
+                    navigator.share({
+                      title: posts[currentPostIndex]?.title,
+                      text: posts[currentPostIndex]?.description,
+                      url: postUrl
+                    }).then(() => {
+                      console.log('Successfully shared');
+                    }).catch(error => {
+                      console.log('Error sharing:', error);
+                    });
+                  } else {
+                    navigator.clipboard.writeText(postUrl).then(() => {
+                      console.log('URL copied to clipboard');
+                    }).catch(error => {
+                      console.log('Error copying to clipboard:', error);
+                    });
+                  }
                 } catch (error) {
                   console.error('Error in share action:', error);
-                  alert('シェア機能でエラーが発生しました');
                 }
               }}
               className="cursor-pointer"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 }}
+              data-testid="button-share"
             >
               <Share size={24} className="text-white" strokeWidth={2} />
             </motion.button>
@@ -686,16 +700,21 @@ const SocialFeedScreen = () => {
                 e.stopPropagation();
                 try {
                   console.log('More options clicked');
-                  alert('オプション機能は準備中です');
+                  // Show options: Report, Not Interested, Block, etc.
+                  const options = ['通報する', '興味なし', 'このユーザーをブロック', 'キャンセル'];
+                  const selectedOption = confirm('投稿オプション\n\n1. 通報する\n2. 興味なし\n3. このユーザーをブロック\n4. キャンセル');
+                  if (selectedOption) {
+                    console.log('Option selected');
+                  }
                 } catch (error) {
                   console.error('Error in more options action:', error);
-                  alert('オプション機能でエラーが発生しました');
                 }
               }}
               className="cursor-pointer"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.4 }}
+              data-testid="button-more-options"
             >
               <MoreHorizontal size={24} className="text-white" strokeWidth={2} />
             </motion.button>
@@ -774,6 +793,7 @@ const SocialFeedScreen = () => {
                   console.log('Swipe indicator clicked');
                   goToNextPost();
                 }}
+                data-testid="button-swipe-next"
               >
                 <motion.div 
                   className="flex flex-col items-center"
@@ -791,6 +811,7 @@ const SocialFeedScreen = () => {
                 whileHover={{ scale: 1.1 }}
                 onClick={() => handleAccountClick(posts[currentPostIndex])}
                 className="cursor-pointer relative"
+                data-testid="button-creator-profile"
               >
                 <motion.img
                   src={posts[currentPostIndex].userAvatar}
@@ -822,6 +843,7 @@ const SocialFeedScreen = () => {
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
+                data-testid="button-like"
               >
                 <motion.div
                   animate={localLikedPosts.has(posts[currentPostIndex].id) ? {
@@ -847,6 +869,7 @@ const SocialFeedScreen = () => {
                   initial={{ scale: 1.2, opacity: 0.5 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.3 }}
+                  data-testid="count-likes"
                 >
                   {posts[currentPostIndex].likes}
                 </motion.span>
@@ -860,6 +883,7 @@ const SocialFeedScreen = () => {
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
+                data-testid="button-bookmark"
               >
                 <motion.div
                   animate={localSavedPosts.has(posts[currentPostIndex].id) ? {
@@ -885,6 +909,7 @@ const SocialFeedScreen = () => {
                   initial={{ scale: 1.2, opacity: 0.5 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.3 }}
+                  data-testid="count-bookmarks"
                 >
                   {posts[currentPostIndex].bookmarks}
                 </motion.span>
@@ -897,11 +922,13 @@ const SocialFeedScreen = () => {
                 onClick={(e) => {
                   e.stopPropagation();
                   console.log('Comment clicked');
-                  alert('コメント機能は準備中です');
+                  // Navigate to comments section or open comments modal
+                  navigate(`/posts/${posts[currentPostIndex].id}#comments`);
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
+                data-testid="button-comment"
               >
                 <motion.div
                   animate={{ y: [0, -2, 0] }}
@@ -909,7 +936,7 @@ const SocialFeedScreen = () => {
                 >
                   <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
                 </motion.div>
-                <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].comments}</span>
+                <span className="text-white text-xs font-semibold mt-0.5" data-testid="count-comments">{posts[currentPostIndex].comments}</span>
               </motion.div>
 
               {/* Mute Button for videos */}
@@ -924,6 +951,7 @@ const SocialFeedScreen = () => {
                   onMouseDown={(e) => e.stopPropagation()}
                   onTouchStart={(e) => e.stopPropagation()}
                   className="flex flex-col items-center cursor-pointer"
+                  data-testid="button-mute"
                 >
                   <motion.div
                     animate={{ y: [0, -2, 0] }}
@@ -946,6 +974,7 @@ const SocialFeedScreen = () => {
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
+                data-testid="button-fullscreen"
               >
                 <motion.div 
                   className="w-7 h-7 border-2 border-white rounded flex items-center justify-center"

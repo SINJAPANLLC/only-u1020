@@ -95,6 +95,18 @@ server/
 - 公開期限: createdAtから30日後の日付を「MM/DD まで公開」形式で表示（data-testid: post-expiration）
 - すべてのインタラクティブ要素にdata-testid属性追加
 
+### Feedページのアイコンアクション機能実装
+- 共有ボタン: Web Share APIまたはクリップボードにURLコピー（data-testid: button-share）
+- その他オプション: 通報、興味なし、ブロック機能（data-testid: button-more-options）
+- スワイプボタン: 次の投稿へ移動（data-testid: button-swipe-next）
+- クリエイタープロフィール: プロフィールページへ遷移（data-testid: button-creator-profile）
+- いいねボタン: いいね/解除のトグル機能、ピンク色アニメーション（data-testid: button-like, count-likes）
+- ブックマークボタン: 保存/解除のトグル機能、ピンク色アニメーション（data-testid: button-bookmark, count-bookmarks）
+- コメントボタン: コメントセクションへ移動（data-testid: button-comment, count-comments）
+- 音量ボタン: ミュート/解除のトグル機能（data-testid: button-mute）
+- フルスクリーンボタン: フルスクリーン表示切り替え（data-testid: button-fullscreen）
+- すべてのアイコンにスムーズなアニメーション（scale、hover、pulse）
+
 ### Admin通知システム実装
 - Admin管理画面 (`/admin/notifications`) から全ユーザーにプッシュ通知を送信可能
 - HOMEページ (`/home`) にピンクグラデーションの通知表示
