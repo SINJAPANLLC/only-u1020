@@ -1,14 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Send, ArrowLeft, MoreVertical, Plus, X, Users, ChevronRight, Sparkles } from 'lucide-react';
+import { Search, Send, ArrowLeft, MoreVertical, Plus, X, Users, ChevronRight, Sparkles, MessageCircle } from 'lucide-react';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { useUnreadMessages } from '../../context/UnreadMessagesContext';
 import { rtdb, db } from '../../firebase';
 import { ref, push, onValue, off, serverTimestamp, set } from 'firebase/database';
 import { collection, getDocs, query, doc, setDoc } from 'firebase/firestore';
-import testFirebaseConnection from '../../testFirebase';
-import testMessagingPermissions from '../../testMessaging';
 import { useTranslation } from 'react-i18next';
 
 const MessagesUI = () => {
@@ -21,19 +19,45 @@ const MessagesUI = () => {
   const [newMessage, setNewMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showUserSelect, setShowUserSelect] = useState(false);
-  const [availableUsers, setAvailableUsers] = useState([]);
-  const messagesEndRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState('all'); // 'all' or 'unread'
+  const messagesEndRef = useRef(null);
 
-  // Debug current user status
-  useEffect(() => {
-    console.log('=== MESSAGE COMPONENT DEBUG ===');
-    console.log('Current User:', currentUser);
-    console.log('User UID:', currentUser?.uid);
-    console.log('User Email:', currentUser?.email);
-    console.log('User Display Name:', currentUser?.displayName);
-    console.log('================================');
-  }, [currentUser]);
+  // フォローしているユーザーのリスト（実際のアプリでは、Firestoreから取得）
+  const [followedUsers] = useState([
+    {
+      id: 'user_001',
+      name: 'あやか',
+      username: '@ayaka_creator',
+      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+      isVerified: true,
+      isOnline: true
+    },
+    {
+      id: 'user_002',
+      name: 'みく',
+      username: '@miku_chan',
+      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
+      isVerified: false,
+      isOnline: false
+    },
+    {
+      id: 'user_003',
+      name: 'さくら',
+      username: '@sakura_official',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
+      isVerified: true,
+      isOnline: true
+    },
+    {
+      id: 'user_004',
+      name: 'ゆい',
+      username: '@yui_creative',
+      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face',
+      isVerified: false,
+      isOnline: true
+    }
+  ]);
 
   // Scroll to bottom of messages
   const scrollToBottom = () => {
@@ -43,116 +67,6 @@ const MessagesUI = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-
-  // Create sample users for testing
-  const createSampleUsers = async () => {
-    if (!currentUser) return;
-
-    try {
-      const sampleUsers = [
-        {
-          id: 'user_001',
-          displayName: 'Sarah Johnson',
-          email: 'sarah@example.com',
-          photoURL: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-          isOnline: true,
-          lastSeen: new Date().toISOString(),
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'user_002',
-          displayName: 'Mike Chen',
-          email: 'mike@example.com',
-          photoURL: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-          isOnline: false,
-          lastSeen: new Date(Date.now() - 3600000).toISOString(),
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'user_003',
-          displayName: 'Emma Wilson',
-          email: 'emma@example.com',
-          photoURL: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
-          isOnline: true,
-          lastSeen: new Date().toISOString(),
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'user_004',
-          displayName: 'Alex Rodriguez',
-          email: 'alex@example.com',
-          photoURL: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-          isOnline: false,
-          lastSeen: new Date(Date.now() - 7200000).toISOString(),
-          createdAt: new Date().toISOString()
-        }
-      ];
-
-      for (const user of sampleUsers) {
-        await setDoc(doc(db, 'users', user.id), user);
-      }
-
-      console.log('Sample users created successfully!');
-      await loadAvailableUsers();
-      
-    } catch (error) {
-      console.error('Error creating sample users:', error);
-    }
-  };
-
-  const loadAvailableUsers = useCallback(async () => {
-    if (!currentUser) {
-      console.log('No current user, cannot load available users');
-      return;
-    }
-
-    console.log('Loading available users for current user:', currentUser.uid);
-    
-    try {
-      const demoUser = {
-        id: 'demo_user_123',
-        name: 'Demo Creator',
-        email: 'demo@fanshub.com',
-        avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b5bc?w=150&h=150&fit=crop&crop=face'
-      };
-
-      const userMap = new Map();
-      userMap.set(demoUser.id, demoUser);
-      console.log('Added demo user');
-
-      try {
-        const usersRef = collection(db, 'users');
-        const usersSnapshot = await getDocs(query(usersRef));
-        
-        usersSnapshot.forEach((doc) => {
-          const userData = doc.data();
-          if (userData.id !== currentUser.uid) {
-            userMap.set(doc.id, {
-              id: doc.id,
-              name: userData.displayName || userData.email,
-              email: userData.email,
-              avatar: userData.photoURL || 'https://via.placeholder.com/150'
-            });
-          }
-        });
-        
-        console.log('Loaded users from Firestore:', userMap.size);
-      } catch (firestoreError) {
-        console.log('Could not load from Firestore, using demo user only');
-      }
-
-      setAvailableUsers(Array.from(userMap.values()));
-      
-    } catch (error) {
-      console.error('Error loading users:', error);
-      setAvailableUsers([]);
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    testFirebaseConnection();
-    testMessagingPermissions();
-  }, []);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -290,18 +204,7 @@ const MessagesUI = () => {
     }
   };
 
-  const handleDemoChat = () => {
-    const demoUser = {
-      id: 'demo_user_123',
-      name: 'Demo Creator',
-      email: 'demo@fanshub.com',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b5bc?w=150&h=150&fit=crop&crop=face'
-    };
-    createNewChat(demoUser);
-  };
-
   const handleNewChatClick = () => {
-    loadAvailableUsers();
     setShowUserSelect(true);
   };
 
@@ -366,9 +269,13 @@ const MessagesUI = () => {
     );
   }
 
-  const filteredConversations = conversations.filter(conv =>
-    conv.userName?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredConversations = conversations.filter(conv => {
+    const matchesSearch = conv.userName?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesFilter = activeFilter === 'all' || (activeFilter === 'unread' && hasUnreadMessages(conv));
+    return matchesSearch && matchesFilter;
+  });
+
+  const unreadCount = conversations.filter(conv => hasUnreadMessages(conv)).length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 flex flex-col pb-20">
@@ -379,7 +286,7 @@ const MessagesUI = () => {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-6 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-pink-100"
+            className="p-6 border-b border-pink-100 bg-white"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-3">
@@ -393,8 +300,9 @@ const MessagesUI = () => {
                     ease: "easeInOut"
                   }}
                   className="w-10 h-10 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                  data-testid="icon-messages"
                 >
-                  <Sparkles className="w-5 h-5 text-white" />
+                  <MessageCircle className="w-5 h-5 text-white" />
                 </motion.div>
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
                   {t('messages.title')}
@@ -442,21 +350,40 @@ const MessagesUI = () => {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex items-center space-x-2 px-4 py-2 text-sm font-medium bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full shadow-md"
+                onClick={() => setActiveFilter('all')}
+                className={`flex items-center space-x-2 px-4 py-2 text-sm font-medium rounded-full shadow-md transition-all ${
+                  activeFilter === 'all'
+                    ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white'
+                    : 'bg-white text-gray-700 hover:bg-pink-50'
+                }`}
                 data-testid="button-filter-all"
               >
                 <span>{t('messages.all')}</span>
-                <span className="bg-white/30 px-2 py-0.5 rounded-full text-xs">
+                <span className={`px-2 py-0.5 rounded-full text-xs ${
+                  activeFilter === 'all' ? 'bg-white/30' : 'bg-pink-100 text-pink-600'
+                }`}>
                   {conversations.length}
                 </span>
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex items-center space-x-2 px-4 py-2 text-sm font-medium bg-white text-gray-700 rounded-full hover:bg-pink-50 transition-colors shadow-sm"
+                onClick={() => setActiveFilter('unread')}
+                className={`flex items-center space-x-2 px-4 py-2 text-sm font-medium rounded-full shadow-md transition-all ${
+                  activeFilter === 'unread'
+                    ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white'
+                    : 'bg-white text-gray-700 hover:bg-pink-50'
+                }`}
                 data-testid="button-filter-unread"
               >
                 <span>{t('messages.unread')}</span>
+                {unreadCount > 0 && (
+                  <span className={`px-2 py-0.5 rounded-full text-xs ${
+                    activeFilter === 'unread' ? 'bg-white/30' : 'bg-pink-100 text-pink-600'
+                  }`}>
+                    {unreadCount}
+                  </span>
+                )}
               </motion.button>
             </div>
           </motion.div>
@@ -509,6 +436,7 @@ const MessagesUI = () => {
                                 repeat: Infinity,
                               }}
                               className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-pink-500 to-pink-600 border-2 border-white rounded-full shadow-lg flex items-center justify-center"
+                              data-testid={`unread-badge-${conversation.id}`}
                             >
                               <span className="text-white text-xs font-bold">•</span>
                             </motion.div>
@@ -518,16 +446,16 @@ const MessagesUI = () => {
                           <div className="flex items-center justify-between mb-1">
                             <h3 className={`font-semibold truncate ${
                               isUnread ? 'text-gray-900' : 'text-gray-700'
-                            }`}>
+                            }`} data-testid={`text-conversation-name-${conversation.id}`}>
                               {conversation.userName}
                             </h3>
-                            <span className="text-xs text-pink-500 font-medium">
+                            <span className="text-xs text-pink-500 font-medium" data-testid={`text-time-${conversation.id}`}>
                               {formatTime(conversation.lastMessageTime)}
                             </span>
                           </div>
                           <p className={`text-sm truncate ${
                             isUnread ? 'text-gray-700 font-medium' : 'text-gray-500'
-                          }`}>
+                          }`} data-testid={`text-last-message-${conversation.id}`}>
                             {conversation.lastMessage || t('messages.startChatting')}
                           </p>
                         </div>
@@ -540,16 +468,27 @@ const MessagesUI = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="p-8 text-center"
+                  data-testid="empty-state"
                 >
-                  <div className="text-gray-400 mb-3">
-                    <Users className="w-12 h-12 mx-auto" />
-                  </div>
-                  <p className="text-gray-500">{t('messages.noConversations')}</p>
+                  <motion.div
+                    animate={{ 
+                      y: [0, -10, 0],
+                    }}
+                    transition={{ 
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                    className="mb-4"
+                  >
+                    <Users className="w-16 h-16 mx-auto text-gray-300" />
+                  </motion.div>
+                  <p className="text-gray-500 font-medium mb-4">{t('messages.noConversations')}</p>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handleNewChatClick}
-                    className="mt-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full text-sm font-medium shadow-lg"
+                    className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-3 rounded-full text-sm font-medium shadow-lg"
                     data-testid="button-start-chatting"
                   >
                     {t('messages.startChatting')}
@@ -596,7 +535,7 @@ const MessagesUI = () => {
                       <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-white rounded-full"></div>
                     </motion.div>
                     <div>
-                      <h2 className="font-bold text-gray-900">{activeChat.userName}</h2>
+                      <h2 className="font-bold text-gray-900" data-testid="text-active-chat-name">{activeChat.userName}</h2>
                       <p className="text-xs text-pink-500 font-medium">● オンライン</p>
                     </div>
                   </div>
@@ -646,6 +585,7 @@ const MessagesUI = () => {
                                 ? 'bg-gradient-to-br from-pink-500 to-pink-600 text-white rounded-br-sm' 
                                 : 'bg-white text-gray-900 border border-pink-100 rounded-bl-sm'
                             }`}
+                            data-testid={`message-${message.id}`}
                           >
                             <p className="text-sm leading-relaxed">{message.text}</p>
                             <p className={`text-xs mt-1.5 ${
@@ -698,9 +638,6 @@ const MessagesUI = () => {
                     )}
                   </motion.button>
                 </div>
-                <div className="text-xs text-gray-500 mt-2 text-center">
-                  Enterキーで送信 • {activeChat.userName}とチャット中
-                </div>
               </motion.div>
             </>
           ) : (
@@ -710,7 +647,7 @@ const MessagesUI = () => {
         </div>
       </div>
 
-      {/* User Selection Modal */}
+      {/* User Selection Modal - フォローしたユーザー */}
       <AnimatePresence>
         {showUserSelect && (
           <motion.div
@@ -742,9 +679,10 @@ const MessagesUI = () => {
                 </div>
               </div>
               <div className="p-6 max-h-96 overflow-y-auto">
-                {availableUsers.length > 0 ? (
+                {followedUsers.length > 0 ? (
                   <div className="space-y-3">
-                    {availableUsers.map((user, index) => (
+                    <p className="text-sm text-gray-500 mb-4">フォローしているユーザー</p>
+                    {followedUsers.map((user, index) => (
                       <motion.div
                         key={user.id}
                         initial={{ opacity: 0, x: -20 }}
@@ -755,12 +693,26 @@ const MessagesUI = () => {
                         className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
                         data-testid={`user-select-${user.id}`}
                       >
-                        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-200 shadow-md flex items-center justify-center">
+                        <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-200 shadow-md flex items-center justify-center">
                           <Users className="w-7 h-7 text-white" />
+                          {user.isOnline && (
+                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                          )}
                         </div>
                         <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900">{user.name}</h4>
-                          <p className="text-sm text-gray-500">{user.email}</p>
+                          <div className="flex items-center space-x-2">
+                            <h4 className="font-semibold text-gray-900" data-testid={`text-user-name-${user.id}`}>{user.name}</h4>
+                            {user.isVerified && (
+                              <motion.div
+                                animate={{ rotate: [0, 10, -10, 0] }}
+                                transition={{ duration: 3, repeat: Infinity }}
+                                className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center"
+                              >
+                                <span className="text-white text-xs">✓</span>
+                              </motion.div>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-500">{user.username}</p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-pink-400" />
                       </motion.div>
@@ -769,16 +721,7 @@ const MessagesUI = () => {
                 ) : (
                   <div className="text-center py-8">
                     <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 mb-4">{t('messages.noUsers')}</p>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={createSampleUsers}
-                      className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full text-sm font-medium shadow-lg"
-                      data-testid="button-create-sample-users"
-                    >
-                      {t('messages.createSampleUsers')}
-                    </motion.button>
+                    <p className="text-gray-500 mb-4">フォローしているユーザーがいません</p>
                   </div>
                 )}
               </div>
