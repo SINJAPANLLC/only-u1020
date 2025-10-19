@@ -96,7 +96,7 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
                                     )}
                                 </motion.div>
                                 <span 
-                                    className={`${item.key === 'dashboard' ? 'text-[8px]' : 'text-[10px]'} font-medium text-center transition-colors duration-200 ${
+                                    className={`${item.key === 'dashboard' ? 'text-[8px]' : 'text-[10px]'} font-medium text-center transition-colors duration-200 whitespace-nowrap ${
                                         isActive ? "text-pink-500" : "text-gray-400"
                                     }`}
                                 >
