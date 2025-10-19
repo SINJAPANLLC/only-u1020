@@ -24,42 +24,57 @@ const RankingPage = () => {
     return (
         <div className="min-h-screen bg-gray-50 pb-20">
             {/* ---------------- Header Tabs ---------------- */}
-            <div className="bg-white border-gray-200 sticky top-0 z-50 h-12 flex items-center justify-center">
-                <div className="max-w-6xl w-full flex items-center justify-center space-x-6 sm:space-x-8 px-2">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`relative text-base sm:text-lg font-medium transition-colors ${activeTab === tab.id ? 'text-pink-500' : 'text-gray-600'
+            <div className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+                <div className="max-w-6xl mx-auto px-4 py-3">
+                    <div className="flex items-center justify-center space-x-8">
+                        {tabs.map((tab) => (
+                            <motion.button
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                whileTap={{ scale: 0.95 }}
+                                className={`relative text-base sm:text-lg font-bold transition-all pb-2 ${
+                                    activeTab === tab.id 
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent' 
+                                        : 'text-gray-500 hover:text-gray-700'
                                 }`}
-                        >
-                            {tab.label}
-                            {activeTab === tab.id && (
-                                <motion.div
-                                    layoutId="activeTab"
-                                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"
-                                />
-                            )}
-                        </button>
-                    ))}
+                            >
+                                {tab.label}
+                                {activeTab === tab.id && (
+                                    <motion.div
+                                        layoutId="activeTab"
+                                        className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 to-pink-600 rounded-full"
+                                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                    />
+                                )}
+                            </motion.button>
+                        ))}
+                    </div>
                 </div>
             </div>
 
             {/* ---------------- Time Filter Tabs ---------------- */}
-            <div className="bg-white border-b border-gray-200 sticky top-12 z-40 h-10 flex items-center justify-center overflow-x-auto">
-                <div className="max-w-6xl w-full flex items-center justify-center space-x-1 px-2">
-                    {timeFilters.map((filter) => (
-                        <button
-                            key={filter.id}
-                            onClick={() => setActiveTimeFilter(filter.id)}
-                            className={`flex-shrink-0 px-3 py-1 rounded-full text-xs sm:text-sm font-medium transition-all ${activeTimeFilter === filter.id
-                                ? 'bg-pink-100 text-pink-600 border border-pink-200'
-                                : 'text-gray-600 hover:text-pink-500 hover:bg-gray-50'
+            <div className="bg-white border-b border-gray-100 sticky top-14 z-40 shadow-sm">
+                <div className="max-w-6xl mx-auto px-4 py-3">
+                    <div className="flex items-center justify-center space-x-2 overflow-x-auto">
+                        {timeFilters.map((filter, index) => (
+                            <motion.button
+                                key={filter.id}
+                                onClick={() => setActiveTimeFilter(filter.id)}
+                                whileTap={{ scale: 0.95 }}
+                                whileHover={{ scale: 1.05 }}
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.1 }}
+                                className={`flex-shrink-0 px-5 py-2 rounded-full text-sm font-bold transition-all ${
+                                    activeTimeFilter === filter.id
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg shadow-pink-200'
+                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
-                        >
-                            {filter.label}
-                        </button>
-                    ))}
+                            >
+                                {filter.label}
+                            </motion.button>
+                        ))}
+                    </div>
                 </div>
             </div>
 
