@@ -586,21 +586,40 @@ const SocialFeedScreen = () => {
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden">
       {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-black/60 to-transparent">
+      <motion.div 
+        className="absolute top-0 left-0 right-0 z-20 p-4 bg-gradient-to-b from-black/60 to-transparent"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-6">
-            <motion.div className="flex flex-col items-center">
+            <motion.div 
+              className="flex flex-col items-center"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+            >
               <motion.span 
                 className="text-white text-base font-bold"
                 whileTap={{ scale: 0.95 }}
               >
                 おすすめ
               </motion.span>
-              <div className="w-12 h-0.5 bg-white rounded-full mt-1" />
+              <motion.div 
+                className="w-12 h-0.5 bg-white rounded-full mt-1"
+                initial={{ width: 0 }}
+                animate={{ width: 48 }}
+                transition={{ delay: 0.3, duration: 0.4 }}
+              />
             </motion.div>
             <motion.span 
               className="text-gray-400 text-base font-medium"
               whileTap={{ scale: 0.95 }}
+              whileHover={{ color: "#ffffff" }}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
             >
               フォロー中
             </motion.span>
@@ -609,6 +628,7 @@ const SocialFeedScreen = () => {
           <div className="flex items-center space-x-3">
             <motion.button 
               whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.1 }}
               onClick={(e) => {
                 e.stopPropagation();
                 try {
@@ -624,11 +644,15 @@ const SocialFeedScreen = () => {
                 }
               }}
               className="cursor-pointer"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3 }}
             >
               <Share size={24} className="text-white" strokeWidth={2} />
             </motion.button>
             <motion.button 
               whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.1 }}
               onClick={(e) => {
                 e.stopPropagation();
                 try {
@@ -640,12 +664,15 @@ const SocialFeedScreen = () => {
                 }
               }}
               className="cursor-pointer"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.4 }}
             >
               <MoreHorizontal size={24} className="text-white" strokeWidth={2} />
             </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Main Content */}
       <div 
@@ -756,12 +783,27 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <Heart
-                  size={32}
-                  className={`${localLikedPosts.has(posts[currentPostIndex].id) ? 'text-pink-500 fill-pink-500' : 'text-white'}`}
-                  strokeWidth={1.5}
-                />
-                <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].likes}</span>
+                <motion.div
+                  animate={localLikedPosts.has(posts[currentPostIndex].id) ? {
+                    scale: [1, 1.2, 1],
+                  } : {}}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Heart
+                    size={32}
+                    className={`${localLikedPosts.has(posts[currentPostIndex].id) ? 'text-pink-500 fill-pink-500' : 'text-white'}`}
+                    strokeWidth={1.5}
+                  />
+                </motion.div>
+                <motion.span 
+                  className="text-white text-xs font-semibold mt-0.5"
+                  key={posts[currentPostIndex].likes}
+                  initial={{ scale: 1.2, opacity: 0.5 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {posts[currentPostIndex].likes}
+                </motion.span>
               </motion.div>
 
               {/* Bookmark Button */}
@@ -772,12 +814,27 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <Bookmark
-                  size={32}
-                  className={`${localSavedPosts.has(posts[currentPostIndex].id) ? 'text-pink-500 fill-pink-500' : 'text-white'}`}
-                  strokeWidth={1.5}
-                />
-                <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].bookmarks}</span>
+                <motion.div
+                  animate={localSavedPosts.has(posts[currentPostIndex].id) ? {
+                    scale: [1, 1.2, 1],
+                  } : {}}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Bookmark
+                    size={32}
+                    className={`${localSavedPosts.has(posts[currentPostIndex].id) ? 'text-pink-500 fill-pink-500' : 'text-white'}`}
+                    strokeWidth={1.5}
+                  />
+                </motion.div>
+                <motion.span 
+                  className="text-white text-xs font-semibold mt-0.5"
+                  key={posts[currentPostIndex].bookmarks}
+                  initial={{ scale: 1.2, opacity: 0.5 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {posts[currentPostIndex].bookmarks}
+                </motion.span>
               </motion.div>
 
               {/* Comment Button */}
@@ -792,7 +849,12 @@ const SocialFeedScreen = () => {
                 onTouchStart={(e) => e.stopPropagation()}
                 className="flex flex-col items-center cursor-pointer"
               >
-                <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
+                <motion.div
+                  animate={{ rotate: [0, -10, 10, -10, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
+                >
+                  <MessageCircle size={32} className="text-white" strokeWidth={1.5} />
+                </motion.div>
                 <span className="text-white text-xs font-semibold mt-0.5">{posts[currentPostIndex].comments}</span>
               </motion.div>
 
@@ -831,60 +893,106 @@ const SocialFeedScreen = () => {
             </div>
 
             {/* Bottom Content */}
-            <div className="absolute bottom-16 left-0 right-0 z-20 p-4 pb-4 bg-gradient-to-t from-black via-black/95 to-transparent">
+            <motion.div 
+              className="absolute bottom-16 left-0 right-0 z-20 p-4 pb-4 bg-gradient-to-t from-black via-black/95 to-transparent"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            >
               {/* Watch Main Video Button */}
-              <div className="mb-3 flex">
+              <motion.div 
+                className="mb-3 flex"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.4 }}
+              >
                 <motion.button
                   whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.02 }}
                   onClick={handleVideoClick}
                   className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2.5 px-4 rounded-lg flex items-center shadow-lg"
+                  animate={{ 
+                    boxShadow: [
+                      "0 10px 30px rgba(236, 72, 153, 0.3)",
+                      "0 10px 40px rgba(236, 72, 153, 0.5)",
+                      "0 10px 30px rgba(236, 72, 153, 0.3)"
+                    ]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
                 >
                   <Film size={16} className="mr-1.5" strokeWidth={2.5} />
                   <span className="font-bold text-xs">本編（36分）を視聴する</span>
                   <ChevronDown size={14} className="ml-1 rotate-[-90deg]" strokeWidth={2.5} />
                 </motion.button>
-              </div>
+              </motion.div>
 
               {/* Video Title */}
-              <div className="text-white text-sm font-bold mb-1.5 text-left">
+              <motion.div 
+                className="text-white text-sm font-bold mb-1.5 text-left"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3, duration: 0.4 }}
+              >
                 ハメラニアン
-              </div>
+              </motion.div>
 
               {/* Video Description */}
-              <div className="text-white/90 text-xs mb-2 line-clamp-2 text-left">
+              <motion.div 
+                className="text-white/90 text-xs mb-2 line-clamp-2 text-left"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4, duration: 0.4 }}
+              >
                 MyFansでの投稿開始、祝・1周年！！😭<br />
                 これまでのベスト100を皆様に特別価格でお届け💥
-              </div>
+              </motion.div>
 
               {/* More Button */}
               <motion.button 
                 className="text-white text-xs mb-2 flex items-center text-left"
                 whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
               >
                 もっと見る
-                <ChevronDown size={14} className="ml-0.5" strokeWidth={2} />
+                <motion.div
+                  animate={{ y: [0, 2, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  <ChevronDown size={14} className="ml-0.5" strokeWidth={2} />
+                </motion.div>
               </motion.button>
 
               {/* Tags */}
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {posts[currentPostIndex].tags?.map((tag, index) => (
-                  <span 
+                  <motion.span 
                     key={index} 
                     className="bg-gray-600/70 text-white text-[11px] px-2.5 py-1 rounded font-medium"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.6 + index * 0.1, duration: 0.3 }}
+                    whileHover={{ scale: 1.05, backgroundColor: "rgba(75, 85, 99, 0.9)" }}
                   >
                     {tag}
-                  </span>
+                  </motion.span>
                 ))}
               </div>
 
               {/* Progress Info */}
-              <div className="flex items-center space-x-2 text-white/70 text-[10px] font-medium text-left">
+              <motion.div 
+                className="flex items-center space-x-2 text-white/70 text-[10px] font-medium text-left"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.8, duration: 0.4 }}
+              >
                 <span className="bg-gray-600/60 px-1.5 py-0.5 rounded">サンプル</span>
                 <span>0:00 / 0:15</span>
                 <span>18日前</span>
                 <span>10/31 まで公開</span>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </motion.div>
         )}
 
