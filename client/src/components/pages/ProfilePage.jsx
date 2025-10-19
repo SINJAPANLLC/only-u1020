@@ -43,6 +43,7 @@ const ProfilePage = () => {
     const [subscriptionPlans, setSubscriptionPlans] = useState([]);
     const [loading, setLoading] = useState(true);
     const [userPosts, setUserPosts] = useState([]);
+    const [userNotFound, setUserNotFound] = useState(false);
 
     // Firestore からユーザーデータを取得
     useEffect(() => {
@@ -110,11 +111,35 @@ const ProfilePage = () => {
                     });
                 }
 
-                // ユーザーの投稿を取得
-                await fetchUserPosts(userId);
+                // ユーザーの投稿を取得（エラーが発生しても処理を継続）
+                try {
+                    await fetchUserPosts(userId);
+                } catch (postError) {
+                    console.error('Error in fetchUserPosts:', postError);
+                }
 
             } catch (error) {
                 console.error('Error fetching user data:', error);
+                // Firestoreエラーの場合でもデフォルトデータを設定
+                setUserNotFound(true);
+                setProfileData({
+                    id: userId,
+                    name: 'ユーザー',
+                    emoji: '',
+                    username: '@user',
+                    bio: 'このユーザーは存在しないか、データの取得に失敗しました。',
+                    avatar: 'https://via.placeholder.com/150',
+                    coverImage: '/images/sample-1.png',
+                    isVerified: false,
+                    stats: {
+                        posts: 0,
+                        likes: 0,
+                        followers: 0,
+                        following: 0
+                    },
+                    genreRankings: [],
+                    subscriptionPlans: []
+                });
             } finally {
                 setLoading(false);
             }
@@ -161,6 +186,9 @@ const ProfilePage = () => {
             setContentData(posts);
         } catch (error) {
             console.error('Error fetching user posts:', error);
+            // エラー時は空の配列を設定
+            setUserPosts([]);
+            setContentData([]);
         }
     };
 
