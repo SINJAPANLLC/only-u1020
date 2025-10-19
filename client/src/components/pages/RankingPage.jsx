@@ -4,6 +4,7 @@ import Creator from './Ranking/Creators';
 import RankingPosts from './Ranking/Posts';
 import BottomNavigation from '../BottomNavigation';
 import { useTranslation } from 'react-i18next';
+import { Trophy, Award } from 'lucide-react';
 
 const RankingPage = () => {
     const [activeTab, setActiveTab] = useState('Post');
@@ -11,8 +12,8 @@ const RankingPage = () => {
     const { t } = useTranslation();
 
     const tabs = [
-        { id: 'Post', label: t('rankingPage.tabs.post') },
-        { id: 'Creator', label: t('rankingPage.tabs.creator') },
+        { id: 'Post', label: t('rankingPage.tabs.post'), icon: Trophy },
+        { id: 'Creator', label: t('rankingPage.tabs.creator'), icon: Award },
     ];
     const timeFilters = [
         { id: 'Daily', label: t('rankingPage.time.daily') },
@@ -22,62 +23,107 @@ const RankingPage = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20">
-            {/* ---------------- Header Tabs ---------------- */}
-            <div className="bg-white border-gray-200 sticky top-0 z-50 h-12 flex items-center justify-center">
-                <div className="max-w-6xl w-full flex items-center justify-center space-x-6 sm:space-x-8 px-2">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`relative text-base sm:text-lg font-medium transition-colors ${activeTab === tab.id ? 'text-pink-500' : 'text-gray-600'
-                                }`}
-                        >
-                            {tab.label}
-                            {activeTab === tab.id && (
-                                <motion.div
-                                    layoutId="activeTab"
-                                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-pink-500"
-                                />
-                            )}
-                        </button>
-                    ))}
-                </div>
+        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 pb-20">
+            {/* Header with gradient */}
+            <div className="relative bg-gradient-to-br from-pink-600 via-pink-500 to-purple-600 pt-12 pb-24 px-6">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="relative z-10"
+                >
+                    <h1 className="text-white text-3xl font-bold mb-2">ランキング</h1>
+                    <p className="text-white/80 text-sm">人気コンテンツをチェック</p>
+                </motion.div>
+                
+                {/* Decorative circles */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+                <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-400/20 rounded-full blur-3xl"></div>
             </div>
 
-            {/* ---------------- Time Filter Tabs ---------------- */}
-            <div className="bg-white border-b border-gray-200 sticky top-12 z-40 h-10 flex items-center justify-center overflow-x-auto">
-                <div className="max-w-6xl w-full flex items-center justify-center space-x-1 px-2">
-                    {timeFilters.map((filter) => (
-                        <button
-                            key={filter.id}
-                            onClick={() => setActiveTimeFilter(filter.id)}
-                            className={`flex-shrink-0 px-3 py-1 rounded-full text-xs sm:text-sm font-medium transition-all ${activeTimeFilter === filter.id
-                                ? 'bg-pink-100 text-pink-600 border border-pink-200'
-                                : 'text-gray-600 hover:text-pink-500 hover:bg-gray-50'
-                                }`}
-                        >
-                            {filter.label}
-                        </button>
-                    ))}
-                </div>
+            {/* Tabs */}
+            <div className="px-4 -mt-16 mb-4">
+                <motion.div 
+                    className="bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 p-1.5 shadow-2xl"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.2 }}
+                >
+                    <div className="flex items-center justify-center space-x-2">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            return (
+                                <motion.button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    whileTap={{ scale: 0.95 }}
+                                    className={`flex-1 relative px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                                        activeTab === tab.id
+                                            ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg'
+                                            : 'text-white/70 hover:text-white'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-center">
+                                        <Icon className="w-4 h-4 mr-2" />
+                                        {tab.label}
+                                    </div>
+                                </motion.button>
+                            );
+                        })}
+                    </div>
+                </motion.div>
             </div>
 
-            {/* ---------------- Tab Content ---------------- */}
-            <div className="pt-0">
+            {/* Time Filter Tabs */}
+            <div className="px-4 mb-6">
+                <motion.div 
+                    className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-2"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                >
+                    <div className="flex items-center justify-center space-x-1 overflow-x-auto">
+                        {timeFilters.map((filter, index) => (
+                            <motion.button
+                                key={filter.id}
+                                onClick={() => setActiveTimeFilter(filter.id)}
+                                whileTap={{ scale: 0.95 }}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.4 + index * 0.1 }}
+                                className={`flex-shrink-0 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                                    activeTimeFilter === filter.id
+                                        ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg'
+                                        : 'text-white/60 hover:text-white hover:bg-white/10'
+                                }`}
+                            >
+                                {filter.label}
+                            </motion.button>
+                        ))}
+                    </div>
+                </motion.div>
+            </div>
+
+            {/* Tab Content */}
+            <motion.div 
+                className="px-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+            >
                 {activeTab === 'Post' && (
-                    <div className="max-w-6xl mx-auto px-2 sm:px-4 pt-4">
+                    <div className="max-w-6xl mx-auto">
                         <RankingPosts activeTimeFilter={activeTimeFilter} />
                     </div>
                 )}
                 {activeTab === 'Creator' && (
-                    <div className="max-w-6xl mx-auto px-2 sm:px-4 pt-4">
+                    <div className="max-w-6xl mx-auto">
                         <Creator activeTimeFilter={activeTimeFilter} />
                     </div>
                 )}
-            </div>
+            </motion.div>
 
-            {/* ---------------- Bottom Navigation ---------------- */}
+            {/* Bottom Navigation */}
             <BottomNavigation active="Ranking" />
         </div>
     );
