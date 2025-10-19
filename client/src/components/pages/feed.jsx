@@ -906,14 +906,6 @@ const SocialFeedScreen = () => {
                   whileHover={{ scale: 1.02 }}
                   onClick={handleVideoClick}
                   className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2.5 px-4 rounded-lg flex items-center shadow-lg"
-                  animate={{ 
-                    boxShadow: [
-                      "0 10px 30px rgba(236, 72, 153, 0.3)",
-                      "0 10px 40px rgba(236, 72, 153, 0.5)",
-                      "0 10px 30px rgba(236, 72, 153, 0.3)"
-                    ]
-                  }}
-                  transition={{ duration: 2, repeat: Infinity }}
                 >
                   <Film size={16} className="mr-1.5" strokeWidth={2.5} />
                   <span className="font-bold text-xs">本編（36分）を視聴する</span>
