@@ -276,18 +276,6 @@ const GenrePage = () => {
                                            className="relative cursor-pointer overflow-hidden"
                                            onClick={() => handleVideoClick(post)}
                                        >
-                                           {/* 順番バッジ（左上） */}
-                                           <motion.div 
-                                               className="absolute top-2 left-2 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg z-10"
-                                               animate={{ 
-                                                   scale: [1, 1.1, 1],
-                                                   rotate: [0, 5, -5, 0]
-                                               }}
-                                               transition={{ duration: 3, repeat: Infinity, delay: index * 0.3 }}
-                                           >
-                                               {index + 1}
-                                           </motion.div>
-
                                            {/* NEWバッジ（右上） */}
                                            {index < 2 && (
                                                <motion.div 
