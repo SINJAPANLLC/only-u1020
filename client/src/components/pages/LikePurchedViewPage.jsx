@@ -390,13 +390,17 @@ const UserContentPage = () => {
                     <div className="grid grid-cols-4 gap-3">
                         {/* 購入済み */}
                         <motion.div 
-                            className="text-center"
+                            className="text-center cursor-pointer"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1 }}
+                            onClick={() => setActiveTab('purchased')}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            data-testid="card-purchased"
                         >
                             <motion.div 
-                                className="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
+                                className="w-14 h-14 bg-gradient-to-br from-pink-300 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
                                 animate={{ rotate: [0, 5, -5, 0], scale: [1, 1.05, 1] }}
                                 transition={{ duration: 3, repeat: Infinity }}
                             >
@@ -404,7 +408,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">購入済み</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent"
+                                className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity }}
                             >
@@ -414,13 +418,17 @@ const UserContentPage = () => {
                         
                         {/* 保存済み */}
                         <motion.div 
-                            className="text-center"
+                            className="text-center cursor-pointer"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.2 }}
+                            onClick={() => setActiveTab('saved')}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            data-testid="card-saved"
                         >
                             <motion.div 
-                                className="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
+                                className="w-14 h-14 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
                                 animate={{ rotate: [0, -5, 5, 0], scale: [1, 1.05, 1] }}
                                 transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
                             >
@@ -428,7 +436,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">保存済み</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-purple-600 to-purple-700 bg-clip-text text-transparent"
+                                className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
                             >
@@ -438,13 +446,17 @@ const UserContentPage = () => {
                         
                         {/* いいね */}
                         <motion.div 
-                            className="text-center"
+                            className="text-center cursor-pointer"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.3 }}
+                            onClick={() => setActiveTab('liked')}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            data-testid="card-liked"
                         >
                             <motion.div 
-                                className="w-14 h-14 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
+                                className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-700 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
                                 animate={{ rotate: [0, 5, -5, 0], scale: [1, 1.05, 1] }}
                                 transition={{ duration: 3, repeat: Infinity, delay: 1 }}
                             >
@@ -462,13 +474,17 @@ const UserContentPage = () => {
                         
                         {/* 視聴履歴 */}
                         <motion.div 
-                            className="text-center"
+                            className="text-center cursor-pointer"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.4 }}
+                            onClick={() => setActiveTab('viewingHistory')}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            data-testid="card-viewing-history"
                         >
                             <motion.div 
-                                className="w-14 h-14 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
+                                className="w-14 h-14 bg-gradient-to-br from-pink-600 to-pink-800 rounded-full flex items-center justify-center mx-auto mb-2 shadow-md"
                                 animate={{ rotate: [0, -5, 5, 0], scale: [1, 1.05, 1] }}
                                 transition={{ duration: 3, repeat: Infinity, delay: 1.5 }}
                             >
@@ -476,7 +492,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">視聴履歴</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-green-600 to-green-700 bg-clip-text text-transparent"
+                                className="text-lg font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity, delay: 0.9 }}
                             >
