@@ -13,6 +13,35 @@ const SocialFeedScreen = () => {
   const navigate = useNavigate();
   const { likedPosts, savedPosts, toggleLike, toggleSave, isLiked, isSaved } = useUserInteractions();
   
+  // Calculate time ago from post creation date
+  const getTimeAgo = (date) => {
+    if (!date) return '';
+    const now = new Date();
+    const postDate = new Date(date);
+    const diffInMs = now - postDate;
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    
+    if (diffInMinutes < 60) {
+      return `${diffInMinutes}分前`;
+    } else if (diffInHours < 24) {
+      return `${diffInHours}時間前`;
+    } else {
+      return `${diffInDays}日前`;
+    }
+  };
+  
+  // Format date for expiration display
+  const getExpirationDate = (date) => {
+    if (!date) return '';
+    const postDate = new Date(date);
+    const expirationDate = new Date(postDate.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days from post
+    const month = expirationDate.getMonth() + 1;
+    const day = expirationDate.getDate();
+    return `${month}/${day} まで公開`;
+  };
+  
   // useUserStatsのエラーハンドリング
   let updateLikedCount, updateSavedCount;
   try {
@@ -961,8 +990,9 @@ const SocialFeedScreen = () => {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3, duration: 0.4 }}
+                data-testid="video-title"
               >
-                ハメラニアン
+                {posts[currentPostIndex]?.title || 'タイトル'}
               </motion.div>
 
               {/* Video Description */}
@@ -971,9 +1001,9 @@ const SocialFeedScreen = () => {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4, duration: 0.4 }}
+                data-testid="video-description"
               >
-                MyFansでの投稿開始、祝・1周年！！😭<br />
-                これまでのベスト100を皆様に特別価格でお届け💥
+                {posts[currentPostIndex]?.description || '説明'}
               </motion.div>
 
               {/* More Button */}
@@ -994,8 +1024,8 @@ const SocialFeedScreen = () => {
               </motion.button>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {posts[currentPostIndex].tags?.map((tag, index) => (
+              <div className="flex flex-wrap gap-1.5 mb-2" data-testid="video-tags">
+                {posts[currentPostIndex]?.tags?.map((tag, index) => (
                   <motion.span 
                     key={index} 
                     className="bg-gray-600/70 text-white text-[11px] px-2.5 py-1 rounded font-medium"
@@ -1003,6 +1033,7 @@ const SocialFeedScreen = () => {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.6 + index * 0.1, duration: 0.3 }}
                     whileHover={{ scale: 1.05, backgroundColor: "rgba(75, 85, 99, 0.9)" }}
+                    data-testid={`tag-${tag}`}
                   >
                     {tag}
                   </motion.span>
@@ -1015,11 +1046,12 @@ const SocialFeedScreen = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8, duration: 0.4 }}
+                data-testid="video-info"
               >
-                <span className="bg-gray-600/60 px-1.5 py-0.5 rounded">サンプル</span>
-                <span>0:00 / 0:15</span>
-                <span>18日前</span>
-                <span>10/31 まで公開</span>
+                <span className="bg-gray-600/60 px-1.5 py-0.5 rounded" data-testid="video-type">サンプル</span>
+                <span data-testid="video-duration">0:00 / 0:15</span>
+                <span data-testid="post-time-ago">{getTimeAgo(posts[currentPostIndex]?.createdAt)}</span>
+                <span data-testid="post-expiration">{getExpirationDate(posts[currentPostIndex]?.createdAt)}</span>
               </motion.div>
             </motion.div>
           </motion.div>

@@ -87,6 +87,14 @@ server/
 - data-testid属性追加: button-watch-main-video
 - ピンクグラデーションデザイン維持
 
+### Feedページの投稿情報動的表示実装
+- タイトル: 投稿データのtitleフィールドから動的に表示（data-testid: video-title）
+- 説明文: 投稿データのdescriptionフィールドから動的に表示（data-testid: video-description）
+- タグ: 投稿データのtagsフィールドから動的に表示（data-testid: video-tags, tag-{tagName}）
+- 投稿日時: createdAtから「○分前」「○時間前」「○日前」を自動計算（data-testid: post-time-ago）
+- 公開期限: createdAtから30日後の日付を「MM/DD まで公開」形式で表示（data-testid: post-expiration）
+- すべてのインタラクティブ要素にdata-testid属性追加
+
 ### Admin通知システム実装
 - Admin管理画面 (`/admin/notifications`) から全ユーザーにプッシュ通知を送信可能
 - HOMEページ (`/home`) にピンクグラデーションの通知表示
