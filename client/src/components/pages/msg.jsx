@@ -720,16 +720,14 @@ const MessagesUI = () => {
                   repeat: Infinity,
                   ease: "easeInOut"
                 }}
-                className="mb-8"
+                className="mb-8 w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center relative overflow-hidden"
               >
-                <div className="w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center relative overflow-hidden">
-                  <motion.div 
-                    animate={{ rotate: [0, 360] }}
-                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                    className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
-                  />
-                  <Sparkles className="w-12 h-12 text-white relative z-10" />
-                </div>
+                <motion.div 
+                  animate={{ rotate: [0, 360] }}
+                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                  className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
+                />
+                <Sparkles className="w-12 h-12 text-white relative z-10" />
               </motion.div>
               <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-700 bg-clip-text text-transparent mb-4">
                 {t('messages.readyToStart')}
