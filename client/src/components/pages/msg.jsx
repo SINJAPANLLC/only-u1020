@@ -336,7 +336,7 @@ const MessagesUI = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -360,7 +360,7 @@ const MessagesUI = () => {
           <h2 className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3">
             {t('messages.pleaseLogin')}
           </h2>
-          <p className="text-gray-500">{t('messages.loginRequired')}</p>
+          <p className="text-pink-700">{t('messages.loginRequired')}</p>
         </motion.div>
       </div>
     );
@@ -371,7 +371,7 @@ const MessagesUI = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 flex flex-col pb-20">
       <div className="flex flex-1 relative">
         {/* Left Sidebar - Conversations List */}
         <div className={`${activeChat ? 'hidden lg:block' : 'block'} w-full lg:w-96 bg-white/80 backdrop-blur-sm border-r border-pink-100 shadow-sm`}>
@@ -379,13 +379,13 @@ const MessagesUI = () => {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="p-6 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-purple-50"
+            className="p-6 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-pink-100"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-3">
                 <motion.div
                   animate={{ 
-                    rotate: [0, 10, -10, 0],
+                    scale: [1, 1.05, 1],
                   }}
                   transition={{ 
                     duration: 3,
@@ -478,7 +478,7 @@ const MessagesUI = () => {
                       onClick={() => handleChatSelect(conversation)}
                       className={`p-4 border-b border-pink-100 cursor-pointer transition-all duration-300 ${
                         activeChat?.id === conversation.id 
-                          ? 'bg-gradient-to-r from-pink-100 to-purple-100 border-l-4 border-l-pink-500' 
+                          ? 'bg-gradient-to-r from-pink-100 to-pink-200 border-l-4 border-l-pink-500' 
                           : 'hover:bg-pink-50/50'
                       }`}
                       data-testid={`conversation-item-${conversation.id}`}
@@ -501,7 +501,7 @@ const MessagesUI = () => {
                               alt={conversation.userName}
                               className="w-14 h-14 rounded-full object-cover border-2 border-pink-200 shadow-md"
                             />
-                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-gradient-to-br from-green-400 to-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-white rounded-full shadow-sm"></div>
                           </div>
                           {isUnread && (
                             <motion.div
@@ -572,7 +572,7 @@ const MessagesUI = () => {
               <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-gradient-to-r from-pink-50 to-purple-50 border-b border-pink-100 p-4 shadow-sm"
+                className="bg-gradient-to-r from-pink-50 to-pink-100 border-b border-pink-100 p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
@@ -601,11 +601,11 @@ const MessagesUI = () => {
                         alt={activeChat.userName}
                         className="w-12 h-12 rounded-full object-cover border-2 border-pink-300 shadow-md"
                       />
-                      <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-br from-green-400 to-green-500 border-2 border-white rounded-full"></div>
+                      <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-white rounded-full"></div>
                     </motion.div>
                     <div>
                       <h2 className="font-bold text-gray-900">{activeChat.userName}</h2>
-                      <p className="text-xs text-green-500 font-medium">● オンライン</p>
+                      <p className="text-xs text-pink-500 font-medium">● オンライン</p>
                     </div>
                   </div>
                   <motion.button
@@ -620,7 +620,7 @@ const MessagesUI = () => {
               </motion.div>
 
               {/* Messages Area */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-br from-pink-50/30 via-white to-purple-50/30">
+              <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-br from-pink-50/30 via-white to-pink-100/30">
                 <AnimatePresence>
                   {messages.map((message, index) => {
                     const isOwn = message.senderId === currentUser.uid;
@@ -721,7 +721,7 @@ const MessagesUI = () => {
               <motion.div
                 animate={{ 
                   y: [0, -10, 0],
-                  rotate: [0, 5, -5, 0]
+                  scale: [1, 1.05, 1]
                 }}
                 transition={{ 
                   duration: 4,
@@ -730,14 +730,19 @@ const MessagesUI = () => {
                 }}
                 className="mb-8"
               >
-                <div className="w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center">
-                  <Sparkles className="w-12 h-12 text-white" />
+                <div className="w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center relative overflow-hidden">
+                  <motion.div 
+                    animate={{ rotate: [0, 360] }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
+                  />
+                  <Sparkles className="w-12 h-12 text-white relative z-10" />
                 </div>
               </motion.div>
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-4">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-700 bg-clip-text text-transparent mb-4">
                 {t('messages.readyToStart')}
               </h2>
-              <p className="text-gray-500 text-center max-w-sm mb-8 leading-relaxed">
+              <p className="text-pink-700 text-center max-w-sm mb-8 leading-relaxed">
                 {t('messages.chooseConversation')}
               </p>
               
@@ -758,9 +763,9 @@ const MessagesUI = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="mt-8 p-6 bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl max-w-sm border border-pink-100 shadow-lg"
+                className="mt-8 p-6 bg-gradient-to-br from-pink-50 to-pink-100 rounded-2xl max-w-sm border border-pink-100 shadow-lg"
               >
-                <p className="text-sm text-gray-700 text-center leading-relaxed">
+                <p className="text-sm text-pink-800 text-center leading-relaxed">
                   💡 <strong dangerouslySetInnerHTML={{ __html: t('messages.tip') }}></strong>
                 </p>
               </motion.div>
@@ -811,7 +816,7 @@ const MessagesUI = () => {
                         transition={{ delay: index * 0.05 }}
                         whileHover={{ scale: 1.02, x: 5 }}
                         onClick={() => createNewChat(user)}
-                        className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 cursor-pointer transition-all duration-300 border border-pink-100"
+                        className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
                         data-testid={`user-select-${user.id}`}
                       >
                         <img
