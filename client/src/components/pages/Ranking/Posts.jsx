@@ -3,6 +3,12 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Crown, Heart, Bookmark } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import rankingImg1 from '@assets/スクリーンショット 2025-10-08 22.17.14_1760917144953.png';
+import rankingImg2 from '@assets/00035-3167998813_1760917144953.png';
+import rankingImg3 from '@assets/スクリーンショット 2025-10-08 22.23.36_1760917144953.png';
+import rankingImg4 from '@assets/00220-1604543024_0_1760917144953.png';
+import rankingImg5 from '@assets/00021-2650716505_0_1760917144954.jpg';
+import rankingImg6 from '@assets/00465-2336099699_0_1760917144954.jpg';
 
 const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
     const [activeTab] = useState('Post');
@@ -49,7 +55,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 151,
                 purchaseAmount: 15000,
                 createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-                thumbnail: "https://shorturl.at/hxxv1",
+                thumbnail: rankingImg1,
                 creator: "Creator Name",
                 timeAgo: "2 hours ago"
             },
@@ -61,7 +67,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 138,
                 purchaseAmount: 12000,
                 createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
-                thumbnail: "https://shorturl.at/adB97",
+                thumbnail: rankingImg2,
                 creator: "Creator Name",
                 timeAgo: "1 day ago"
             },
@@ -73,7 +79,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 133,
                 purchaseAmount: 8500,
                 createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
-                thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+                thumbnail: rankingImg3,
                 creator: "Creator Name",
                 timeAgo: "5 hours ago"
             },
@@ -85,7 +91,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 89,
                 purchaseAmount: 6200,
                 createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-                thumbnail: "https://images.unsplash.com/photo-1518717758536-85ae29035b6d",
+                thumbnail: rankingImg4,
                 creator: "Creator Name",
                 timeAgo: "2 days ago"
             },
@@ -97,7 +103,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 36,
                 purchaseAmount: 5800,
                 createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg5,
                 creator: "Creator Name",
                 timeAgo: "6 hours ago"
             },
@@ -109,7 +115,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 67,
                 purchaseAmount: 3200,
                 createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(), // 8 days ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg6,
                 creator: "Creator Name",
                 timeAgo: "8 days ago"
             }
@@ -123,7 +129,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 456,
                 purchaseAmount: 45000,
                 createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg1,
                 creator: "Top Creator",
                 timeAgo: "2 days ago"
             },
@@ -135,7 +141,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 234,
                 purchaseAmount: 32000,
                 createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(), // 4 days ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg2,
                 creator: "Popular Creator",
                 timeAgo: "4 days ago"
             },
@@ -147,7 +153,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 123,
                 purchaseAmount: 28000,
                 createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg3,
                 creator: "Rising Creator",
                 timeAgo: "5 days ago"
             },
@@ -159,7 +165,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 89,
                 purchaseAmount: 18000,
                 createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg4,
                 creator: "New Creator",
                 timeAgo: "1 day ago"
             },
@@ -171,7 +177,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 78,
                 purchaseAmount: 15000,
                 createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 1 week ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg5,
                 creator: "Veteran Creator",
                 timeAgo: "1 week ago"
             },
@@ -183,7 +189,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 65,
                 purchaseAmount: 12000,
                 createdAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(), // 6 days ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg6,
                 creator: "Trending Creator",
                 timeAgo: "6 days ago"
             }
@@ -197,7 +203,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 1234,
                 purchaseAmount: 185000,
                 createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(), // 2 weeks ago
-                thumbnail: "https://images.unsplash.com/photo-1504198458649-3128b932f49b",
+                thumbnail: rankingImg1,
                 creator: "Champion Creator",
                 timeAgo: "2 weeks ago"
             },
@@ -209,7 +215,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 789,
                 purchaseAmount: 125000,
                 createdAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString(), // 3 weeks ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg2,
                 creator: "Elite Creator",
                 timeAgo: "3 weeks ago"
             },
@@ -221,7 +227,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 567,
                 purchaseAmount: 98000,
                 createdAt: new Date(Date.now() - 28 * 24 * 60 * 60 * 1000).toISOString(), // 1 month ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg3,
                 creator: "Popular Creator",
                 timeAgo: "1 month ago"
             },
@@ -233,7 +239,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 456,
                 purchaseAmount: 76000,
                 createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), // ~3 weeks ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg4,
                 creator: "Consistent Creator",
                 timeAgo: "3 weeks ago"
             },
@@ -245,7 +251,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 345,
                 purchaseAmount: 65000,
                 createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg5,
                 creator: "Rising Star",
                 timeAgo: "2 days ago"
             },
@@ -257,7 +263,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 298,
                 purchaseAmount: 52000,
                 createdAt: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString(), // ~1 month ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg6,
                 creator: "Quality Creator",
                 timeAgo: "1 month ago"
             }
@@ -271,7 +277,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 8901,
                 purchaseAmount: 850000,
                 createdAt: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString(), // 6 months ago
-                thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+                thumbnail: rankingImg1,
                 creator: "Legend Creator",
                 timeAgo: "6 months ago"
             },
@@ -283,7 +289,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 6789,
                 purchaseAmount: 620000,
                 createdAt: new Date(Date.now() - 240 * 24 * 60 * 60 * 1000).toISOString(), // 8 months ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg2,
                 creator: "Master Creator",
                 timeAgo: "8 months ago"
             },
@@ -295,7 +301,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 5432,
                 purchaseAmount: 490000,
                 createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year ago
-                thumbnail: "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6",
+                thumbnail: rankingImg3,
                 creator: "Legendary Creator",
                 timeAgo: "1 year ago"
             },
@@ -307,7 +313,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 4321,
                 purchaseAmount: 380000,
                 createdAt: new Date(Date.now() - 300 * 24 * 60 * 60 * 1000).toISOString(), // 10 months ago
-                thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
+                thumbnail: rankingImg4,
                 creator: "Classic Creator",
                 timeAgo: "10 months ago"
             },
@@ -319,7 +325,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 3210,
                 purchaseAmount: 290000,
                 createdAt: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString(), // 1 year ago
-                thumbnail: "https://via.placeholder.com/300x200/ff1493/ffffff?text=Alltime+5",
+                thumbnail: rankingImg5,
                 creator: "Timeless Creator",
                 timeAgo: "1 year ago"
             },
@@ -331,7 +337,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
                 bookmarks: 2890,
                 purchaseAmount: 210000,
                 createdAt: new Date(Date.now() - 240 * 24 * 60 * 60 * 1000).toISOString(), // 8 months ago
-                thumbnail: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
+                thumbnail: rankingImg6,
                 creator: "Hall of Fame Creator",
                 timeAgo: "8 months ago"
             }
@@ -358,7 +364,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 48,
             bookmarks: 36,
             isNew: true,
-            thumbnail: "https://images.unsplash.com/photo-1504198453319-5ce911bafcde",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "1 day ago"
         },
@@ -369,7 +375,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 5,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/ff6347/ffffff?text=Adult+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "10 hours ago"
         },
@@ -380,7 +386,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 1,
             isNew: true,
-            thumbnail: "https://images.unsplash.com/photo-1504198453319-5ce911bafcde",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "1 day ago"
         },
@@ -391,7 +397,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 1,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/20b2aa/ffffff?text=Adult+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "1 day ago"
         },
@@ -402,7 +408,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 1,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/20b2aa/ffffff?text=Adult+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "1 day ago"
         },
@@ -413,7 +419,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 1,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/20b2aa/ffffff?text=Adult+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "1 day ago"
         }
@@ -427,7 +433,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "15 hours ago"
         },
@@ -438,7 +444,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 4,
             bookmarks: 0,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/9370db/ffffff?text=NoP+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "8 hours ago"
         },
@@ -449,7 +455,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://images.unsplash.com/photo-1544005313-94ddf0286df2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -460,7 +466,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -471,7 +477,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -482,7 +488,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -493,7 +499,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         }
@@ -506,7 +512,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://images.unsplash.com/photo-1558980664-10d5c717eda5",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "15 hours ago"
         },
@@ -517,7 +523,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 4,
             bookmarks: 0,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/9370db/ffffff?text=NoP+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "8 hours ago"
         },
@@ -528,7 +534,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://images.unsplash.com/photo-1558980664-10d5c717eda5",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -539,7 +545,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -550,7 +556,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -561,7 +567,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -572,7 +578,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         }
@@ -585,7 +591,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/ff8c00/ffffff?text=NoP+1",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "15 hours ago"
         },
@@ -596,7 +602,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 4,
             bookmarks: 0,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/9370db/ffffff?text=NoP+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "8 hours ago"
         },
@@ -607,7 +613,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -618,7 +624,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -629,7 +635,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -640,7 +646,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -651,7 +657,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         }
@@ -664,7 +670,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/ff8c00/ffffff?text=NoP+1",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "15 hours ago"
         },
@@ -675,7 +681,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 4,
             bookmarks: 0,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/9370db/ffffff?text=NoP+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "8 hours ago"
         },
@@ -686,7 +692,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -697,7 +703,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -708,7 +714,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -719,7 +725,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -730,7 +736,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         }
@@ -743,7 +749,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 2,
             bookmarks: 3,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/ff8c00/ffffff?text=NoP+1",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "15 hours ago"
         },
@@ -754,7 +760,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 4,
             bookmarks: 0,
             isNew: true,
-            thumbnail: "https://via.placeholder.com/200x150/9370db/ffffff?text=NoP+2",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "8 hours ago"
         },
@@ -765,7 +771,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -776,7 +782,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -787,7 +793,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -798,7 +804,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         },
@@ -809,7 +815,7 @@ const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
             likes: 585,
             bookmarks: 234,
             isNew: false,
-            thumbnail: "https://via.placeholder.com/200x150/3cb371/ffffff?text=NoP+3",
+            thumbnail: rankingImg1,
             creator: "Creator Name",
             timeAgo: "3 months ago"
         }

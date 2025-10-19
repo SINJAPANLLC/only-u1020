@@ -3,6 +3,12 @@ import { motion } from 'framer-motion';
 import { Crown, Plus, Eye, Heart, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from 'i18next';
+import creatorImg1 from '@assets/スクリーンショット 2025-10-08 22.17.14_1760917144953.png';
+import creatorImg2 from '@assets/00035-3167998813_1760917144953.png';
+import creatorImg3 from '@assets/スクリーンショット 2025-10-08 22.23.36_1760917144953.png';
+import creatorImg4 from '@assets/00220-1604543024_0_1760917144953.png';
+import creatorImg5 from '@assets/00021-2650716505_0_1760917144954.jpg';
+import creatorImg6 from '@assets/00465-2336099699_0_1760917144954.jpg';
 
 const Creator = ({ activeTimeFilter }) => {
     const navigate = useNavigate();
@@ -17,8 +23,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 1,
                 name: "美咲ちゃん",
-                avatar: "https://via.placeholder.com/120x120/ff69b4/ffffff?text=美咲",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Golden+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "15.3K",
                 likes: "12.4K",
                 description: "毎日楽しい配信をお届けします♪",
@@ -32,8 +38,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 2,
                 name: "とうま【痩イキ オイルマッサージ】",
-                avatar: "https://via.placeholder.com/50x50/87ceeb/ffffff?text=とう",
-                backgroundImage: "https://via.placeholder.com/400x200/20b2aa/ffffff?text=Massage+Background",
+                avatar: creatorImg2,
+                backgroundImage: creatorImg2,
                 followers: "24.1K",
                 likes: "27.1K",
                 description: "痩イキ オイルマッサージの専門家",
@@ -47,8 +53,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 3,
                 name: "完全サロンの秘密_ALL単品",
-                avatar: "https://via.placeholder.com/50x50/ffb6c1/ffffff?text=完全",
-                backgroundImage: "https://via.placeholder.com/400x200/ff1493/ffffff?text=Adult+Background",
+                avatar: creatorImg3,
+                backgroundImage: creatorImg3,
                 followers: "10.3K",
                 likes: "7.2K",
                 description: "大人の魅力をお届けします",
@@ -62,8 +68,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 4,
                 name: "美魚spasm 🌸",
-                avatar: "https://via.placeholder.com/50x50/dda0dd/ffffff?text=美魚",
-                backgroundImage: "https://via.placeholder.com/400x200/9370db/ffffff?text=Cosplay+Background",
+                avatar: creatorImg4,
+                backgroundImage: creatorImg4,
                 followers: "23.7K",
                 likes: "18.0K",
                 description: "可愛いコスプレ配信♪",
@@ -77,8 +83,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 5,
                 name: "SNAPTOKYO【スナップトーキョー】",
-                avatar: "https://via.placeholder.com/50x50/98fb98/ffffff?text=SNAP",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Chat+Background",
+                avatar: creatorImg5,
+                backgroundImage: creatorImg5,
                 followers: "18.1K",
                 likes: "25.4K",
                 description: "楽しいチャット配信中！",
@@ -94,8 +100,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 1,
                 name: "美咲ちゃん",
-                avatar: "https://via.placeholder.com/120x120/ff69b4/ffffff?text=美咲",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Golden+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "15.3K",
                 likes: "12.4K",
                 description: "毎日楽しい配信をお届けします♪",
@@ -109,8 +115,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 6,
                 name: "癒しのゆりか",
-                avatar: "https://via.placeholder.com/50x50/48d1cc/ffffff?text=ゆり",
-                backgroundImage: "https://via.placeholder.com/400x200/20b2aa/ffffff?text=Massage+Background",
+                avatar: creatorImg6,
+                backgroundImage: creatorImg6,
                 followers: "18.3K",
                 likes: "22.5K",
                 description: "癒しのマッサージをお届け",
@@ -124,8 +130,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 7,
                 name: "リラックス★みお",
-                avatar: "https://via.placeholder.com/50x50/40e0d0/ffffff?text=みお",
-                backgroundImage: "https://via.placeholder.com/400x200/40e0d0/ffffff?text=Relax+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "15.7K",
                 likes: "19.2K",
                 description: "リラックスタイムをお届け",
@@ -139,8 +145,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 2,
                 name: "とうま【痩イキ オイルマッサージ】",
-                avatar: "https://via.placeholder.com/50x50/87ceeb/ffffff?text=とう",
-                backgroundImage: "https://via.placeholder.com/400x200/20b2aa/ffffff?text=Massage+Background",
+                avatar: creatorImg2,
+                backgroundImage: creatorImg2,
                 followers: "24.1K",
                 likes: "27.1K",
                 description: "痩イキ オイルマッサージの専門家",
@@ -154,8 +160,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 8,
                 name: "大人の時間★あい",
-                avatar: "https://via.placeholder.com/50x50/ff69b4/ffffff?text=あい",
-                backgroundImage: "https://via.placeholder.com/400x200/ff1493/ffffff?text=Adult+Background",
+                avatar: creatorImg2,
+                backgroundImage: creatorImg2,
                 followers: "16.8K",
                 likes: "31.2K",
                 description: "大人の時間をお楽しみください",
@@ -171,8 +177,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 1,
                 name: "美咲ちゃん",
-                avatar: "https://via.placeholder.com/120x120/ff69b4/ffffff?text=美咲",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Golden+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "15.3K",
                 likes: "12.4K",
                 description: "毎日楽しい配信をお届けします♪",
@@ -186,8 +192,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 4,
                 name: "美魚spasm 🌸",
-                avatar: "https://via.placeholder.com/50x50/dda0dd/ffffff?text=美魚",
-                backgroundImage: "https://via.placeholder.com/400x200/9370db/ffffff?text=Cosplay+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "23.7K",
                 likes: "18.0K",
                 description: "可愛いコスプレ配信♪",
@@ -201,8 +207,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 5,
                 name: "SNAPTOKYO【スナップトーキョー】",
-                avatar: "https://via.placeholder.com/50x50/98fb98/ffffff?text=SNAP",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Chat+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "18.1K",
                 likes: "25.4K",
                 description: "楽しいチャット配信中！",
@@ -216,8 +222,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 10,
                 name: "アニメ★かな",
-                avatar: "https://via.placeholder.com/50x50/ba55d3/ffffff?text=かな",
-                backgroundImage: "https://via.placeholder.com/400x200/ba55d3/ffffff?text=Anime+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "14.6K",
                 likes: "42.1K",
                 description: "アニメコスプレ配信",
@@ -231,8 +237,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 2,
                 name: "とうま【痩イキ オイルマッサージ】",
-                avatar: "https://via.placeholder.com/50x50/87ceeb/ffffff?text=とう",
-                backgroundImage: "https://via.placeholder.com/400x200/20b2aa/ffffff?text=Massage+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "24.1K",
                 likes: "27.1K",
                 description: "痩イキ オイルマッサージの専門家",
@@ -248,8 +254,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 1,
                 name: "美咲ちゃん",
-                avatar: "https://via.placeholder.com/120x120/ff69b4/ffffff?text=美咲",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Golden+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "15.3K",
                 likes: "12.4K",
                 description: "毎日楽しい配信をお届けします♪",
@@ -263,8 +269,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 4,
                 name: "美魚spasm 🌸",
-                avatar: "https://via.placeholder.com/50x50/dda0dd/ffffff?text=美魚",
-                backgroundImage: "https://via.placeholder.com/400x200/9370db/ffffff?text=Cosplay+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "23.7K",
                 likes: "18.0K",
                 description: "可愛いコスプレ配信♪",
@@ -278,8 +284,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 2,
                 name: "とうま【痩イキ オイルマッサージ】",
-                avatar: "https://via.placeholder.com/50x50/87ceeb/ffffff?text=とう",
-                backgroundImage: "https://via.placeholder.com/400x200/20b2aa/ffffff?text=Massage+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "24.1K",
                 likes: "27.1K",
                 description: "痩イキ オイルマッサージの専門家",
@@ -293,8 +299,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 5,
                 name: "SNAPTOKYO【スナップトーキョー】",
-                avatar: "https://via.placeholder.com/50x50/98fb98/ffffff?text=SNAP",
-                backgroundImage: "https://via.placeholder.com/400x200/ffd700/ffffff?text=Chat+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "18.1K",
                 likes: "25.4K",
                 description: "楽しいチャット配信中！",
@@ -308,8 +314,8 @@ const Creator = ({ activeTimeFilter }) => {
             {
                 id: 12,
                 name: "おしゃべり★なな",
-                avatar: "https://via.placeholder.com/50x50/ffeb3b/ffffff?text=なな",
-                backgroundImage: "https://via.placeholder.com/400x200/ffeb3b/ffffff?text=Chat+Background",
+                avatar: creatorImg1,
+                backgroundImage: creatorImg1,
                 followers: "19.3K",
                 likes: "54.7K",
                 description: "おしゃべりが大好き！",
