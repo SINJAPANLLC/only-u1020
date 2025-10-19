@@ -706,7 +706,7 @@ const SocialFeedScreen = () => {
             )}
 
             {/* Right Side Actions */}
-            <div className="absolute right-4 bottom-28 z-20 flex flex-col items-center space-y-5">
+            <div className="absolute right-4 bottom-28 z-30 flex flex-col items-center space-y-5">
               {/* Swipe Indicator */}
               <motion.div 
                 className="flex flex-col items-center cursor-pointer"
