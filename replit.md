@@ -102,6 +102,13 @@ server/
 - i18nextによる多言語対応（genres.{nameKey}から翻訳取得）
 - すべてのジャンルカードにdata-testid属性（genre-card-${nameKey}）
 
+### ランキングシステム強化
+- 購入金額ソート: 総合ランキングを購入金額（purchaseAmount）の高い順に表示
+- NEW判定ロジック: isPostNew関数により作成から3日以内の投稿にNEWラベル自動表示
+- データフィールド: 各ランキング期間（Daily/Weekly/Monthly/All time）にpurchaseAmountとcreatedAt追加
+- ピンクグラデーション統一: ランク番号バッジをfrom-pink-500 to-pink-600に変更
+- data-testid属性: NEWラベル（new-badge-${id}）、ランクバッジ（rank-badge-${rank}）
+
 ## 現在の状態
 - プロジェクトファイルはGitHubリポジトリからコピー済み
 - 依存関係はインストール済み
