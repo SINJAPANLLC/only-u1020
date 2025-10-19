@@ -323,9 +323,9 @@ const LoggedInAccountPage = () => {
                         </button>
                     </motion.div>
                 )}
-                <BottomNavigationWithCreator active="account" />
             </AnimatePresence>
 
+            <BottomNavigationWithCreator active="account" />
         </>
     );
 
