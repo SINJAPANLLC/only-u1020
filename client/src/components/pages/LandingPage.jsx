@@ -30,7 +30,7 @@ const LandingPage = () => {
             </div>
 
             {/* Image 3: You are the protagonist - あなたが主役 */}
-            <div className="w-full">
+            <div className="w-full cursor-pointer" onClick={handleGetStarted} data-testid="button-lp-signup">
                 <img 
                     src="/images/lp-3.png" 
                     alt="ここでは、あなたが主役。Only-Uで、あなたの物語を始めよう。"
