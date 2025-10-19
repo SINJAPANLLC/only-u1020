@@ -9,6 +9,11 @@ const FeaturedCreators = () => {
         '/slider-1.png',
         '/slider-2.png',
         '/slider-3.png',
+        '/slider-4.png',
+        '/slider-5.png',
+        '/slider-6.png',
+        '/slider-7.png',
+        '/slider-8.png',
     ];
 
     useEffect(() => {
