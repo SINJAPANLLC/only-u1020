@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Bell, CreditCard, Info, AlertCircle, CheckCircle, Gift, Star, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-// import BottomNavigation from '../BottomNavigation';
-import BottomNavigation from '../components/BottomNavigation';
+import BottomNavigationWithCreator from '../components/BottomNavigationWithCreator';
 
 const NotificationPage = () => {
     const navigate = useNavigate();
@@ -445,7 +444,7 @@ const NotificationPage = () => {
                 </div>
             </div>
 
-            <BottomNavigation activeTab="Messages" handleNavigation={handleNavigation} />
+            <BottomNavigationWithCreator active="messages" />
         </>
     );
 };

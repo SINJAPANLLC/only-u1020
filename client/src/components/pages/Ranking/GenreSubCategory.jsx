@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import BottomNavigation from '../../BottomNavigation';
+import BottomNavigationWithCreator from '../../BottomNavigationWithCreator';
 import {
     ArrowLeft,
     ChevronRight,
@@ -402,7 +402,7 @@ const GenreNavigationSystem = () => {
             </div>
 
             {/* Bottom Navigation Placeholder */}
-            <BottomNavigation active="Ranking" />
+            <BottomNavigationWithCreator active="ranking" />
             <div className="h-20"></div>
         </div>
     );
