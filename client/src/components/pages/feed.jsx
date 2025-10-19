@@ -181,26 +181,34 @@ const SocialFeedScreen = () => {
           // Only include posts with images
           if (postData.files && Array.isArray(postData.files) && postData.files.length > 0) {
             const firstFile = postData.files[0];
-            const imageUrl = firstFile.url || firstFile.secure_url;
+            const fileUrl = firstFile.url || firstFile.secure_url;
             
-            if (imageUrl) {
+            if (fileUrl) {
+              const isVideo = firstFile.type && firstFile.type.startsWith('video/');
+              
               const processedPost = {
                 id: doc.id,
                 ...postData,
-                imageUrl: imageUrl,
-                type: firstFile.type && firstFile.type.startsWith('video/') ? 'video' : 'image',
+                imageUrl: fileUrl,
+                videoUrl: isVideo ? fileUrl : undefined,
+                thumbnail: fileUrl,
+                type: isVideo ? 'video' : 'image',
                 date: postData.createdAt ? 
                   (postData.createdAt.seconds ? 
                     new Date(postData.createdAt.seconds * 1000) : 
                     new Date(postData.createdAt)
                   ) : new Date(),
                 title: postData.explanation || 'Untitled Post',
+                description: postData.description || postData.explanation || '',
                 likes: postData.likes || 0,
+                bookmarks: postData.bookmarks || 0,
                 comments: postData.comments || 0,
+                userId: postData.userId || 'anonymous',
                 userName: postData.userName || 'Anonymous',
                 userAvatar: postData.userAvatar || null,
+                userFollowers: postData.userFollowers || 0,
                 genres: postData.genres || [],
-                tags: postData.tags || ''
+                tags: postData.tags || []
               };
               
               fetchedPosts.push(processedPost);
