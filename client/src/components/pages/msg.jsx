@@ -704,33 +704,8 @@ const MessagesUI = () => {
               </motion.div>
             </>
           ) : (
-            // Empty State - Simple mobile-friendly version
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex-1 flex items-center justify-center px-4 py-8 bg-gradient-to-br from-pink-50/50 to-white"
-            >
-              <div className="text-center max-w-sm">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-pink-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                  <Users className="w-10 h-10 text-white" />
-                </div>
-                <h2 className="text-xl font-bold text-pink-600 mb-3">
-                  {t('messages.readyToStart')}
-                </h2>
-                <p className="text-sm text-pink-700/80 mb-6">
-                  {t('messages.chooseConversation')}
-                </p>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleDemoChat}
-                  className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg"
-                  data-testid="button-demo-chat"
-                >
-                  {t('messages.tryDemoChat')}
-                </motion.button>
-              </div>
-            </motion.div>
+            // Empty State - Minimal clean version
+            <div className="flex-1 bg-white"></div>
           )}
         </div>
       </div>
