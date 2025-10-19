@@ -449,11 +449,11 @@ const ProfilePage = () => {
 
             {/* Edit Profile Button - Floating Gradient */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }} className="fixed bottom-24 left-4 right-4 z-10">
-                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }} onClick={handleEditProfile} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold flex items-center justify-center space-x-3 shadow-2xl hover:shadow-pink-500/50 transition-all relative overflow-hidden" data-testid="button-edit-profile">
+                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }} onClick={handleEditProfile} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3.5 rounded-2xl font-bold flex items-center justify-center space-x-2 shadow-2xl hover:shadow-pink-500/50 transition-all relative overflow-hidden" data-testid="button-edit-profile">
                     <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 15, repeat: Infinity, ease: "linear" }} className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0" />
-                    <Edit3 size={22} className="relative z-10" />
-                    <span className="relative z-10 text-lg">プロフィールを編集</span>
-                    <Sparkles size={20} className="relative z-10" />
+                    <Edit3 size={18} className="relative z-10" />
+                    <span className="relative z-10">プロフィールを編集</span>
+                    <Sparkles size={16} className="relative z-10" />
                 </motion.button>
             </motion.div>
 
