@@ -704,61 +704,32 @@ const MessagesUI = () => {
               </motion.div>
             </>
           ) : (
-            // Empty State
+            // Empty State - Simple mobile-friendly version
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex-1 flex flex-col items-center justify-center px-4 py-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex-1 flex items-center justify-center px-4 py-8 bg-gradient-to-br from-pink-50/50 to-white"
             >
-              <motion.div
-                animate={{ 
-                  y: [0, -10, 0],
-                  scale: [1, 1.05, 1]
-                }}
-                transition={{ 
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-                className="mb-8 w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center relative overflow-hidden"
-              >
-                <motion.div 
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-                  className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0"
-                />
-                <Sparkles className="w-12 h-12 text-white relative z-10" />
-              </motion.div>
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-700 bg-clip-text text-transparent mb-4">
-                {t('messages.readyToStart')}
-              </h2>
-              <p className="text-pink-700 text-center max-w-sm mb-8 leading-relaxed">
-                {t('messages.chooseConversation')}
-              </p>
-              
-              {/* Quick Action Button */}
-              <motion.button
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleDemoChat}
-                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-8 py-4 rounded-full font-semibold shadow-xl hover:shadow-2xl flex items-center space-x-3 transition-all duration-300"
-                data-testid="button-demo-chat"
-              >
-                <Send className="w-5 h-5" />
-                <span>{t('messages.tryDemoChat')}</span>
-              </motion.button>
-              
-              {/* Instruction */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="mt-8 p-6 bg-gradient-to-br from-pink-50 to-pink-100 rounded-2xl max-w-sm border border-pink-100 shadow-lg"
-              >
-                <p className="text-sm text-pink-800 text-center leading-relaxed">
-                  💡 <strong dangerouslySetInnerHTML={{ __html: t('messages.tip') }}></strong>
+              <div className="text-center max-w-sm">
+                <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-pink-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg">
+                  <Users className="w-10 h-10 text-white" />
+                </div>
+                <h2 className="text-xl font-bold text-pink-600 mb-3">
+                  {t('messages.readyToStart')}
+                </h2>
+                <p className="text-sm text-pink-700/80 mb-6">
+                  {t('messages.chooseConversation')}
                 </p>
-              </motion.div>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleDemoChat}
+                  className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg"
+                  data-testid="button-demo-chat"
+                >
+                  {t('messages.tryDemoChat')}
+                </motion.button>
+              </div>
             </motion.div>
           )}
         </div>
