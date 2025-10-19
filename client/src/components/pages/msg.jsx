@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { Search, Send, ArrowLeft, MoreVertical, Plus, X, Users, ChevronRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Send, ArrowLeft, MoreVertical, Plus, X, Users, ChevronRight, Sparkles } from 'lucide-react';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { useUnreadMessages } from '../../context/UnreadMessagesContext';
@@ -23,6 +23,7 @@ const MessagesUI = () => {
   const [showUserSelect, setShowUserSelect] = useState(false);
   const [availableUsers, setAvailableUsers] = useState([]);
   const messagesEndRef = useRef(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Debug current user status
   useEffect(() => {
@@ -64,7 +65,7 @@ const MessagesUI = () => {
           email: 'mike@example.com',
           photoURL: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
           isOnline: false,
-          lastSeen: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
+          lastSeen: new Date(Date.now() - 3600000).toISOString(),
           createdAt: new Date().toISOString()
         },
         {
@@ -82,25 +83,23 @@ const MessagesUI = () => {
           email: 'alex@example.com',
           photoURL: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
           isOnline: false,
-          lastSeen: new Date(Date.now() - 7200000).toISOString(), // 2 hours ago
+          lastSeen: new Date(Date.now() - 7200000).toISOString(),
           createdAt: new Date().toISOString()
         }
       ];
 
-      // Save each user to Firestore
       for (const user of sampleUsers) {
         await setDoc(doc(db, 'users', user.id), user);
       }
 
       console.log('Sample users created successfully!');
-      
-      // Reload users to show the new ones
       await loadAvailableUsers();
       
     } catch (error) {
       console.error('Error creating sample users:', error);
     }
   };
+
   const loadAvailableUsers = useCallback(async () => {
     if (!currentUser) {
       console.log('No current user, cannot load available users');
@@ -110,7 +109,6 @@ const MessagesUI = () => {
     console.log('Loading available users for current user:', currentUser.uid);
     
     try {
-      // Add demo user for testing
       const demoUser = {
         id: 'demo_user_123',
         name: 'Demo Creator',
@@ -119,314 +117,179 @@ const MessagesUI = () => {
       };
 
       const userMap = new Map();
-      
-      // Add demo user first
       userMap.set(demoUser.id, demoUser);
       console.log('Added demo user');
 
-      // Method 1: Get users from posts (people who have posted)
       try {
-        const postsQuery = query(collection(db, 'posts'));
-        const postsSnapshot = await getDocs(postsQuery);
-        
-        postsSnapshot.forEach((doc) => {
-          const post = doc.data();
-          if (post.userId && post.userId !== currentUser.uid) {
-            userMap.set(post.userId, {
-              id: post.userId,
-              name: post.userName || 'Anonymous User',
-              email: post.userEmail || 'No email',
-              avatar: post.userAvatar || 'https://via.placeholder.com/40?text=U'
-            });
-          }
-        });
-      } catch (error) {
-        console.log('Error fetching users from posts:', error);
-      }
-
-      // Method 2: Get all registered users from Firebase users collection (Priority)
-      try {
-        console.log('Trying to fetch users from Firestore users collection...');
-        const usersQuery = query(collection(db, 'users'));
-        const usersSnapshot = await getDocs(usersQuery);
-        
-        console.log('Users snapshot empty?', usersSnapshot.empty);
-        console.log('Users snapshot size:', usersSnapshot.size);
+        const usersRef = collection(db, 'users');
+        const usersSnapshot = await getDocs(query(usersRef));
         
         usersSnapshot.forEach((doc) => {
           const userData = doc.data();
-          console.log('Found user in Firestore:', doc.id, userData);
-          if (doc.id !== currentUser.uid) {
+          if (userData.id !== currentUser.uid) {
             userMap.set(doc.id, {
               id: doc.id,
-              name: userData.displayName || userData.name || 'Anonymous User',
-              email: userData.email || '',
-              avatar: userData.photoURL || userData.avatar || 'https://via.placeholder.com/40?text=U'
+              name: userData.displayName || userData.email,
+              email: userData.email,
+              avatar: userData.photoURL || 'https://via.placeholder.com/150'
             });
           }
         });
-        console.log('Loaded registered users from Firestore:', userMap.size);
-      } catch (error) {
-        console.error('Error accessing users collection:', error);
+        
+        console.log('Loaded users from Firestore:', userMap.size);
+      } catch (firestoreError) {
+        console.log('Could not load from Firestore, using demo user only');
       }
 
-      // Method 3: Get users from posts as backup
-      try {
-        console.log('Trying to fetch users from posts collection...');
-        const postsQuery = query(collection(db, 'posts'));
-        const postsSnapshot = await getDocs(postsQuery);
-        
-        console.log('Posts snapshot empty?', postsSnapshot.empty);
-        console.log('Posts snapshot size:', postsSnapshot.size);
-        
-        postsSnapshot.forEach((doc) => {
-          const post = doc.data();
-          if (post.userId && post.userId !== currentUser.uid && !userMap.has(post.userId)) {
-            console.log('Found user from post:', post.userId, post.userName);
-            userMap.set(post.userId, {
-              id: post.userId,
-              name: post.userName || 'Anonymous User',
-              email: post.userEmail || '',
-              avatar: post.userAvatar || 'https://via.placeholder.com/40?text=U'
-            });
-          }
-        });
-      } catch (error) {
-        console.error('Error fetching users from posts:', error);
-      }
-
-      const allUsers = Array.from(userMap.values());
-      console.log('Total users available for messaging:', allUsers.length);
-      console.log('User names:', allUsers.map(u => u.name));
-      setAvailableUsers(allUsers);
-
+      setAvailableUsers(Array.from(userMap.values()));
+      
     } catch (error) {
       console.error('Error loading users:', error);
       setAvailableUsers([]);
     }
   }, [currentUser]);
 
-  // Load available users when component mounts
   useEffect(() => {
-    if (currentUser) {
-      // First test Firebase connection
-      testFirebaseConnection().then((connected) => {
-        if (connected) {
-          loadAvailableUsers();
-        } else {
-          console.error('Skipping user loading due to Firebase connection issues');
-        }
-      });
-    }
-  }, [currentUser, loadAvailableUsers]);
+    testFirebaseConnection();
+    testMessagingPermissions();
+  }, []);
 
-  // Load conversations for current user
   useEffect(() => {
     if (!currentUser) return;
 
-    const conversationsRef = ref(rtdb, `userChats/${currentUser.uid}`);
+    const conversationsRef = ref(rtdb, `userConversations/${currentUser.uid}`);
+    
     const unsubscribe = onValue(conversationsRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        const conversationsList = Object.entries(data).map(([chatId, chatData]) => ({
-          id: chatId,
-          ...chatData
+        const convArray = Object.entries(data).map(([id, conv]) => ({
+          id,
+          ...conv
         }));
-        setConversations(conversationsList.sort((a, b) => b.lastMessageTime - a.lastMessageTime));
+        convArray.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+        setConversations(convArray);
       } else {
         setConversations([]);
       }
     });
 
-    return () => off(conversationsRef, 'value', unsubscribe);
+    return () => off(conversationsRef);
   }, [currentUser]);
 
-  // Load messages for active chat
   useEffect(() => {
-    if (!activeChat) return;
+    if (!activeChat || !currentUser) return;
 
-    const messagesRef = ref(rtdb, `chats/${activeChat.id}/messages`);
+    const chatId = activeChat.id;
+    const messagesRef = ref(rtdb, `messages/${chatId}`);
+    
     const unsubscribe = onValue(messagesRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
-        const messagesList = Object.entries(data).map(([messageId, messageData]) => ({
-          id: messageId,
-          ...messageData
+        const messagesArray = Object.entries(data).map(([id, msg]) => ({
+          id,
+          ...msg
         }));
-        setMessages(messagesList.sort((a, b) => a.timestamp - b.timestamp));
+        messagesArray.sort((a, b) => a.timestamp - b.timestamp);
+        setMessages(messagesArray);
       } else {
         setMessages([]);
       }
     });
 
-    return () => off(messagesRef, 'value', unsubscribe);
-  }, [activeChat]);
+    return () => off(messagesRef);
+  }, [activeChat, currentUser]);
 
-  // Send message function
+  const hasUnreadMessages = (conversation) => {
+    if (!currentUser || !conversation) return false;
+    const lastRead = lastReadTimes[conversation.id];
+    return !lastRead || (conversation.lastMessageTime && conversation.lastMessageTime > lastRead);
+  };
+
+  const handleChatSelect = (conversation) => {
+    setActiveChat(conversation);
+    if (currentUser) {
+      markChatAsRead(conversation.id);
+    }
+  };
+
   const sendMessage = async () => {
-    if (!newMessage.trim() || !activeChat || !currentUser || isLoading) return;
+    if (!newMessage.trim() || !activeChat || !currentUser) return;
 
     setIsLoading(true);
+    
     try {
+      const chatId = activeChat.id;
+      const messagesRef = ref(rtdb, `messages/${chatId}`);
+      const newMessageRef = push(messagesRef);
+
       const messageData = {
-        text: newMessage.trim(),
+        text: newMessage,
         senderId: currentUser.uid,
-        senderName: currentUser.displayName || 'Anonymous',
-        timestamp: serverTimestamp(),
-        type: 'text'
+        senderName: currentUser.displayName || currentUser.email || 'Anonymous',
+        timestamp: Date.now()
       };
 
-      // Add message to chat
-      const messagesRef = ref(rtdb, `chats/${activeChat.id}/messages`);
-      await push(messagesRef, messageData);
+      await set(newMessageRef, messageData);
 
-      // Update last message in user chats
-      const currentTime = Date.now();
-      const chatUpdate = {
-        lastMessage: newMessage.trim(),
-        lastMessageTime: currentTime,
-        lastSenderId: currentUser.uid
-      };
+      const conversationUpdates = {};
+      conversationUpdates[`userConversations/${currentUser.uid}/${chatId}/lastMessage`] = newMessage;
+      conversationUpdates[`userConversations/${currentUser.uid}/${chatId}/lastMessageTime`] = Date.now();
+      conversationUpdates[`userConversations/${activeChat.userId}/${chatId}/lastMessage`] = newMessage;
+      conversationUpdates[`userConversations/${activeChat.userId}/${chatId}/lastMessageTime`] = Date.now();
 
-      // Update for both users
-      await set(ref(rtdb, `userChats/${currentUser.uid}/${activeChat.id}`), {
-        ...activeChat,
-        ...chatUpdate
-      });
-
-      if (activeChat.otherUserId) {
-        await set(ref(rtdb, `userChats/${activeChat.otherUserId}/${activeChat.id}`), {
-          userId: currentUser.uid,
-          userName: currentUser.displayName || 'Anonymous',
-          userAvatar: currentUser.photoURL || 'https://via.placeholder.com/40',
-          ...chatUpdate
-        });
-      }
+      await set(ref(rtdb), conversationUpdates);
 
       setNewMessage('');
+      
     } catch (error) {
       console.error('Error sending message:', error);
-      alert('Failed to send message. Please try again.');
+      alert(t('messages.sendError'));
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Check if conversation has unread messages
-  const hasUnreadMessages = (conversation) => {
-    if (!conversation || conversation.lastSenderId === currentUser?.uid) {
-      return false;
-    }
-    
-    const lastReadTime = lastReadTimes[conversation.id] || 0;
-    // Handle Firebase timestamp properly
-    let lastMessageTime = conversation.lastMessageTime || 0;
-    if (typeof lastMessageTime === 'object' && lastMessageTime.seconds) {
-      // Handle Firebase Timestamp object
-      lastMessageTime = lastMessageTime.seconds * 1000;
-    } else if (typeof lastMessageTime !== 'number') {
-      lastMessageTime = Date.now();
-    }
-    
-    return lastMessageTime > lastReadTime && conversation.lastMessage;
-  };
-
-  // Handle chat selection and mark as read
-  const handleChatSelect = (conversation) => {
-    setActiveChat(conversation);
-    // Mark this chat as read
-    markChatAsRead(conversation.id);
-  };
-
-  // Create new chat function
-  const createNewChat = async (otherUser) => {
+  const createNewChat = async (user) => {
     if (!currentUser) return;
 
     try {
-      const chatId = [currentUser.uid, otherUser.id].sort().join('_');
-      const chatData = {
-        id: chatId,
-        userId: otherUser.id,
-        userName: otherUser.name,
-        userAvatar: otherUser.avatar,
+      const chatId = [currentUser.uid, user.id].sort().join('_');
+
+      const conversationData = {
+        userId: user.id,
+        userName: user.name,
+        userAvatar: user.avatar,
         lastMessage: '',
-        lastMessageTime: Date.now(),
-        otherUserId: otherUser.id
+        lastMessageTime: Date.now()
       };
 
-      console.log('Creating new chat:', chatData);
-      setActiveChat(chatData);
+      const updates = {};
+      updates[`userConversations/${currentUser.uid}/${chatId}`] = conversationData;
+      updates[`userConversations/${user.id}/${chatId}`] = {
+        userId: currentUser.uid,
+        userName: currentUser.displayName || currentUser.email || 'Anonymous',
+        userAvatar: currentUser.photoURL || 'https://via.placeholder.com/150',
+        lastMessage: '',
+        lastMessageTime: Date.now()
+      };
+
+      await set(ref(rtdb), updates);
+
+      setActiveChat({
+        id: chatId,
+        ...conversationData
+      });
+
+      markChatAsRead(chatId);
+      
       setShowUserSelect(false);
-      console.log('Active chat set to:', chatData);
+      
     } catch (error) {
       console.error('Error creating chat:', error);
+      alert(t('messages.chatCreationError'));
     }
   };
 
-  // Start new chat and close modal
-  const startNewChat = async (user) => {
-    await createNewChat(user);
-    setShowUserSelect(false);
-  };
-
-  // Test function to simulate receiving a message from another user
-  const simulateIncomingMessage = async () => {
-    console.log('🧪 Starting message simulation test...');
-    
-    if (!currentUser) {
-      console.error('❌ No current user found for simulation');
-      alert('❌ Error: No user logged in. Please log in first.');
-      return;
-    }
-
-    console.log('Current user for simulation:', currentUser.uid);
-
-    try {
-      const testUserId = 'test_sender_' + Date.now();
-      const chatId = [currentUser.uid, testUserId].sort().join('_');
-      
-      console.log('Generated test chat ID:', chatId);
-      
-      const testChatData = {
-        userId: testUserId,
-        userName: 'Test Sender',
-        userAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face',
-        lastMessage: 'Hey! This is a test message to check unread notifications 📱',
-        lastMessageTime: Date.now(),
-        lastSenderId: testUserId // Important: different from current user
-      };
-
-      console.log('Test chat data:', testChatData);
-      console.log('Writing to Firebase path:', `userChats/${currentUser.uid}/${chatId}`);
-
-      // Add to current user's chat list to simulate receiving a message
-      await set(ref(rtdb, `userChats/${currentUser.uid}/${chatId}`), testChatData);
-      
-      console.log('✅ Test message simulated successfully! Check your bottom navigation.');
-      alert('📱 Test message sent! Check the bottom navigation for red badge.');
-      
-    } catch (error) {
-      console.error('❌ Detailed error in simulateIncomingMessage:', {
-        error: error,
-        message: error.message,
-        code: error.code,
-        stack: error.stack
-      });
-      
-      if (error.code === 'permission-denied') {
-        console.error('🔒 Permission denied - Firebase Security Rules may be blocking this operation');
-        alert('❌ Permission denied. Check Firebase Security Rules for Realtime Database.');
-      } else if (error.code === 'network-request-failed') {
-        console.error('🌐 Network request failed - Check internet connection');
-        alert('❌ Network error. Check your internet connection.');
-      } else {
-        console.error('🔥 Firebase error:', error.code, error.message);
-        alert(`❌ Firebase error: ${error.message}`);
-      }
-    }
-  };
-
-  // Handle demo chat creation with proper marking as read
   const handleDemoChat = () => {
     const demoUser = {
       id: 'demo_user_123',
@@ -437,13 +300,11 @@ const MessagesUI = () => {
     createNewChat(demoUser);
   };
 
-  // Open user selection modal
   const handleNewChatClick = () => {
     loadAvailableUsers();
     setShowUserSelect(true);
   };
 
-  // Handle key press for message input
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -451,7 +312,6 @@ const MessagesUI = () => {
     }
   };
 
-  // Format timestamp
   const formatTime = (timestamp) => {
     if (!timestamp) return '';
     const date = new Date(timestamp);
@@ -476,422 +336,519 @@ const MessagesUI = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-medium text-gray-900 mb-3">{t('messages.pleaseLogin')}</h2>
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center"
+        >
+          <motion.div
+            animate={{ 
+              y: [0, -10, 0],
+            }}
+            transition={{ 
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="mb-6 inline-block"
+          >
+            <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-pink-600 rounded-full flex items-center justify-center shadow-lg">
+              <Users className="w-10 h-10 text-white" />
+            </div>
+          </motion.div>
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-3">
+            {t('messages.pleaseLogin')}
+          </h2>
           <p className="text-gray-500">{t('messages.loginRequired')}</p>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
+  const filteredConversations = conversations.filter(conv =>
+    conv.userName?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex flex-col pb-20">
       <div className="flex flex-1 relative">
         {/* Left Sidebar - Conversations List */}
-        <div className={`${activeChat ? 'hidden lg:block' : 'block'} w-full lg:w-80 bg-white border-r border-gray-200`}>
+        <div className={`${activeChat ? 'hidden lg:block' : 'block'} w-full lg:w-96 bg-white/80 backdrop-blur-sm border-r border-pink-100 shadow-sm`}>
           {/* Header */}
-          <div className="p-4 border-b border-gray-200">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-6 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-purple-50"
+          >
             <div className="flex items-center justify-between mb-4">
-              <h1 className="text-xl font-semibold">{t('messages.title')}</h1>
-              <button 
+              <div className="flex items-center space-x-3">
+                <motion.div
+                  animate={{ 
+                    rotate: [0, 10, -10, 0],
+                  }}
+                  transition={{ 
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="w-10 h-10 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                >
+                  <Sparkles className="w-5 h-5 text-white" />
+                </motion.div>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                  {t('messages.title')}
+                </h1>
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={handleNewChatClick}
-                className="bg-pink-500 text-white px-3 py-1 rounded-full text-sm hover:bg-pink-600 flex items-center space-x-1"
+                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-300 flex items-center space-x-2"
+                data-testid="button-new-chat"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t('messages.newChat')}</span>
-              </button>
+              </motion.button>
             </div>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            
+            {/* Search Bar */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="relative"
+            >
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-pink-400 w-5 h-5" />
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('messages.searchPlaceholder')}
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                className="w-full pl-12 pr-4 py-3 bg-white border-2 border-pink-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300 shadow-sm"
+                data-testid="input-search"
               />
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Filter Options */}
-          <div className="p-4 border-b border-gray-200">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="p-4 border-b border-pink-100 bg-white/50"
+          >
             <div className="flex space-x-2">
-              <button className="flex items-center space-x-1 px-3 py-1 text-sm bg-pink-100 text-pink-600 rounded-full">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center space-x-2 px-4 py-2 text-sm font-medium bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full shadow-md"
+                data-testid="button-filter-all"
+              >
                 <span>{t('messages.all')}</span>
-              </button>
-              <button className="flex items-center space-x-1 px-3 py-1 text-sm bg-gray-100 rounded-full hover:bg-gray-200">
+                <span className="bg-white/30 px-2 py-0.5 rounded-full text-xs">
+                  {conversations.length}
+                </span>
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center space-x-2 px-4 py-2 text-sm font-medium bg-white text-gray-700 rounded-full hover:bg-pink-50 transition-colors shadow-sm"
+                data-testid="button-filter-unread"
+              >
                 <span>{t('messages.unread')}</span>
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Conversations List */}
           <div className="flex-1 overflow-y-auto">
-            {conversations.length > 0 ? (
-              conversations.map((conversation) => {
-                const isUnread = hasUnreadMessages(conversation);
-                return (
-                  <div
-                    key={conversation.id}
-                    onClick={() => handleChatSelect(conversation)}
-                    className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                      activeChat?.id === conversation.id ? 'bg-pink-50 border-pink-200' : ''
-                    } ${isUnread ? 'bg-blue-50' : ''}`}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="relative">
-                        <img
-                          src={conversation.userAvatar}
-                          alt={conversation.userName}
-                          className="w-12 h-12 rounded-full object-cover"
-                        />
-                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
-                        {/* Unread indicator */}
-                        {isUnread && (
-                          <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <h3 className={`font-medium truncate ${
-                            isUnread ? 'text-gray-900 font-semibold' : 'text-gray-900'
-                          }`}>
-                            {conversation.userName}
-                          </h3>
-                          <span className="text-xs text-gray-500">
-                            {formatTime(conversation.lastMessageTime)}
-                          </span>
-                        </div>
-                        <p className={`text-sm truncate mt-1 ${
-                          isUnread ? 'text-gray-700 font-medium' : 'text-gray-500'
-                        }`}>
-                          {conversation.lastMessage || t('messages.startChatting')}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="p-6 text-center">
-                <div className="text-gray-400 text-4xl mb-4">💬</div>
-                <h3 className="font-medium text-gray-900 mb-2">{t('messages.noConversations')}</h3>
-                <p className="text-sm text-gray-500 mb-6">{t('messages.startChatting')}</p>
-                
-                {/* Quick Start Demo Chat */}
-                <div className="bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-200 rounded-lg p-4 mb-4">
-                  <h4 className="font-medium text-gray-800 mb-2">{t('messages.tryDemoChat')}</h4>
-                  <p className="text-sm text-gray-600 mb-3">{t('messages.demoDescription')}</p>
-                  <button 
-                    onClick={handleDemoChat}
-                    className="bg-pink-500 text-white px-4 py-2 rounded-full text-sm hover:bg-pink-600 flex items-center space-x-2 mx-auto"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>{t('messages.startDemoChat')}</span>
-                  </button>
-                </div>
-
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Main Chat Area */}
-        <div className={`${activeChat ? 'block' : 'hidden lg:block'} flex-1 flex flex-col bg-gray-50`}>
-          
-          {activeChat ? (
-            <>
-              {/* Chat Header */}
-              <div className="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <button
-                    onClick={() => setActiveChat(null)}
-                    className="lg:hidden p-2 hover:bg-gray-100 rounded-full"
-                  >
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
-                  <img
-                    src={activeChat.userAvatar}
-                    alt={activeChat.userName}
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
-                  <div>
-                    <h2 className="font-medium text-gray-900">{activeChat.userName}</h2>
-                    <p className="text-sm text-green-500">{t('messages.online')}</p>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <button className="p-2 hover:bg-gray-100 rounded-full">
-                    <MoreVertical className="w-5 h-5 text-gray-600" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Messages Area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.map((message, index) => {
-                  const isOwn = message.senderId === currentUser.uid;
-                  const showDate = index === 0 || 
-                    formatDate(message.timestamp) !== formatDate(messages[index - 1]?.timestamp);
-
+            <AnimatePresence>
+              {filteredConversations.length > 0 ? (
+                filteredConversations.map((conversation, index) => {
+                  const isUnread = hasUnreadMessages(conversation);
                   return (
-                    <div key={message.id}>
-                      {showDate && (
-                        <div className="text-center text-xs text-gray-500 mb-4">
-                          {formatDate(message.timestamp)}
-                        </div>
-                      )}
-                      <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                          isOwn 
-                            ? 'bg-pink-500 text-white' 
-                            : 'bg-white text-gray-900 border border-gray-200'
-                        }`}>
-                          <p className="text-sm">{message.text}</p>
-                          <p className={`text-xs mt-1 ${
-                            isOwn ? 'text-pink-100' : 'text-gray-500'
+                    <motion.div
+                      key={conversation.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ delay: index * 0.05 }}
+                      whileHover={{ scale: 1.02, x: 5 }}
+                      onClick={() => handleChatSelect(conversation)}
+                      className={`p-4 border-b border-pink-100 cursor-pointer transition-all duration-300 ${
+                        activeChat?.id === conversation.id 
+                          ? 'bg-gradient-to-r from-pink-100 to-purple-100 border-l-4 border-l-pink-500' 
+                          : 'hover:bg-pink-50/50'
+                      }`}
+                      data-testid={`conversation-item-${conversation.id}`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <motion.div
+                          animate={isUnread ? { 
+                            y: [0, -3, 0],
+                          } : {}}
+                          transition={{ 
+                            duration: 2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          }}
+                          className="relative"
+                        >
+                          <div className="relative">
+                            <img
+                              src={conversation.userAvatar}
+                              alt={conversation.userName}
+                              className="w-14 h-14 rounded-full object-cover border-2 border-pink-200 shadow-md"
+                            />
+                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-gradient-to-br from-green-400 to-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                          </div>
+                          {isUnread && (
+                            <motion.div
+                              animate={{ 
+                                scale: [1, 1.2, 1],
+                              }}
+                              transition={{ 
+                                duration: 1.5,
+                                repeat: Infinity,
+                              }}
+                              className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-pink-500 to-pink-600 border-2 border-white rounded-full shadow-lg flex items-center justify-center"
+                            >
+                              <span className="text-white text-xs font-bold">•</span>
+                            </motion.div>
+                          )}
+                        </motion.div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-1">
+                            <h3 className={`font-semibold truncate ${
+                              isUnread ? 'text-gray-900' : 'text-gray-700'
+                            }`}>
+                              {conversation.userName}
+                            </h3>
+                            <span className="text-xs text-pink-500 font-medium">
+                              {formatTime(conversation.lastMessageTime)}
+                            </span>
+                          </div>
+                          <p className={`text-sm truncate ${
+                            isUnread ? 'text-gray-700 font-medium' : 'text-gray-500'
                           }`}>
-                            {formatTime(message.timestamp)}
+                            {conversation.lastMessage || t('messages.startChatting')}
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
-                })}
+                })
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="p-8 text-center"
+                >
+                  <div className="text-gray-400 mb-3">
+                    <Users className="w-12 h-12 mx-auto" />
+                  </div>
+                  <p className="text-gray-500">{t('messages.noConversations')}</p>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleNewChatClick}
+                    className="mt-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full text-sm font-medium shadow-lg"
+                    data-testid="button-start-chatting"
+                  >
+                    {t('messages.startChatting')}
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Right Side - Chat Area */}
+        <div className="flex-1 flex flex-col bg-white">
+          {activeChat ? (
+            <>
+              {/* Chat Header */}
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-gradient-to-r from-pink-50 to-purple-50 border-b border-pink-100 p-4 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => setActiveChat(null)}
+                      className="lg:hidden p-2 hover:bg-pink-100 rounded-full transition-colors"
+                      data-testid="button-back"
+                    >
+                      <ArrowLeft className="w-5 h-5 text-pink-600" />
+                    </motion.button>
+                    <motion.div
+                      animate={{ 
+                        y: [0, -3, 0],
+                      }}
+                      transition={{ 
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                      }}
+                      className="relative"
+                    >
+                      <img
+                        src={activeChat.userAvatar}
+                        alt={activeChat.userName}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-pink-300 shadow-md"
+                      />
+                      <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-gradient-to-br from-green-400 to-green-500 border-2 border-white rounded-full"></div>
+                    </motion.div>
+                    <div>
+                      <h2 className="font-bold text-gray-900">{activeChat.userName}</h2>
+                      <p className="text-xs text-green-500 font-medium">● オンライン</p>
+                    </div>
+                  </div>
+                  <motion.button
+                    whileHover={{ scale: 1.1, rotate: 90 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="p-2 hover:bg-pink-100 rounded-full transition-colors"
+                    data-testid="button-more"
+                  >
+                    <MoreVertical className="w-5 h-5 text-pink-600" />
+                  </motion.button>
+                </div>
+              </motion.div>
+
+              {/* Messages Area */}
+              <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-br from-pink-50/30 via-white to-purple-50/30">
+                <AnimatePresence>
+                  {messages.map((message, index) => {
+                    const isOwn = message.senderId === currentUser.uid;
+                    const showDate = index === 0 || 
+                      formatDate(message.timestamp) !== formatDate(messages[index - 1]?.timestamp);
+
+                    return (
+                      <motion.div
+                        key={message.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ delay: index * 0.05 }}
+                      >
+                        {showDate && (
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="text-center my-6"
+                          >
+                            <span className="bg-white px-4 py-1.5 rounded-full text-xs text-gray-500 shadow-sm border border-pink-100">
+                              {formatDate(message.timestamp)}
+                            </span>
+                          </motion.div>
+                        )}
+                        <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            className={`max-w-xs lg:max-w-md px-5 py-3 rounded-2xl shadow-md ${
+                              isOwn 
+                                ? 'bg-gradient-to-br from-pink-500 to-pink-600 text-white rounded-br-sm' 
+                                : 'bg-white text-gray-900 border border-pink-100 rounded-bl-sm'
+                            }`}
+                          >
+                            <p className="text-sm leading-relaxed">{message.text}</p>
+                            <p className={`text-xs mt-1.5 ${
+                              isOwn ? 'text-pink-100' : 'text-gray-400'
+                            }`}>
+                              {formatTime(message.timestamp)}
+                            </p>
+                          </motion.div>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Message Input - Fixed at bottom with padding for nav bar */}
-              <div className="bg-white border-t border-gray-200 p-4 sticky bottom-20">
-                <div className="flex items-center space-x-2">
+              {/* Message Input */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white border-t border-pink-100 p-4 sticky bottom-20 shadow-lg"
+              >
+                <div className="flex items-center space-x-3">
                   <input
                     type="text"
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder={t('messages.typeMessagePlaceholder')}
-                    className="flex-1 px-4 py-3 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                    className="flex-1 px-6 py-4 border-2 border-pink-100 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300 shadow-sm"
                     disabled={isLoading}
+                    data-testid="input-message"
                   />
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
                     onClick={sendMessage}
                     disabled={!newMessage.trim() || isLoading}
-                    className="bg-pink-500 text-white p-3 rounded-full hover:bg-pink-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                    data-testid="button-send"
                   >
                     {isLoading ? (
-                      <div className="flex items-center space-x-2">
-                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
-                        <span className="text-sm">{t('messages.sending')}</span>
-                      </div>
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+                      />
                     ) : (
-                      <Send className="w-5 h-5" />
+                      <Send className="w-6 h-6" />
                     )}
-                  </button>
+                  </motion.button>
                 </div>
-                {/* Input helper text */}
                 <div className="text-xs text-gray-500 mt-2 text-center">
                   Enterキーで送信 • {activeChat.userName}とチャット中
                 </div>
-              </div>
+              </motion.div>
             </>
           ) : (
             // Empty State
-            <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
-              <div className="mb-6">
-                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center border border-gray-200">
-                  <div className="relative">
-                    <div className="w-8 h-8 bg-pink-100 rounded-lg flex items-center justify-center relative">
-                      <div className="flex space-x-1">
-                        <div className="w-1.5 h-1.5 bg-pink-400 rounded-full"></div>
-                        <div className="w-1.5 h-1.5 bg-pink-400 rounded-full"></div>
-                        <div className="w-1.5 h-1.5 bg-pink-400 rounded-full"></div>
-                      </div>
-                      <div className="absolute -bottom-1 left-3 w-0 h-0 border-l-4 border-l-transparent border-r-4 border-r-transparent border-t-4 border-t-pink-100"></div>
-                    </div>
-                  </div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex-1 flex flex-col items-center justify-center px-4 py-8"
+            >
+              <motion.div
+                animate={{ 
+                  y: [0, -10, 0],
+                  rotate: [0, 5, -5, 0]
+                }}
+                transition={{ 
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                className="mb-8"
+              >
+                <div className="w-24 h-24 bg-gradient-to-br from-pink-500 to-pink-600 rounded-3xl shadow-2xl flex items-center justify-center">
+                  <Sparkles className="w-12 h-12 text-white" />
                 </div>
-              </div>
-              <h2 className="text-xl font-medium text-gray-900 mb-3">
+              </motion.div>
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-4">
                 {t('messages.readyToStart')}
               </h2>
-              <p className="text-gray-500 text-center max-w-sm mb-6 leading-relaxed">
+              <p className="text-gray-500 text-center max-w-sm mb-8 leading-relaxed">
                 {t('messages.chooseConversation')}
               </p>
               
-              {/* Quick Action Buttons */}
-              <div className="space-y-3">
-                <button 
-                  onClick={handleDemoChat}
-                  className="bg-pink-500 text-white px-6 py-3 rounded-full font-medium hover:bg-pink-600 flex items-center space-x-2 mx-auto"
-                >
-                  <Send className="w-5 h-5" />
-                  <span>{t('messages.tryDemoChat')}</span>
-                </button>
-                
-              </div>
+              {/* Quick Action Button */}
+              <motion.button
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleDemoChat}
+                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-8 py-4 rounded-full font-semibold shadow-xl hover:shadow-2xl flex items-center space-x-3 transition-all duration-300"
+                data-testid="button-demo-chat"
+              >
+                <Send className="w-5 h-5" />
+                <span>{t('messages.tryDemoChat')}</span>
+              </motion.button>
               
               {/* Instruction */}
-              <div className="mt-8 p-4 bg-blue-50 rounded-lg max-w-sm">
-                <p className="text-sm text-blue-700 text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mt-8 p-6 bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl max-w-sm border border-pink-100 shadow-lg"
+              >
+                <p className="text-sm text-gray-700 text-center leading-relaxed">
                   💡 <strong dangerouslySetInnerHTML={{ __html: t('messages.tip') }}></strong>
                 </p>
-              </div>
-              
-              {/* Simple Test Chat - Always visible for debugging */}
-              <div className="mt-8 w-full max-w-md bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div className="bg-pink-500 text-white p-3 text-center font-medium">
-                  🧪 {t('messages.testChat')}
-                </div>
-                <div className="p-4 max-h-40 overflow-y-auto bg-gray-50">
-                  <div className="text-sm text-gray-500 text-center mb-2">{t('messages.testMessages')}</div>
-                  {messages.length > 0 && (
-                    <div className="space-y-2">
-                      {messages.slice(-3).map((msg, idx) => (
-                        <div key={idx} className="bg-white p-2 rounded text-sm">
-                          <strong>{msg.senderName}:</strong> {msg.text}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="p-3 border-t border-gray-200">
-                  <div className="flex space-x-2">
-                    <input
-                      type="text"
-                      value={newMessage}
-                      onChange={(e) => setNewMessage(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
-                          // Create a temporary active chat if none exists or use existing demo chat
-                          if (!activeChat) {
-                            handleDemoChat();
-                          }
-                          sendMessage();
-                        }
-                      }}
-                      placeholder={t('messages.typeMessage')}
-                      className="flex-1 px-3 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
-                    />
-                    <button
-                      onClick={() => {
-                        // Create a temporary active chat if none exists or use existing demo chat
-                        if (!activeChat) {
-                          handleDemoChat();
-                        }
-                        sendMessage();
-                      }}
-                      className="bg-pink-500 text-white px-4 py-2 rounded-full text-sm hover:bg-pink-600"
-                    >
-                      {t('messages.send')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           )}
         </div>
       </div>
 
-            {/* User Selection Modal */}
-            {showUserSelect && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="bg-white rounded-xl max-w-md w-full max-h-96 overflow-hidden"
-                >
-                  <div className="p-4 border-b border-gray-200">
-                    <div className="flex justify-between items-center">
-                      <h3 className="text-lg font-semibold text-gray-900">{t('messages.send')}</h3>
-                      <button
-                        onClick={() => setShowUserSelect(false)}
-                        className="text-gray-400 hover:text-gray-600"
-                      >
-                        <X size={20} />
-                      </button>
-                    </div>
-                    <p className="text-sm text-gray-500 mt-1">{t('messages.browseUsers')}</p>
-                  </div>
-                  
-                  <div className="p-4 max-h-72 overflow-y-auto">
-                    {availableUsers.length === 0 ? (
-                      <div className="text-center py-8">
-                        <Users size={48} className="mx-auto text-gray-300 mb-4" />
-                        <p className="text-gray-500">{t('messages.noConversations')}</p>
-                        <p className="text-sm text-gray-400 mt-2">{t('messages.startChatting')}</p>
-                        
-                        <div className="flex flex-col space-y-2 mt-4">
-                          {/* Button to test Firebase connection */}
-                          <button
-                            onClick={() => testFirebaseConnection()}
-                            className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"
-                          >
-                            🔍 {t('messages.testFirebase')}
-                          </button>
-                          
-                          {/* Button to test messaging permissions */}
-                          <button
-                            onClick={() => testMessagingPermissions(currentUser)}
-                            className="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors text-sm"
-                          >
-                            💬 {t('messages.testMessaging')}
-                          </button>
-                          
-                          {/* Button to create sample users for testing */}
-                          <button
-                            onClick={createSampleUsers}
-                            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm"
-                          >
-                            ➕ {t('messages.createSampleUsers')}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-1">
-                        <div className="flex justify-between items-center mb-4 pb-2 border-b border-gray-200">
-                          <p className="text-sm font-medium text-gray-700">{availableUsers.length} Users Available</p>
-                          <button
-                            onClick={createSampleUsers}
-                            className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 transition-colors"
-                          >
-                            Add More
-                          </button>
-                        </div>
-                        
-                        {/* Simple name-only list */}
-                        {availableUsers.map((user) => (
-                          <motion.button
-                            key={user.id}
-                            whileHover={{ scale: 1.01 }}
-                            whileTap={{ scale: 0.99 }}
-                            onClick={() => startNewChat(user)}
-                            className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-blue-50 transition-all group border border-transparent hover:border-blue-200"
-                          >
-                            <div className="flex items-center">
-                              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-medium text-sm">
-                                {user.name.charAt(0).toUpperCase()}
-                              </div>
-                              <span className="ml-3 font-medium text-gray-900 group-hover:text-blue-600">
-                                {user.name}
-                              </span>
-                            </div>
-                            <ChevronRight size={16} className="text-gray-400 group-hover:text-blue-500" />
-                          </motion.button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="p-4 border-t border-gray-200 bg-gray-50">
-                    <button
-                      onClick={() => setShowUserSelect(false)}
-                      className="w-full py-2 text-sm text-gray-600 hover:text-gray-800 transition-colors"
-                    >
-                      {t('messages.cancel')}
-                    </button>
-                  </div>
-                </motion.div>
+      {/* User Selection Modal */}
+      <AnimatePresence>
+        {showUserSelect && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowUserSelect(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden"
+            >
+              <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-6">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold">{t('messages.selectUser')}</h3>
+                  <motion.button
+                    whileHover={{ scale: 1.1, rotate: 90 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setShowUserSelect(false)}
+                    className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                    data-testid="button-close-modal"
+                  >
+                    <X className="w-5 h-5" />
+                  </motion.button>
+                </div>
               </div>
-            )}      <BottomNavigationWithCreator active="messages" />
+              <div className="p-6 max-h-96 overflow-y-auto">
+                {availableUsers.length > 0 ? (
+                  <div className="space-y-3">
+                    {availableUsers.map((user, index) => (
+                      <motion.div
+                        key={user.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        whileHover={{ scale: 1.02, x: 5 }}
+                        onClick={() => createNewChat(user)}
+                        className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 cursor-pointer transition-all duration-300 border border-pink-100"
+                        data-testid={`user-select-${user.id}`}
+                      >
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="w-14 h-14 rounded-full object-cover border-2 border-pink-200 shadow-md"
+                        />
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900">{user.name}</h4>
+                          <p className="text-sm text-gray-500">{user.email}</p>
+                        </div>
+                        <ChevronRight className="w-5 h-5 text-pink-400" />
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 mb-4">{t('messages.noUsers')}</p>
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={createSampleUsers}
+                      className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full text-sm font-medium shadow-lg"
+                      data-testid="button-create-sample-users"
+                    >
+                      {t('messages.createSampleUsers')}
+                    </motion.button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <BottomNavigationWithCreator active="messages" />
     </div>
   );
 };
