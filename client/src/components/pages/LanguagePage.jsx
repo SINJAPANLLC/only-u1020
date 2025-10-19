@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Globe, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Globe, CheckCircle, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -20,58 +20,80 @@ const LanguageSettings = () => {
         ko: '한국어 (Korean)',
         fr: 'Français (French)',
         de: 'Deutsch (German)',
-        // Add more languages as needed
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
             {/* Header */}
-            <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center z-10">
-                <button 
+            <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg"
+            >
+                <motion.button 
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
                     onClick={() => navigate(-1)} 
-                    className="text-pink-600 mr-4"
+                    className="text-white mr-4 p-2 hover:bg-white/20 rounded-full transition-colors"
+                    data-testid="button-back"
                 >
                     <ArrowLeft size={24} />
-                </button>
+                </motion.button>
                 <div className="flex items-center">
-                    <Globe className="w-6 h-6 text-gray-700 mr-2" />
-                    <h1 className="text-lg font-semibold text-gray-900">言語設定</h1>
+                    <motion.div
+                        animate={{ 
+                            rotate: [0, 360],
+                        }}
+                        transition={{ 
+                            duration: 10,
+                            repeat: Infinity,
+                            ease: "linear"
+                        }}
+                    >
+                        <Globe className="w-7 h-7 text-white mr-3" />
+                    </motion.div>
+                    <h1 className="text-2xl font-bold text-white">言語設定</h1>
                 </div>
-            </div>
+            </motion.div>
 
-            <div className="p-4 space-y-6">
+            <div className="p-6 space-y-6">
                 {/* Language Selection */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-xl p-6 shadow-sm"
+                    whileHover={{ scale: 1.01, y: -2 }}
+                    className="bg-white rounded-2xl p-6 shadow-xl border-2 border-pink-100"
                 >
-                    <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                        <Globe className="w-5 h-5 mr-2" />
+                    <h2 className="text-xl font-bold mb-6 flex items-center bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                        <Globe className="w-6 h-6 mr-3 text-pink-500" />
                         表示言語の選択
                     </h2>
                     
-                    <div className="space-y-4">
+                    <div className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-3">
                                 現在の言語
                             </label>
-                            <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-lg">
-                                <CheckCircle className="w-5 h-5 text-green-500" />
-                                <span className="font-medium text-gray-900">
+                            <motion.div
+                                whileHover={{ scale: 1.02 }}
+                                className="flex items-center space-x-3 p-4 bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl border-2 border-pink-200"
+                            >
+                                <CheckCircle className="w-6 h-6 text-pink-500" />
+                                <span className="font-bold text-gray-900 text-lg">
                                     {languageOptions[i18n.language]}
                                 </span>
-                            </div>
+                            </motion.div>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-bold text-gray-700 mb-3">
                                 言語を変更
                             </label>
                             <select
                                 value={i18n.language}
                                 onChange={handleLanguageChange}
-                                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg"
+                                className="w-full px-5 py-4 border-2 border-pink-200 rounded-2xl focus:ring-2 focus:ring-pink-500 focus:border-transparent text-lg font-semibold shadow-sm"
+                                data-testid="select-language"
                             >
                                 {Object.entries(languageOptions).map(([code, name]) => (
                                     <option key={code} value={code}>
@@ -88,21 +110,41 @@ const LanguageSettings = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="bg-white rounded-xl p-6 shadow-sm"
+                    className="bg-white rounded-2xl p-6 shadow-xl border-2 border-pink-100"
                 >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">対応言語について</h3>
+                    <h3 className="text-xl font-bold text-gray-900 mb-6 bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                        対応言語について
+                    </h3>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {Object.entries(languageOptions).map(([code, name]) => (
-                            <div key={code} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                                <div className="w-8 h-8 bg-pink-100 rounded-full flex items-center justify-center">
-                                    <Globe className="w-4 h-4 text-pink-600" />
-                                </div>
+                        {Object.entries(languageOptions).map(([code, name], index) => (
+                            <motion.div
+                                key={code}
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.1 + index * 0.05 }}
+                                whileHover={{ scale: 1.05, x: 5 }}
+                                className="flex items-center space-x-3 p-4 bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl border border-pink-100 cursor-pointer"
+                            >
+                                <motion.div
+                                    animate={{ 
+                                        rotate: [0, 360],
+                                    }}
+                                    transition={{ 
+                                        duration: 8,
+                                        repeat: Infinity,
+                                        ease: "linear",
+                                        delay: index * 0.5
+                                    }}
+                                    className="w-10 h-10 bg-gradient-to-br from-pink-500 to-pink-600 rounded-full flex items-center justify-center shadow-md"
+                                >
+                                    <Globe className="w-5 h-5 text-white" />
+                                </motion.div>
                                 <div>
-                                    <div className="font-medium text-gray-900">{name}</div>
-                                    <div className="text-sm text-gray-500">コード: {code.toUpperCase()}</div>
+                                    <div className="font-bold text-gray-900">{name}</div>
+                                    <div className="text-sm text-pink-500 font-medium">コード: {code.toUpperCase()}</div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 </motion.div>
@@ -112,20 +154,50 @@ const LanguageSettings = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="bg-blue-50 border border-blue-200 rounded-xl p-4"
+                    className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6 relative overflow-hidden"
                 >
-                    <div className="flex items-start space-x-3">
-                        <CheckCircle className="w-5 h-5 text-blue-500 mt-0.5" />
+                    <motion.div
+                        animate={{ 
+                            rotate: [0, 360],
+                        }}
+                        transition={{ 
+                            duration: 20,
+                            repeat: Infinity,
+                            ease: "linear"
+                        }}
+                        className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl"
+                    />
+                    <div className="flex items-start space-x-4 relative z-10">
+                        <motion.div
+                            animate={{ 
+                                y: [0, -5, 0],
+                            }}
+                            transition={{ 
+                                duration: 2,
+                                repeat: Infinity,
+                                ease: "easeInOut"
+                            }}
+                        >
+                            <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
+                        </motion.div>
                         <div>
-                            <h4 className="font-semibold text-blue-900 mb-1">言語設定について</h4>
-                            <p className="text-sm text-blue-700 mb-2">
+                            <h4 className="font-bold text-pink-900 mb-2 text-lg">言語設定について</h4>
+                            <p className="text-base text-pink-800 mb-3 leading-relaxed">
                                 選択した言語でアプリ全体の表示が変更されます。
                             </p>
-                            <ul className="text-sm text-blue-700 space-y-1">
-                                <li>• メニューやボタンのテキスト</li>
-                                <li>• エラーメッセージ</li>
-                                <li>• 通知メッセージ</li>
-                                <li>• 設定項目の説明</li>
+                            <ul className="text-base text-pink-800 space-y-2">
+                                <li className="flex items-center">
+                                    <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                                    メニューやボタンのテキスト
+                                </li>
+                                <li className="flex items-center">
+                                    <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                                    通知やメッセージの言語
+                                </li>
+                                <li className="flex items-center">
+                                    <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                                    ヘルプやサポート情報
+                                </li>
                             </ul>
                         </div>
                     </div>
