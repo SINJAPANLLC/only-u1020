@@ -119,7 +119,7 @@ const TermsOfUse = () => {
 
                     <h3 className="font-semibold text-lg text-pink-800 mt-6">第２条（会員登録）</h3>
 
-                    <p className="leading-relaxed">
+                    <div className="leading-relaxed">
                         <ol className="list-decimal pl-6 space-y-4 text-pink-900">
                             <li>本サービスの会員登録手続きは、必ず利用者本人が行うものとします。未成年者（２０２２年４月１日以後は、１８歳に満たない者をいいます。）は、本サービスをご利用いただけません。</li>
                             <li>会員登録を希望する者（以下「会員登録希望者」といいます。）は、本サイト上の会員登録画面において、弊社の定める必要事項を入力し送信することで会員登録手続きを行うものとし、弊社が、これを承諾する旨の通知（電子メール等）をした時点で、弊社が会員登録希望者を会員として承諾したものとみなします。</li>
@@ -140,7 +140,7 @@ const TermsOfUse = () => {
                             <li>会員登録後に本条３項の各号に該当することが判明した場合、弊社は会員登録手続きを取り消した上、本サービスの利用を停止できるものとします。</li>
                             <li>会員は本規約等に従うものとします。</li>
                         </ol>
-                    </p>
+                    </div>
 
                     <h3 className="font-semibold text-lg text-pink-800 mt-6">第３条（会員情報の変更）</h3>
 
@@ -156,16 +156,16 @@ const TermsOfUse = () => {
 
                     <h3 className="font-semibold text-lg text-pink-800 mt-6">第５条（利用者への通知）</h3>
 
-                    <p className="leading-relaxed">
+                    <div className="leading-relaxed">
                         <ol className="list-decimal pl-6 space-y-4 text-pink-900">
                             <li>弊社が利用者（会員を含みます。）に対し通知を行う必要がある場合、本サイト上に掲示をして行うことができるものとします。この場合、利用者の閲覧可能な状態でサーバに掲示内容の情報が保存された時点で通知の効果が生じるものとします。</li>
                             <li>弊社が会員に対し本サービスについて個別に通知を行う必要がある場合、当該会員が届け出た情報を利用して、弊社が適切と判断する方法により行うことができるものとします。これらの方法を採用した場合、弊社が当該会員に発信又は発送した時点で通知の効果が生じるものとします。なお、会員が本規約第３条に定める届出をしていない場合又は遅滞した場合であっても、弊社に届出がなされている連絡先に発信又は発送した時点で通知の効果が生じるものとします。</li>
                         </ol>
-                    </p>
+                    </div>
 
                     <h3 className="font-semibold text-lg text-pink-800 mt-6">第６条（本規約等の変更）</h3>
 
-                    <p className="leading-relaxed">
+                    <div className="leading-relaxed">
                         <ol className="list-decimal pl-6 space-y-4 text-pink-900">
                             <li>次の各号のいずれかに該当する場合、本規約等の変更をすることにより、変更後の本規約等の条項について合意があったものとみなし、弊社は個別に利用者と合意をすることなく本契約等の内容を変更することができるものとします。</li>
                             <ol className="list-decimal pl-6 space-y-2 text-pink-900">
@@ -175,7 +175,7 @@ const TermsOfUse = () => {
                             <li>弊社は、本規約等の変更をするときは、その効力発生時期を定め、かつ、本規約等を変更する旨及び変更後の本規約等の内容並びにその効力発生時期をインターネットの利用（本サイトの利用を含みます。）その他の適切な方法により周知するものとします。</li>
                             <li>前項で定めた効力発生時期から変更後の本規約等が適用され、本契約の内容が変更されるものとします。</li>
                         </ol>
-                    </p>
+                    </div>
 
                     <motion.div 
                         className="bg-gradient-to-r from-pink-50 to-pink-100 p-6 rounded-xl mt-8 border border-pink-200"
