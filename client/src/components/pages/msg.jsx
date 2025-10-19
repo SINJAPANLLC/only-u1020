@@ -666,7 +666,7 @@ const MessagesUI = () => {
             >
               <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold">{t('messages.selectUser')}</h3>
+                  <h3 className="text-xl font-bold">ユーザーを選択してください</h3>
                   <motion.button
                     whileHover={{ scale: 1.1, rotate: 90 }}
                     whileTap={{ scale: 0.9 }}
