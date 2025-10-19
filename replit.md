@@ -96,6 +96,12 @@ server/
 - スムーズなホバー・タップアニメーション（scale: 1.05 / 0.95）
 - data-testid属性: card-purchased, card-saved, card-liked, card-viewing-history
 
+### おすすめジャンル ナビゲーション修正
+- RecommendedGenres.jsx: handleGenreClick関数を修正し、翻訳済みジャンル名を使用
+- 各ジャンルカード（運営Pik UP、ハメ撮り、オナニー等）クリックで正しくGenreDataPageに遷移
+- i18nextによる多言語対応（genres.{nameKey}から翻訳取得）
+- すべてのジャンルカードにdata-testid属性（genre-card-${nameKey}）
+
 ## 現在の状態
 - プロジェクトファイルはGitHubリポジトリからコピー済み
 - 依存関係はインストール済み
