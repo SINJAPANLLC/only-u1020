@@ -321,22 +321,33 @@ const ProfilePage = () => {
 
                 {/* Subscription Plans */}
                 <div className="space-y-3 mb-6">
+                    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.75 }} className="flex items-center mb-3">
+                        <Star className="w-5 h-5 text-pink-500 mr-2" />
+                        <h2 className="text-xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">サブスクリプションプラン</h2>
+                    </motion.div>
                     {displayedPlans.map((plan, index) => (
-                        <motion.div key={plan.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 + index * 0.05 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white border-2 border-pink-100 rounded-2xl p-5 relative shadow-lg">
+                        <motion.div key={plan.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 + index * 0.05 }} whileHover={{ scale: 1.02, y: -3 }} className="bg-gradient-to-br from-white via-pink-50/30 to-purple-50/30 border-2 border-pink-200 rounded-2xl p-5 relative shadow-xl overflow-hidden">
+                            <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-pink-200/20 rounded-full blur-2xl" />
                             {plan.isRecommended && (
-                                <motion.div animate={{ y: [0, -2, 0] }} transition={{ duration: 2, repeat: Infinity }} className="absolute -top-3 left-4">
-                                    <span className="bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg">おすすめ</span>
+                                <motion.div animate={{ y: [0, -2, 0] }} transition={{ duration: 2, repeat: Infinity }} className="absolute -top-3 left-4 z-10">
+                                    <span className="bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-4 py-1.5 rounded-full font-bold shadow-lg flex items-center">
+                                        <Star className="w-3 h-3 mr-1" />
+                                        おすすめ
+                                    </span>
                                 </motion.div>
                             )}
-                            <div className="flex justify-between items-start">
+                            <div className="flex justify-between items-start relative z-10">
                                 <div className="flex-1">
                                     <h4 className="font-bold text-gray-900 flex items-center mb-2 text-lg" data-testid={`text-plan-title-${plan.id}`}>
-                                        {plan.title} {plan.emoji}
+                                        <span className="bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">{plan.title}</span> {plan.emoji}
                                     </h4>
-                                    <p className="text-sm text-gray-600 mb-2 font-medium" data-testid={`text-plan-price-${plan.id}`}>{plan.price} 投稿{plan.posts}件</p>
-                                    <p className="text-xs text-gray-500" data-testid={`text-plan-description-${plan.id}`}>{plan.description}</p>
+                                    <div className="flex items-center space-x-2 mb-2">
+                                        <span className="text-lg font-bold text-pink-600" data-testid={`text-plan-price-${plan.id}`}>{plan.price}</span>
+                                        <span className="text-xs bg-pink-100 text-pink-700 px-2 py-1 rounded-full font-bold">投稿{plan.posts}件</span>
+                                    </div>
+                                    <p className="text-xs text-gray-600" data-testid={`text-plan-description-${plan.id}`}>{plan.description}</p>
                                 </div>
-                                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => handlePlanConfirm(plan.id)} className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-4 py-2 rounded-xl text-sm font-bold ml-4 shadow-md" data-testid={`button-plan-${plan.id}`}>
+                                <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => handlePlanConfirm(plan.id)} className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold ml-4 shadow-lg hover:shadow-xl transition-shadow" data-testid={`button-plan-${plan.id}`}>
                                     確認する
                                 </motion.button>
                             </div>
@@ -354,60 +365,62 @@ const ProfilePage = () => {
                 </div>
 
                 {/* Content Tabs */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="border-b-2 border-pink-100 mb-4">
-                    <div className="flex space-x-8">
-                        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setActiveTab('posts')} className={`pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === 'posts' ? 'text-pink-600 border-pink-600' : 'text-gray-500 border-transparent'}`} data-testid="button-tab-posts">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-2xl p-1 mb-4 shadow-md">
+                    <div className="flex space-x-2">
+                        <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => setActiveTab('posts')} className={`flex-1 pb-3 pt-3 text-sm font-bold rounded-xl transition-all ${activeTab === 'posts' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg' : 'text-gray-600 bg-white/50'}`} data-testid="button-tab-posts">
                             投稿
                         </motion.button>
-                        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setActiveTab('single')} className={`pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === 'single' ? 'text-pink-600 border-pink-600' : 'text-gray-500 border-transparent'}`} data-testid="button-tab-single">
+                        <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => setActiveTab('single')} className={`flex-1 pb-3 pt-3 text-sm font-bold rounded-xl transition-all ${activeTab === 'single' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg' : 'text-gray-600 bg-white/50'}`} data-testid="button-tab-single">
                             単品販売
                         </motion.button>
                     </div>
                 </motion.div>
 
                 {/* Filters */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }} className="flex items-center space-x-3 mb-4 overflow-x-auto">
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center space-x-1 bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700 px-3 py-2 rounded-full text-sm font-medium border border-pink-200" data-testid="button-filter-tags">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 }} className="flex items-center space-x-2 mb-5 overflow-x-auto pb-2">
+                    <motion.button whileHover={{ scale: 1.08, rotate: 2 }} whileTap={{ scale: 0.92 }} className="flex items-center space-x-1 bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700 px-4 py-2.5 rounded-full text-sm font-bold border-2 border-pink-200 shadow-md" data-testid="button-filter-tags">
                         <Filter size={16} />
                         <span>すべてのタグ</span>
                     </motion.button>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => handleFilterChange('all')} className={`px-3 py-2 rounded-full text-sm font-bold transition-all shadow-md ${selectedFilter === 'all' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white' : 'bg-white text-gray-700 border border-pink-100'}`} data-testid="button-filter-all">
+                    <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => handleFilterChange('all')} className={`px-4 py-2.5 rounded-full text-sm font-bold transition-all shadow-md ${selectedFilter === 'all' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg' : 'bg-white text-gray-700 border-2 border-pink-100'}`} data-testid="button-filter-all">
                         All
                     </motion.button>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => handleFilterChange('video')} className={`p-2 rounded-full transition-all shadow-md ${selectedFilter === 'video' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white' : 'bg-white text-gray-700 border border-pink-100'}`} data-testid="button-filter-video">
-                        <Video size={16} />
+                    <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => handleFilterChange('video')} className={`p-2.5 rounded-full transition-all shadow-md ${selectedFilter === 'video' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg' : 'bg-white text-gray-700 border-2 border-pink-100'}`} data-testid="button-filter-video">
+                        <Video size={18} />
                     </motion.button>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => handleFilterChange('image')} className={`p-2 rounded-full transition-all shadow-md ${selectedFilter === 'image' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white' : 'bg-white text-gray-700 border border-pink-100'}`} data-testid="button-filter-image">
-                        <Image size={16} />
+                    <motion.button whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => handleFilterChange('image')} className={`p-2.5 rounded-full transition-all shadow-md ${selectedFilter === 'image' ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-lg' : 'bg-white text-gray-700 border-2 border-pink-100'}`} data-testid="button-filter-image">
+                        <Image size={18} />
                     </motion.button>
-                    <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center space-x-1 bg-white text-gray-700 px-3 py-2 rounded-full text-sm ml-auto border border-pink-100 font-medium shadow-md" data-testid="button-sort">
+                    <motion.button whileHover={{ scale: 1.08, rotate: -2 }} whileTap={{ scale: 0.92 }} className="flex items-center space-x-1 bg-white text-gray-700 px-4 py-2.5 rounded-full text-sm ml-auto border-2 border-pink-100 font-bold shadow-md" data-testid="button-sort">
                         <span>新しい↓</span>
                     </motion.button>
                 </motion.div>
 
                 {/* Content Grid */}
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-3">
                     {contentData.map((item, index) => (
-                        <motion.div key={item.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2 + index * 0.02 }} whileHover={{ scale: 1.05, y: -4 }} onClick={() => handleContentClick(item.id)} className="aspect-square bg-gray-200 rounded-xl overflow-hidden relative group cursor-pointer shadow-md" data-testid={`card-content-${item.id}`}>
-                            <div className="w-full h-full bg-gradient-to-br from-pink-300 to-purple-400 flex items-center justify-center">
-                                <span className="text-white font-bold text-lg">{item.id}</span>
+                        <motion.div key={item.id} initial={{ opacity: 0, scale: 0.8, rotate: -5 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 1.2 + index * 0.02, type: "spring", stiffness: 200 }} whileHover={{ scale: 1.08, y: -6, rotate: 2 }} onClick={() => handleContentClick(item.id)} className="aspect-square bg-gray-200 rounded-2xl overflow-hidden relative group cursor-pointer shadow-lg hover:shadow-2xl transition-shadow" data-testid={`card-content-${item.id}`}>
+                            <div className="w-full h-full bg-gradient-to-br from-pink-400 via-purple-400 to-blue-400 flex items-center justify-center relative overflow-hidden">
+                                <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }} transition={{ duration: 3, repeat: Infinity }} className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
+                                <span className="text-white font-bold text-xl relative z-10">{item.id}</span>
                             </div>
                             
                             {item.isFree && (
-                                <div className="absolute top-2 left-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-2 py-1 rounded-lg font-bold shadow-lg">
+                                <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2, repeat: Infinity }} className="absolute top-2 left-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-xl font-bold shadow-xl border border-white/30">
                                     FREE
-                                </div>
+                                </motion.div>
                             )}
                             
                             {item.watermark && (
-                                <div className="absolute top-2 right-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                                <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-lg border border-white/20">
                                     {item.watermark}
                                 </div>
                             )}
                             
                             {item.type === 'video' && item.duration && (
-                                <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded font-medium">
-                                    {item.duration}
+                                <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-lg font-bold flex items-center space-x-1 border border-white/20">
+                                    <Play size={10} />
+                                    <span>{item.duration}</span>
                                 </div>
                             )}
                             
@@ -434,59 +447,82 @@ const ProfilePage = () => {
                 </div>
             </div>
 
-            {/* Edit Profile Button */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }} className="fixed bottom-20 left-4 right-4 z-10">
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleEditProfile} className="w-full bg-white border-2 border-pink-200 text-pink-600 py-4 rounded-2xl font-bold flex items-center justify-center space-x-2 shadow-xl hover:bg-pink-50 transition-colors" data-testid="button-edit-profile">
-                    <Edit3 size={20} />
-                    <span>プロフィールを編集</span>
+            {/* Edit Profile Button - Floating Gradient */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }} className="fixed bottom-24 left-4 right-4 z-10">
+                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }} onClick={handleEditProfile} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold flex items-center justify-center space-x-3 shadow-2xl hover:shadow-pink-500/50 transition-all relative overflow-hidden" data-testid="button-edit-profile">
+                    <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 15, repeat: Infinity, ease: "linear" }} className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0" />
+                    <Edit3 size={22} className="relative z-10" />
+                    <span className="relative z-10 text-lg">プロフィールを編集</span>
+                    <Sparkles size={20} className="relative z-10" />
                 </motion.button>
             </motion.div>
 
-            {/* Share Modal */}
+            {/* Share Modal - Elegant Design */}
             <AnimatePresence>
                 {showShareModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowShareModal(false)}>
-                        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-                            <h3 className="text-lg font-bold text-gray-900 mb-4">プロフィールをシェア</h3>
-                            <div className="space-y-3">
-                                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleCopyLink} className="w-full flex items-center space-x-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors border border-gray-200" data-testid="button-copy-link">
-                                    <Copy size={20} className="text-gray-600" />
-                                    <span className="text-gray-900 font-medium">リンクをコピー</span>
-                                </motion.button>
-                                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowShareModal(false)} className="w-full p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-bold shadow-md" data-testid="button-cancel-share">
-                                    キャンセル
-                                </motion.button>
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setShowShareModal(false)}>
+                        <motion.div initial={{ opacity: 0, scale: 0.8, y: 50 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 50 }} transition={{ type: "spring", stiffness: 300 }} onClick={(e) => e.stopPropagation()} className="bg-gradient-to-br from-white via-pink-50/30 to-purple-50/30 rounded-3xl p-7 w-full max-w-sm shadow-2xl border-2 border-pink-100 relative overflow-hidden">
+                            <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-pink-200/30 rounded-full blur-2xl" />
+                            <div className="relative z-10">
+                                <div className="flex items-center mb-5">
+                                    <Share2 className="w-6 h-6 text-pink-500 mr-3" />
+                                    <h3 className="text-xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">プロフィールをシェア</h3>
+                                </div>
+                                <div className="space-y-3">
+                                    <motion.button whileHover={{ scale: 1.03, x: 4 }} whileTap={{ scale: 0.97 }} onClick={handleCopyLink} className="w-full flex items-center space-x-3 p-4 bg-white rounded-2xl hover:bg-pink-50 transition-all border-2 border-pink-100 shadow-md" data-testid="button-copy-link">
+                                        <div className="w-10 h-10 bg-gradient-to-br from-pink-100 to-purple-100 rounded-xl flex items-center justify-center">
+                                            <Copy size={20} className="text-pink-600" />
+                                        </div>
+                                        <span className="text-gray-900 font-bold">リンクをコピー</span>
+                                    </motion.button>
+                                    <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => setShowShareModal(false)} className="w-full p-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-2xl font-bold shadow-lg hover:shadow-xl transition-shadow" data-testid="button-cancel-share">
+                                        キャンセル
+                                    </motion.button>
+                                </div>
                             </div>
                         </motion.div>
-                    </div>
+                    </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* Plan Modal */}
+            {/* Plan Modal - Premium Design */}
             <AnimatePresence>
                 {showPlanModal && (
-                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowPlanModal(null)}>
-                        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setShowPlanModal(null)}>
+                        <motion.div initial={{ opacity: 0, scale: 0.8, y: 50 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 50 }} transition={{ type: "spring", stiffness: 300 }} onClick={(e) => e.stopPropagation()} className="bg-gradient-to-br from-white via-pink-50/30 to-purple-50/30 rounded-3xl p-7 w-full max-w-sm shadow-2xl border-2 border-pink-100 relative overflow-hidden">
                             {(() => {
                                 const plan = subscriptionPlans.find(p => p.id === showPlanModal);
                                 return (
                                     <>
-                                        <h3 className="text-lg font-bold text-gray-900 mb-2">{plan.title}</h3>
-                                        <p className="text-sm text-gray-600 mb-4 font-medium">{plan.price} - 投稿{plan.posts}件</p>
-                                        <p className="text-sm text-gray-700 mb-6">{plan.description}</p>
-                                        <div className="flex space-x-3">
-                                            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowPlanModal(null)} className="flex-1 p-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-bold" data-testid="button-cancel-plan">
-                                                キャンセル
-                                            </motion.button>
-                                            <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => handlePlanSubscribe(plan.id)} className="flex-1 p-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl font-bold shadow-md" data-testid="button-subscribe-plan">
-                                                加入する
-                                            </motion.button>
+                                        <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-40 h-40 bg-pink-200/30 rounded-full blur-3xl" />
+                                        <div className="relative z-10">
+                                            <div className="text-center mb-6">
+                                                <div className="w-16 h-16 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                                    <Star className="w-8 h-8 text-white" />
+                                                </div>
+                                                <h3 className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent mb-2">{plan.title}</h3>
+                                                <div className="flex items-center justify-center space-x-3 mb-3">
+                                                    <span className="text-2xl font-bold text-pink-600">{plan.price}</span>
+                                                    <span className="text-sm bg-pink-100 text-pink-700 px-3 py-1 rounded-full font-bold">投稿{plan.posts}件</span>
+                                                </div>
+                                                <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 border border-pink-100">
+                                                    <p className="text-sm text-gray-700 leading-relaxed">{plan.description}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex space-x-3">
+                                                <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => setShowPlanModal(null)} className="flex-1 p-4 bg-white border-2 border-pink-200 text-gray-700 rounded-2xl hover:bg-pink-50 transition-colors font-bold shadow-md" data-testid="button-cancel-plan">
+                                                    キャンセル
+                                                </motion.button>
+                                                <motion.button whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => handlePlanSubscribe(plan.id)} className="flex-1 p-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-2xl font-bold shadow-lg hover:shadow-xl transition-all" data-testid="button-subscribe-plan">
+                                                    加入する
+                                                </motion.button>
+                                            </div>
                                         </div>
                                     </>
                                 );
                             })()}
                         </motion.div>
-                    </div>
+                    </motion.div>
                 )}
             </AnimatePresence>
 
