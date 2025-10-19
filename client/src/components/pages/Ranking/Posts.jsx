@@ -815,54 +815,54 @@ const RankingPosts = () => {
     const ContentCard = ({ item, showRanking = false, rank }) => (
         <motion.div
             whileHover={{ scale: 1.02 }}
-            className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 relative aspect-square flex flex-col"
+            className="bg-white rounded-2xl overflow-hidden shadow-md relative cursor-pointer"
         >
-            <div className="relative flex-1">
+            <div className="relative aspect-[4/5]">
                 <img
                     src={item.thumbnail}
                     alt={item.title}
                     className="w-full h-full object-cover"
                 />
+                {/* Gradient overlay at bottom */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                
                 {item.isNew && (
-                    <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-pink-500 text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full font-semibold">
-                        {t('postPage.new')}
+                    <div className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
+                        NEW
                     </div>
                 )}
                 {showRanking && (
-                    <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-black bg-opacity-70 text-white text-xs sm:text-sm px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                    <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-lg font-semibold">
                         #{rank}
                     </div>
                 )}
-                <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 bg-black bg-opacity-70 text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
+                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
                     {item.duration}
                 </div>
             </div>
 
-            <div className="p-2 sm:p-3 flex-shrink-0">
-                <div className="flex items-center gap-2 mb-2">
-                    <img
-                        src="https://via.placeholder.com/24x24/cccccc/ffffff?text=U"
-                        alt="Creator"
-                        className="w-5 h-5 sm:w-6 sm:h-6 rounded-full"
-                    />
-                    <div className="flex-1 min-w-0">
-                        <span className="text-xs text-gray-600 truncate block">{item.creator}</span>
-                    </div>
-                    <span className="text-xs text-gray-500">{item.timeAgo}</span>
-                </div>
-
-                <h3 className="text-xs sm:text-sm font-medium text-gray-800 mb-2 line-clamp-2 leading-tight">
+            <div className="p-3">
+                <h3 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
                     {item.title}
                 </h3>
 
-                <div className="flex items-center gap-3 text-xs text-gray-500">
-                    <div className="flex items-center gap-1">
-                        <Heart className="w-3 h-3" />
-                        <span>{item.likes}</span>
+                <div className="flex items-center gap-2 mb-3">
+                    <img
+                        src="https://via.placeholder.com/24x24/cccccc/ffffff?text=U"
+                        alt="Creator"
+                        className="w-6 h-6 rounded-full"
+                    />
+                    <span className="text-xs text-gray-600 truncate">{item.creator}</span>
+                </div>
+
+                <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-1.5">
+                        <Heart className="w-4 h-4" />
+                        <span className="font-semibold">{item.likes}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                        <Bookmark className="w-3 h-3" />
-                        <span>{item.bookmarks}</span>
+                    <div className="flex items-center gap-1.5">
+                        <Bookmark className="w-4 h-4" />
+                        <span className="font-semibold">{item.bookmarks}</span>
                     </div>
                 </div>
             </div>
@@ -873,61 +873,52 @@ const RankingPosts = () => {
     const GridCard = ({ item, rank }) => (
         <motion.div
             whileHover={{ scale: 1.02 }}
-            className="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 relative cursor-pointer aspect-square flex flex-col"
+            className="bg-white rounded-2xl overflow-hidden shadow-md relative cursor-pointer"
         >
-            <div className="relative flex-1">
+            <div className="relative aspect-[4/5]">
                 <img
                     src={item.thumbnail}
                     alt={item.title}
                     className="w-full h-full object-cover"
                 />
+                {/* Gradient overlay at bottom */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                
                 {item.isNew && (
-                    <div className="absolute top-1.5 left-1.5 bg-pink-500 text-white text-xs px-1.5 py-0.5 rounded-full font-semibold">
-                        {t('postPage.new')}
+                    <div className="absolute top-3 right-3 bg-gradient-to-r from-pink-500 to-pink-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
+                        NEW
                     </div>
                 )}
-                <div className="absolute top-1.5 right-1.5 bg-black bg-opacity-70 text-white text-xs px-1.5 py-0.5 rounded">
+                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-lg font-semibold">
                     #{rank}
                 </div>
-                <div className="absolute bottom-1.5 right-1.5 bg-black bg-opacity-70 text-white text-xs px-1.5 py-0.5 rounded">
+                <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-sm text-white text-sm px-2.5 py-1 rounded-lg font-semibold">
                     {item.duration}
                 </div>
             </div>
 
-            <div className="p-2 flex-shrink-0">
-                <div className="flex items-center mb-1">
-                    <Crown className="w-3 h-3 text-yellow-500 mr-1" />
+            <div className="p-3">
+                <h3 className="text-sm font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                    {item.title}
+                </h3>
+
+                <div className="flex items-center gap-2 mb-3">
                     <img
                         src="/logo.webp"
                         alt="Creator"
-                        className="w-4 h-4 rounded-full mr-1"
+                        className="w-6 h-6 rounded-full"
                     />
                     <span className="text-xs text-gray-600 truncate">{t('rankingPage.creatorName')}</span>
                 </div>
 
-                <h3 className="text-xs font-medium text-gray-800 mb-1 line-clamp-2 leading-tight">
-                    {item.title}
-                </h3>
-
-                <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span className="truncate">
-                        {item.timeAgo.includes('hours ago') 
-                            ? item.timeAgo.replace('hours ago', t('rankingPage.hoursAgo'))
-                            : item.timeAgo.includes('day ago')
-                            ? item.timeAgo.replace('day ago', t('rankingPage.daysAgo'))
-                            : item.timeAgo
-                        }
-                    </span>
-                </div>
-
-                <div className="flex items-center space-x-3 text-xs text-gray-500">
-                    <div className="flex items-center space-x-1">
-                        <Heart className="w-3 h-3" />
-                        <span>{item.likes}</span>
+                <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-1.5">
+                        <Heart className="w-4 h-4" />
+                        <span className="font-semibold">{item.likes}</span>
                     </div>
-                    <div className="flex items-center space-x-1">
-                        <Bookmark className="w-3 h-3" />
-                        <span>{item.bookmarks}</span>
+                    <div className="flex items-center gap-1.5">
+                        <Bookmark className="w-4 h-4" />
+                        <span className="font-semibold">{item.bookmarks}</span>
                     </div>
                 </div>
             </div>
