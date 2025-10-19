@@ -4,9 +4,8 @@ import { ChevronLeft, ChevronRight, Crown, Heart, Bookmark } from 'lucide-react'
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-const RankingPosts = () => {
+const RankingPosts = ({ activeTimeFilter = 'Daily' }) => {
     const [activeTab] = useState('Post');
-    const [activeTimeFilter] = useState('Daily');
     const [visibleSection, setVisibleSection] = useState('overall');
     const { t } = useTranslation();
     const navigate = useNavigate();
