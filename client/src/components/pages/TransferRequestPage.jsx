@@ -1,405 +1,210 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowLeft, DollarSign, CreditCard, Clock, CheckCircle, AlertCircle, Calendar, Info } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, DollarSign, Send, CheckCircle, AlertCircle, Calendar, CreditCard, Sparkles, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const TransferRequestPage = () => {
   const navigate = useNavigate();
-  const [selectedAccount, setSelectedAccount] = useState('');
-  const [amount, setAmount] = useState('');
+  const [transferAmount, setTransferAmount] = useState('');
+  const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isEarlyPayment, setIsEarlyPayment] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
 
-  const accounts = [
-    {
-      id: 1,
-      bankName: '三菱UFJ銀行',
-      branchName: '新宿支店',
-      accountNumber: '1234567',
-      accountHolderName: '田中 太郎',
-      isDefault: true,
-      isVerified: true
-    },
-    {
-      id: 2,
-      bankName: '三井住友銀行',
-      branchName: '渋谷支店',
-      accountNumber: '7654321',
-      accountHolderName: '田中 太郎',
-      isDefault: false,
-      isVerified: true
-    }
+  const availableBalance = 458900;
+  const minimumTransfer = 10000;
+  const transferFee = 550;
+
+  const recentTransfers = [
+    { id: 1, date: '2024-01-15', amount: 250000, status: 'completed', bank: 'みずほ銀行' },
+    { id: 2, date: '2024-01-01', amount: 180000, status: 'completed', bank: 'みずほ銀行' },
+    { id: 3, date: '2023-12-15', amount: 320000, status: 'completed', bank: 'みずほ銀行' }
   ];
 
-  const availableBalance = 2500000; // 利用可能残高
-  const minTransferAmount = 10000; // 最小振込金額
-  const maxTransferAmount = 1000000; // 最大振込金額
-  const transferFee = 330; // 振込手数料（税込）
-  const earlyPaymentFeeRate = 0.08; // 早払い手数料率（8%税別）
-  const creatorFeeRate = 0.15; // クリエイター売上手数料率（15%税別）
-  const customerFeeRate = 0.10; // お客様購入手数料率（10%税別）
-
-  const transferHistory = [
-    {
-      id: 1,
-      amount: 500000,
-      account: '三菱UFJ銀行 新宿支店',
-      status: 'completed',
-      requestedAt: '2024-01-20T10:30:00Z',
-      completedAt: '2024-01-22T14:15:00Z'
-    },
-    {
-      id: 2,
-      amount: 300000,
-      account: '三井住友銀行 渋谷支店',
-      status: 'processing',
-      requestedAt: '2024-01-22T15:45:00Z',
-      completedAt: null
-    },
-    {
-      id: 3,
-      amount: 750000,
-      account: '三菱UFJ銀行 新宿支店',
-      status: 'completed',
-      requestedAt: '2024-01-15T09:20:00Z',
-      completedAt: '2024-01-17T11:30:00Z'
-    }
-  ];
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('ja-JP', {
-      style: 'currency',
-      currency: 'JPY',
-      minimumFractionDigits: 0
-    }).format(amount);
-  };
-
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('ja-JP', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const formatCurrency = (amount) => new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY', minimumFractionDigits: 0 }).format(amount);
+  const formatDate = (dateString) => new Date(dateString).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed':
-        return 'text-green-600 bg-green-100';
-      case 'processing':
-        return 'text-blue-600 bg-blue-100';
-      case 'pending':
-        return 'text-yellow-600 bg-yellow-100';
-      case 'failed':
-        return 'text-red-600 bg-red-100';
-      default:
-        return 'text-gray-600 bg-gray-100';
+      case 'completed': return 'bg-gradient-to-r from-green-100 to-green-200 text-green-800 border-green-300';
+      case 'pending': return 'bg-gradient-to-r from-yellow-100 to-yellow-200 text-yellow-800 border-yellow-300';
+      default: return 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 border-gray-300';
     }
   };
 
   const getStatusText = (status) => {
     switch (status) {
-      case 'completed':
-        return '完了';
-      case 'processing':
-        return '処理中';
-      case 'pending':
-        return '保留中';
-      case 'failed':
-        return '失敗';
-      default:
-        return '不明';
+      case 'completed': return '振込完了';
+      case 'pending': return '処理中';
+      default: return '不明';
     }
   };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'completed':
-        return <CheckCircle className="w-4 h-4" />;
-      case 'processing':
-        return <Clock className="w-4 h-4" />;
-      case 'pending':
-        return <Clock className="w-4 h-4" />;
-      case 'failed':
-        return <AlertCircle className="w-4 h-4" />;
-      default:
-        return <AlertCircle className="w-4 h-4" />;
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!selectedAccount || !amount) {
-      alert('口座と金額を選択してください');
-      return;
-    }
-
-    const transferAmount = parseInt(amount);
-    if (transferAmount < minTransferAmount) {
-      alert(`最小振込金額は${formatCurrency(minTransferAmount)}です`);
-      return;
-    }
-
-    if (transferAmount > maxTransferAmount) {
-      alert(`最大振込金額は${formatCurrency(maxTransferAmount)}です`);
-      return;
-    }
-
-    if (transferAmount > availableBalance) {
-      alert('利用可能残高を超えています');
-      return;
-    }
-
+  const handleSubmit = () => {
     setIsSubmitting(true);
-    
-    // 実際の振込申請処理
     setTimeout(() => {
-      alert('振込申請が完了しました。処理には1-3営業日かかります。');
       setIsSubmitting(false);
-      setAmount('');
+      setShowConfirm(false);
+      setIsCompleted(true);
     }, 2000);
   };
 
-  // 手数料計算
-  const transferAmount = amount ? parseInt(amount) : 0;
-  const taxRate = 0.10; // 消費税率10%
-  
-  // 売上手数料の計算（振込金額の15%税別）
-  const salesFeeExcludingTax = transferAmount ? Math.floor(transferAmount * creatorFeeRate) : 0;
-  const salesFeeTax = Math.floor(salesFeeExcludingTax * taxRate);
-  const salesFeeIncludingTax = salesFeeExcludingTax + salesFeeTax;
-  
-  // 早払い手数料の計算（8%税別）
-  const earlyPaymentFeeExcludingTax = transferAmount && isEarlyPayment ? Math.floor(transferAmount * earlyPaymentFeeRate) : 0;
-  const earlyPaymentFeeTax = Math.floor(earlyPaymentFeeExcludingTax * taxRate);
-  const earlyPaymentFeeIncludingTax = earlyPaymentFeeExcludingTax + earlyPaymentFeeTax;
-  
-  // 実際の受取金額の計算（売上手数料も差し引き）
-  const netAmount = transferAmount ? transferAmount - salesFeeIncludingTax - transferFee - earlyPaymentFeeIncludingTax : 0;
+  const requestedAmount = parseInt(transferAmount) || 0;
+  const netAmount = requestedAmount - transferFee;
+
+  if (isCompleted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+          <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+            <ArrowLeft size={24} />
+          </motion.button>
+          <h1 className="text-2xl font-bold text-white">申請完了</h1>
+        </motion.div>
+
+        <div className="p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-2xl p-8 text-center shadow-xl border-2 border-pink-100">
+            <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 2, repeat: Infinity }}>
+              <CheckCircle className="w-24 h-24 text-green-500 mx-auto mb-6" />
+            </motion.div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">振込申請完了！</h2>
+            <p className="text-gray-600 mb-6 text-lg">
+              振込申請を受け付けました。<br />
+              2-3営業日以内に指定口座へ振り込まれます。
+            </p>
+            <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100 mb-6">
+              <p className="text-xl font-bold text-gray-900">{formatCurrency(netAmount)}</p>
+              <p className="text-sm text-gray-600 font-medium">振込金額（手数料差引後）</p>
+            </div>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => navigate('/sales-management')} className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:shadow-2xl transition-all shadow-lg" data-testid="button-sales">
+              売上管理へ
+            </motion.button>
+          </motion.div>
+        </div>
+
+        <BottomNavigationWithCreator active="account" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm">
-        <div className="flex items-center justify-between p-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">戻る</span>
-          </button>
-          <h1 className="text-lg font-semibold text-gray-900">振込申請</h1>
-          <div className="w-16"></div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+          <ArrowLeft size={24} />
+        </motion.button>
+        <div className="flex items-center">
+          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }}>
+            <Send className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">振込申請</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4 space-y-6">
-        {/* Balance Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl p-6 text-white"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-lg font-semibold">利用可能残高</h2>
-              <p className="text-pink-100">振込可能な金額</p>
-            </div>
-            <DollarSign className="w-8 h-8 text-pink-200" />
+      <div className="p-6 space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-6 shadow-xl border-2 border-pink-200 relative overflow-hidden">
+          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl" />
+          <div className="relative z-10">
+            <h3 className="text-xl font-bold text-pink-900 mb-3 flex items-center">
+              <TrendingUp className="w-6 h-6 mr-2" />
+              利用可能残高
+            </h3>
+            <p className="text-4xl font-bold text-pink-900 mb-2" data-testid="text-available-balance">{formatCurrency(availableBalance)}</p>
+            <p className="text-sm text-pink-700 font-medium">最低振込金額: {formatCurrency(minimumTransfer)}</p>
           </div>
-          <div className="text-3xl font-bold">{formatCurrency(availableBalance)}</div>
         </motion.div>
 
-        {/* Transfer Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white rounded-xl p-6 shadow-sm"
-        >
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">振込申請</h3>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Account Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">振込先口座</label>
-              <select
-                value={selectedAccount}
-                onChange={(e) => setSelectedAccount(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                required
-              >
-                <option value="">口座を選択してください</option>
-                {accounts.filter(account => account.isVerified).map(account => (
-                  <option key={account.id} value={account.id}>
-                    {account.bankName} {account.branchName} ({account.accountNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-2xl p-6 shadow-xl border-2 border-pink-100 space-y-5">
+          <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+            <Sparkles className="w-6 h-6 mr-2 text-pink-500" />
+            振込金額
+          </h3>
 
-            {/* Amount Input */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">振込金額</label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">¥</span>
-                <input
-                  type="number"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="10000"
-                  min={minTransferAmount}
-                  max={maxTransferAmount}
-                  className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                  required
-                />
-              </div>
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>最小: {formatCurrency(minTransferAmount)}</span>
-                <span>最大: {formatCurrency(maxTransferAmount)}</span>
-              </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">振込希望金額 *</label>
+            <div className="relative">
+              <input type="number" value={transferAmount} onChange={(e) => setTransferAmount(e.target.value)} className="w-full px-4 py-4 border-2 border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent font-bold text-xl" placeholder="金額を入力" min={minimumTransfer} max={availableBalance} data-testid="input-amount" />
+              <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-bold text-lg">円</span>
             </div>
+          </div>
 
-            {/* Early Payment Option */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start space-x-3">
-                <input
-                  type="checkbox"
-                  id="earlyPayment"
-                  checked={isEarlyPayment}
-                  onChange={(e) => setIsEarlyPayment(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
-                />
+          <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100 space-y-2">
+            <div className="flex justify-between text-sm"><span className="text-gray-700 font-medium">振込希望金額</span><span className="font-bold" data-testid="text-requested-amount">{formatCurrency(requestedAmount)}</span></div>
+            <div className="flex justify-between text-sm"><span className="text-gray-700 font-medium">振込手数料</span><span className="font-bold" data-testid="text-fee">{formatCurrency(transferFee)}</span></div>
+            <div className="border-t-2 border-pink-200 pt-2 flex justify-between"><span className="font-bold text-lg">差引振込金額</span><span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid="text-net-amount">{formatCurrency(netAmount)}</span></div>
+          </div>
+
+          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowConfirm(true)} disabled={requestedAmount < minimumTransfer || requestedAmount > availableBalance} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-5 rounded-2xl font-bold text-xl shadow-xl hover:shadow-2xl transition-all flex items-center justify-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed" data-testid="button-request">
+            <Send className="w-6 h-6" />
+            <span>振込を申請する</span>
+          </motion.button>
+        </motion.div>
+
+        <div className="space-y-3">
+          <h3 className="text-xl font-bold text-gray-900">振込履歴</h3>
+          {recentTransfers.map((transfer, index) => (
+            <motion.div key={transfer.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + index * 0.05 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white rounded-2xl p-5 shadow-lg border-2 border-pink-100">
+              <div className="flex items-center justify-between">
                 <div className="flex-1">
-                  <label htmlFor="earlyPayment" className="block text-sm font-medium text-blue-900 cursor-pointer">
-                    早払いオプション（3営業日以内振込）
-                  </label>
-                  <p className="text-xs text-blue-700 mt-1">
-                    通常は月末締め翌々5日払いですが、早払いを選択すると3営業日以内に振込されます。
-                  </p>
-                  {isEarlyPayment && amount && (
-                    <p className="text-sm text-blue-800 font-semibold mt-2">
-                      早払い手数料: {formatCurrency(earlyPaymentFeeIncludingTax)}（8%税込）
-                    </p>
-                  )}
-                  <p className="text-xs text-blue-600 mt-2">
-                    ※ 手数料は振込金額に応じて自動計算されます
-                  </p>
+                  <div className="flex items-center space-x-3 mb-2">
+                    <h4 className="font-bold text-gray-900 text-lg" data-testid={`text-bank-${transfer.id}`}>{transfer.bank}</h4>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(transfer.status)}`} data-testid={`text-status-${transfer.id}`}>{getStatusText(transfer.status)}</span>
+                  </div>
+                  <p className="text-sm text-gray-600 font-medium flex items-center" data-testid={`text-date-${transfer.id}`}><Calendar className="w-4 h-4 mr-1" />{formatDate(transfer.date)}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid={`text-amount-${transfer.id}`}>{formatCurrency(transfer.amount)}</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
+          ))}
+        </div>
 
-            {/* Transfer Details */}
-            {amount && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="bg-gray-50 rounded-lg p-4 space-y-2"
-              >
-                <div className="flex justify-between">
-                  <span className="text-gray-600">振込金額</span>
-                  <span className="font-semibold">{formatCurrency(transferAmount)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">売上手数料</span>
-                  <span className="font-semibold text-red-600">-{formatCurrency(salesFeeIncludingTax)}（15%税込）</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">振込手数料</span>
-                  <span className="font-semibold text-orange-600">-{formatCurrency(transferFee)}（税込）</span>
-                </div>
-                {isEarlyPayment && earlyPaymentFeeIncludingTax > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">早払い手数料</span>
-                    <span className="font-semibold text-blue-600">-{formatCurrency(earlyPaymentFeeIncludingTax)}（8%税込）</span>
-                  </div>
-                )}
-                <div className="border-t pt-2 flex justify-between">
-                  <span className="font-semibold text-gray-900">実際の受取金額</span>
-                  <span className="font-bold text-green-600">{formatCurrency(netAmount)}</span>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting || !selectedAccount || !amount}
-              className="w-full bg-pink-500 text-white py-3 rounded-lg font-semibold hover:bg-pink-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              {isSubmitting ? '申請中...' : '振込申請する'}
-            </button>
-          </form>
-        </motion.div>
-
-        {/* Transfer Information */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-blue-50 border border-blue-200 rounded-xl p-4"
-        >
-          <div className="flex items-start space-x-3">
-            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="bg-gradient-to-br from-blue-100 to-blue-200 border-2 border-blue-300 rounded-2xl p-6">
+          <div className="flex items-start space-x-4">
+            <AlertCircle className="w-6 h-6 text-blue-700 mt-1" />
             <div>
-              <h3 className="font-semibold text-blue-900 mb-1">振込について</h3>
-              <ul className="text-sm text-blue-800 space-y-1">
-                <li>• 通常: 月末締め翌々5日払い</li>
-                <li>• 早払い: 申請から3営業日以内（手数料8%税込）</li>
-                <li>• 振込手数料: {formatCurrency(transferFee)}（税込）</li>
-                <li>• 土日祝日は処理されません</li>
-                <li>• 最小振込金額: {formatCurrency(minTransferAmount)}</li>
-                <li>• クリエイター売上手数料: 15%税込（差し引き済み）</li>
-                <li>• 消費税率: 10%（税別手数料に自動加算）</li>
+              <h4 className="font-bold text-blue-900 mb-2 text-lg">振込について</h4>
+              <ul className="text-base text-blue-800 space-y-2">
+                <li>• 振込は2-3営業日以内に処理されます</li>
+                <li>• 振込手数料（{formatCurrency(transferFee)}）が差し引かれます</li>
+                <li>• 最低振込金額は{formatCurrency(minimumTransfer)}です</li>
               </ul>
             </div>
           </div>
         </motion.div>
-
-        {/* Transfer History */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-white rounded-xl p-6 shadow-sm"
-        >
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">振込履歴</h3>
-          
-          <div className="space-y-3">
-            {transferHistory.map((transfer, index) => (
-              <motion.div
-                key={transfer.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
-              >
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="font-semibold text-gray-900">{formatCurrency(transfer.amount)}</span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium flex items-center space-x-1 ${getStatusColor(transfer.status)}`}>
-                      {getStatusIcon(transfer.status)}
-                      <span>{getStatusText(transfer.status)}</span>
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600">{transfer.account}</p>
-                  <p className="text-xs text-gray-500">
-                    申請日: {formatDate(transfer.requestedAt)}
-                    {transfer.completedAt && (
-                      <span> | 完了日: {formatDate(transfer.completedAt)}</span>
-                    )}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
+
+      <AnimatePresence>
+        {showConfirm && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => !isSubmitting && setShowConfirm(false)}>
+            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl p-6 w-full max-w-sm">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4"><Send className="w-8 h-8 text-pink-600" /></div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">振込申請の確認</h3>
+                <p className="text-gray-600 mb-4">以下の金額で振込申請を行います</p>
+                <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100">
+                  <p className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">{formatCurrency(netAmount)}</p>
+                  <p className="text-xs text-gray-500 mt-1">（手数料{formatCurrency(transferFee)}差引後）</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleSubmit} disabled={isSubmitting} className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-4 rounded-xl font-bold hover:shadow-lg transition-all flex items-center justify-center space-x-2" data-testid="button-confirm">
+                  {isSubmitting ? (
+                    <>
+                      <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+                      <span>処理中...</span>
+                    </>
+                  ) : (
+                    <span>申請する</span>
+                  )}
+                </motion.button>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowConfirm(false)} disabled={isSubmitting} className="w-full bg-gray-200 text-gray-700 py-4 rounded-xl font-bold hover:bg-gray-300 transition-all">キャンセル</motion.button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <BottomNavigationWithCreator active="account" />
     </div>
