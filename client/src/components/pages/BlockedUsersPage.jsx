@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
   UserX, 
@@ -6,7 +7,8 @@ import {
   UserCheck,
   Shield,
   AlertTriangle,
-  Trash2
+  Trash2,
+  Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -15,7 +17,6 @@ const BlockedUsersPage = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   
-  // サンプルブロックユーザーデータ
   const [blockedUsers, setBlockedUsers] = useState([
     {
       id: 1,
@@ -64,13 +65,13 @@ const BlockedUsersPage = () => {
   const getReasonColor = (reason) => {
     switch (reason) {
       case 'スパム行為':
-        return 'text-red-600 bg-red-100';
+        return 'bg-gradient-to-r from-red-100 to-pink-100 text-red-700 border-red-200';
       case '不適切なコンテンツ':
-        return 'text-orange-600 bg-orange-100';
+        return 'bg-gradient-to-r from-orange-100 to-pink-100 text-orange-700 border-orange-200';
       case '迷惑行為':
-        return 'text-yellow-600 bg-yellow-100';
+        return 'bg-gradient-to-r from-yellow-100 to-pink-100 text-yellow-700 border-yellow-200';
       default:
-        return 'text-gray-600 bg-gray-100';
+        return 'bg-gradient-to-r from-gray-100 to-pink-100 text-gray-700 border-gray-200';
     }
   };
 
@@ -80,110 +81,213 @@ const BlockedUsersPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
       {/* Header */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center z-10">
-        <button 
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg"
+      >
+        <motion.button 
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => navigate(-1)} 
-          className="text-pink-600 mr-4"
+          className="text-white mr-4 p-2 hover:bg-white/20 rounded-full transition-colors"
+          data-testid="button-back"
         >
           <ArrowLeft size={24} />
-        </button>
+        </motion.button>
         <div className="flex items-center">
-          <UserX className="w-6 h-6 text-gray-700 mr-2" />
-          <h1 className="text-lg font-semibold text-gray-900">ブロックしたユーザー</h1>
+          <motion.div
+            animate={{ 
+              rotate: [0, 10, -10, 0],
+            }}
+            transition={{ 
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          >
+            <Shield className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">ブロックしたユーザー</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4">
-        {/* 検索バー */}
-        <div className="mb-6">
+      <div className="p-6 space-y-6">
+        {/* Search Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-2xl p-4 shadow-xl border-2 border-pink-100"
+        >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-pink-400 w-5 h-5" />
             <input
               type="text"
               placeholder="ユーザーを検索..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border-2 border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent font-semibold"
+              data-testid="input-search"
             />
           </div>
-        </div>
+        </motion.div>
 
-        {/* ブロックユーザーリスト */}
-        <div className="space-y-4">
-          {filteredUsers.map((user) => (
-            <div key={user.id} className="bg-white border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">{user.name}</h3>
-                    <p className="text-sm text-gray-500">{user.username}</p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <span className={`px-2 py-1 text-xs rounded-full ${getReasonColor(user.reason)}`}>
-                        {user.reason}
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        報告数: {user.reportCount}
-                      </span>
+        {/* Blocked Users List */}
+        <AnimatePresence>
+          {filteredUsers.length > 0 ? (
+            <div className="space-y-4">
+              {filteredUsers.map((user, index) => (
+                <motion.div
+                  key={user.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ delay: index * 0.05 }}
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  className="bg-white border-2 border-pink-100 rounded-2xl p-5 shadow-lg"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-4">
+                      <motion.div
+                        animate={{ 
+                          y: [0, -3, 0],
+                        }}
+                        transition={{ 
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: index * 0.2
+                        }}
+                      >
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="w-16 h-16 rounded-full object-cover border-2 border-pink-200 shadow-md"
+                        />
+                      </motion.div>
+                      <div className="flex-1">
+                        <h3 className="font-bold text-lg text-gray-900">{user.name}</h3>
+                        <p className="text-sm text-gray-500 font-medium">{user.username}</p>
+                        <div className="flex items-center space-x-2 mt-2">
+                          <span className={`px-3 py-1 text-xs font-bold rounded-full border ${getReasonColor(user.reason)}`}>
+                            {user.reason}
+                          </span>
+                          <span className="text-xs text-pink-600 font-semibold bg-pink-50 px-2 py-1 rounded-full">
+                            報告数: {user.reportCount}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          ブロック日: {user.blockedAt} • 最終活動: {user.lastActivity}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-xs text-gray-400">
-                      ブロック日: {user.blockedAt} | 最終活動: {user.lastActivity}
-                    </p>
+                    
+                    <div className="flex flex-col space-y-2">
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleUnblock(user.id)}
+                        className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:shadow-lg transition-all flex items-center space-x-2 font-bold text-sm"
+                        data-testid={`button-unblock-${user.id}`}
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>解除</span>
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleRemoveFromList(user.id)}
+                        className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:shadow-lg transition-all flex items-center space-x-2 font-bold text-sm"
+                        data-testid={`button-remove-${user.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>削除</span>
+                      </motion.button>
+                    </div>
                   </div>
-                </div>
-                
-                <div className="flex space-x-2">
-                  <button
-                    onClick={() => handleUnblock(user.id)}
-                    className="px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors flex items-center space-x-1"
-                  >
-                    <UserCheck className="w-4 h-4" />
-                    <span>解除</span>
-                  </button>
-                  <button
-                    onClick={() => handleRemoveFromList(user.id)}
-                    className="px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors flex items-center space-x-1"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    <span>削除</span>
-                  </button>
-                </div>
-              </div>
+                </motion.div>
+              ))}
             </div>
-          ))}
-        </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-center py-16 bg-white rounded-2xl border-2 border-pink-100 shadow-lg"
+            >
+              <motion.div
+                animate={{ 
+                  y: [0, -10, 0],
+                  rotate: [0, 5, -5, 0]
+                }}
+                transition={{ 
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                <Shield className="w-20 h-20 text-pink-300 mx-auto mb-6" />
+              </motion.div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">ブロックしたユーザーがいません</h3>
+              <p className="text-gray-500">ブロックしたユーザーがここに表示されます</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {filteredUsers.length === 0 && (
-          <div className="text-center py-12">
-            <Shield className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">ブロックしたユーザーがいません</h3>
-            <p className="text-gray-500">ブロックしたユーザーがここに表示されます</p>
-          </div>
-        )}
-
-        {/* ヘルプ情報 */}
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start space-x-3">
-            <AlertTriangle className="w-5 h-5 text-blue-500 mt-0.5" />
+        {/* Help Information */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6 relative overflow-hidden"
+        >
+          <motion.div
+            animate={{ 
+              rotate: [0, 360],
+            }}
+            transition={{ 
+              duration: 20,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+            className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl"
+          />
+          <div className="flex items-start space-x-4 relative z-10">
+            <motion.div
+              animate={{ 
+                y: [0, -5, 0],
+              }}
+              transition={{ 
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
+            </motion.div>
             <div>
-              <h4 className="font-semibold text-blue-900 mb-1">ブロック機能について</h4>
-              <p className="text-sm text-blue-700 mb-2">
+              <h4 className="font-bold text-pink-900 mb-2 text-lg">ブロック機能について</h4>
+              <p className="text-base text-pink-800 mb-3 leading-relaxed">
                 ブロックしたユーザーは以下の制限を受けます：
               </p>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• あなたのプロフィールや投稿を見ることができません</li>
-                <li>• あなたにメッセージを送ることができません</li>
-                <li>• あなたのコンテンツにいいねやコメントをすることができません</li>
+              <ul className="text-base text-pink-800 space-y-2">
+                <li className="flex items-center">
+                  <UserX className="w-4 h-4 mr-2 text-pink-600" />
+                  あなたのプロフィールや投稿を見ることができません
+                </li>
+                <li className="flex items-center">
+                  <UserX className="w-4 h-4 mr-2 text-pink-600" />
+                  あなたにメッセージを送ることができません
+                </li>
+                <li className="flex items-center">
+                  <UserX className="w-4 h-4 mr-2 text-pink-600" />
+                  あなたのコンテンツにいいねやコメントをすることができません
+                </li>
               </ul>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <BottomNavigationWithCreator active="account" />

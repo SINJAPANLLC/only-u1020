@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
   Users, 
@@ -13,7 +14,8 @@ import {
   Trash2,
   Edit3,
   Eye,
-  Clock
+  Clock,
+  Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -21,7 +23,6 @@ import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 const SwitchAccountPage = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [showAddAccount, setShowAddAccount] = useState(false);
 
   const [accounts, setAccounts] = useState([
     {
@@ -68,20 +69,15 @@ const SwitchAccountPage = () => {
   );
 
   const handleSwitchAccount = (accountId) => {
-    // アカウント切り替え処理
     setAccounts(prev => prev.map(account => ({
       ...account,
       isActive: account.id === accountId
     })));
-    
-    // 実際のアプリでは、ここで認証状態を更新
     console.log('Switching to account:', accountId);
     alert(`アカウントを切り替えました: ${accounts.find(acc => acc.id === accountId)?.name}`);
   };
 
   const handleAddAccount = () => {
-    setShowAddAccount(true);
-    // 実際のアプリでは、ログイン画面に遷移
     navigate('/login');
   };
 
@@ -104,10 +100,10 @@ const SwitchAccountPage = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'online': return 'bg-green-500';
-      case 'away': return 'bg-yellow-500';
-      case 'offline': return 'bg-gray-400';
-      default: return 'bg-gray-400';
+      case 'online': return 'bg-gradient-to-br from-green-400 to-green-500';
+      case 'away': return 'bg-gradient-to-br from-yellow-400 to-yellow-500';
+      case 'offline': return 'bg-gradient-to-br from-gray-400 to-gray-500';
+      default: return 'bg-gradient-to-br from-gray-400 to-gray-500';
     }
   };
 
@@ -120,170 +116,275 @@ const SwitchAccountPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center z-10">
-        <button 
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg"
+      >
+        <motion.button 
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
           onClick={() => navigate(-1)} 
-          className="text-pink-600 mr-4"
+          className="text-white mr-4 p-2 hover:bg-white/20 rounded-full transition-colors"
+          data-testid="button-back"
         >
           <ArrowLeft size={24} />
-        </button>
+        </motion.button>
         <div className="flex items-center">
-          <Users className="w-6 h-6 text-gray-700 mr-2" />
-          <h1 className="text-lg font-semibold text-gray-900">アカウントを切り替える</h1>
+          <motion.div
+            animate={{ 
+              y: [0, -5, 0],
+            }}
+            transition={{ 
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          >
+            <Users className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">アカウントを切り替える</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4 space-y-6">
-        {/* Search */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <div className="flex items-center border border-gray-300 rounded-lg p-2">
-            <Search className="w-5 h-5 text-gray-400 mr-2" />
+      <div className="p-6 space-y-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-white rounded-2xl p-4 shadow-xl border-2 border-pink-100"
+        >
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-pink-400 w-5 h-5" />
             <input
               type="text"
               placeholder="アカウントを検索..."
-              className="flex-1 outline-none text-gray-800"
+              className="w-full pl-12 pr-4 py-3 border-2 border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent font-semibold"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              data-testid="input-search"
             />
           </div>
-        </div>
+        </motion.div>
 
-        {/* Add Account Button */}
-        <div className="bg-white rounded-xl p-4 shadow-sm">
-          <button
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="bg-white rounded-2xl p-4 shadow-xl border-2 border-pink-100"
+        >
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             onClick={handleAddAccount}
-            className="w-full flex items-center justify-center space-x-3 p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-pink-500 hover:bg-pink-50 transition-colors"
+            className="w-full flex items-center justify-center space-x-3 p-5 border-2 border-dashed border-pink-300 rounded-xl bg-gradient-to-r from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 transition-all"
+            data-testid="button-add-account"
           >
-            <Plus className="w-6 h-6 text-gray-400" />
-            <span className="font-medium text-gray-700">新しいアカウントを追加</span>
-          </button>
-        </div>
+            <Plus className="w-6 h-6 text-pink-600" />
+            <span className="font-bold text-pink-700">新しいアカウントを追加</span>
+          </motion.button>
+        </motion.div>
 
-        {/* Accounts List */}
-        <div className="bg-white rounded-xl shadow-sm divide-y divide-gray-100">
+        <AnimatePresence>
           {filteredAccounts.length > 0 ? (
-            filteredAccounts.map(account => {
-              const AccountTypeIcon = getAccountTypeIcon(account.accountType);
-              
-              return (
-                <div key={account.id} className="p-4 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center space-x-4">
-                    {/* Avatar */}
-                    <div className="relative">
-                      <img 
-                        src={account.avatar} 
-                        alt={account.name} 
-                        className="w-16 h-16 rounded-full object-cover"
-                      />
-                      <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${getStatusColor(account.status)}`} />
-                    </div>
+            <div className="space-y-4">
+              {filteredAccounts.map((account, index) => {
+                const AccountTypeIcon = getAccountTypeIcon(account.accountType);
+                
+                return (
+                  <motion.div
+                    key={account.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ delay: index * 0.05 }}
+                    whileHover={{ scale: 1.01, y: -2 }}
+                    className="bg-white border-2 border-pink-100 rounded-2xl p-5 shadow-lg"
+                  >
+                    <div className="flex items-center space-x-4">
+                      <motion.div
+                        animate={{ 
+                          y: [0, -3, 0],
+                        }}
+                        transition={{ 
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: index * 0.2
+                        }}
+                        className="relative"
+                      >
+                        <img 
+                          src={account.avatar} 
+                          alt={account.name} 
+                          className="w-20 h-20 rounded-full object-cover border-2 border-pink-200 shadow-md"
+                        />
+                        <motion.div
+                          animate={{ 
+                            scale: [1, 1.2, 1],
+                          }}
+                          transition={{ 
+                            duration: 2,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                          }}
+                          className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-white ${getStatusColor(account.status)} shadow-md`}
+                        />
+                      </motion.div>
 
-                    {/* Account Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center space-x-2 mb-1">
-                        <h3 className="font-semibold text-gray-900 truncate">{account.name}</h3>
-                        {account.isVerified && <Crown className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
-                        {account.isActive && (
-                          <div className="flex items-center space-x-1 bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full text-xs font-medium">
-                            <CheckCircle className="w-3 h-3" />
-                            <span>現在のアカウント</span>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center space-x-2 mb-2">
-                        <AccountTypeIcon className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-500">
-                          {account.accountType === 'creator' ? 'クリエイター' : 'ファン'}
-                        </span>
-                        {account.followers > 0 && (
-                          <span className="text-sm text-gray-500">
-                            • {account.followers.toLocaleString()}フォロワー
-                          </span>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center space-x-4 text-sm text-gray-500">
-                        <div className="flex items-center space-x-1">
-                          <Mail className="w-3 h-3" />
-                          <span className="truncate">{account.email}</span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{formatLastLogin(account.lastLogin)}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center space-x-2">
-                      {!account.isActive && (
-                        <button
-                          onClick={() => handleSwitchAccount(account.id)}
-                          className="px-4 py-2 bg-pink-500 text-white rounded-lg text-sm font-medium hover:bg-pink-600 transition-colors"
-                        >
-                          切り替え
-                        </button>
-                      )}
-                      
-                      <div className="relative group">
-                        <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-                          <Settings className="w-4 h-4" />
-                        </button>
-                        
-                        {/* Dropdown Menu */}
-                        <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-                          <div className="py-1">
-                            <button className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2">
-                              <Edit3 className="w-4 h-4" />
-                              <span>アカウント情報を編集</span>
-                            </button>
-                            <button className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2">
-                              <Eye className="w-4 h-4" />
-                              <span>プロフィールを表示</span>
-                            </button>
-                            <div className="border-t border-gray-100 my-1" />
-                            <button 
-                              onClick={() => handleRemoveAccount(account.id)}
-                              className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center space-x-2 mb-1">
+                          <h3 className="font-bold text-lg text-gray-900 truncate">{account.name}</h3>
+                          {account.isVerified && (
+                            <motion.div
+                              animate={{ rotate: [0, 10, -10, 0] }}
+                              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                             >
-                              <Trash2 className="w-4 h-4" />
-                              <span>アカウントを削除</span>
-                            </button>
+                              <Crown className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                            </motion.div>
+                          )}
+                          {account.isActive && (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="flex items-center space-x-1 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md"
+                            >
+                              <CheckCircle className="w-3 h-3" />
+                              <span>現在</span>
+                            </motion.div>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-center space-x-2 mb-2">
+                          <AccountTypeIcon className="w-4 h-4 text-pink-500" />
+                          <span className="text-sm font-semibold text-pink-600">
+                            {account.accountType === 'creator' ? 'クリエイター' : 'ファン'}
+                          </span>
+                          {account.followers > 0 && (
+                            <span className="text-sm text-gray-500 font-medium">
+                              • {account.followers.toLocaleString()}フォロワー
+                            </span>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-center space-x-4 text-sm text-gray-500">
+                          <div className="flex items-center space-x-1">
+                            <Mail className="w-3 h-3" />
+                            <span className="truncate">{account.email}</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <Clock className="w-3 h-3" />
+                            <span>{formatLastLogin(account.lastLogin)}</span>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <div className="p-8 text-center text-gray-500">
-              <Users className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-              <p>アカウントが見つかりませんでした。</p>
-              <p className="text-sm mt-1">検索キーワードを変更してお試しください。</p>
-            </div>
-          )}
-        </div>
 
-        {/* Help Information */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start space-x-3">
-            <AlertCircle className="w-5 h-5 text-blue-500 mt-0.5" />
+                      <div className="flex flex-col items-end space-y-2">
+                        {!account.isActive && (
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleSwitchAccount(account.id)}
+                            className="px-5 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-xl text-sm font-bold hover:shadow-lg transition-all"
+                            data-testid={`button-switch-${account.id}`}
+                          >
+                            切り替え
+                          </motion.button>
+                        )}
+                        
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleRemoveAccount(account.id)}
+                          className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          data-testid={`button-delete-${account.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </motion.button>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-center py-16 bg-white rounded-2xl border-2 border-pink-100 shadow-lg"
+            >
+              <motion.div
+                animate={{ 
+                  y: [0, -10, 0],
+                  rotate: [0, 10, -10, 0]
+                }}
+                transition={{ 
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              >
+                <Users className="w-20 h-20 text-pink-300 mx-auto mb-6" />
+              </motion.div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">アカウントが見つかりませんでした</h3>
+              <p className="text-gray-500">検索キーワードを変更してお試しください。</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6 relative overflow-hidden"
+        >
+          <motion.div
+            animate={{ 
+              rotate: [0, 360],
+            }}
+            transition={{ 
+              duration: 20,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+            className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl"
+          />
+          <div className="flex items-start space-x-4 relative z-10">
+            <motion.div
+              animate={{ 
+                y: [0, -5, 0],
+              }}
+              transition={{ 
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
+            </motion.div>
             <div>
-              <h4 className="font-semibold text-blue-900 mb-1">アカウント切り替えについて</h4>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• 複数のアカウントを管理できます</li>
-                <li>• アカウントを切り替えると、そのアカウントの設定が適用されます</li>
-                <li>• 各アカウントのデータは独立して保存されます</li>
-                <li>• 不要なアカウントは削除できます</li>
+              <h4 className="font-bold text-pink-900 mb-2 text-lg">アカウント切り替えについて</h4>
+              <ul className="text-base text-pink-800 space-y-2">
+                <li className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                  複数のアカウントを管理できます
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                  アカウントを切り替えると、そのアカウントの設定が適用されます
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                  各アカウントのデータは独立して保存されます
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-4 h-4 mr-2 text-pink-600" />
+                  不要なアカウントは削除できます
+                </li>
               </ul>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <BottomNavigationWithCreator active="account" />
