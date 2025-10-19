@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, FileText, MoreHorizontal, ChevronRight, Users, LogOut, Shield, Bell, CreditCard, User } from 'lucide-react';
+import { Settings, FileText, MoreHorizontal, ChevronRight, Users, LogOut, Shield, Bell, CreditCard, User, Sparkles, Star, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { t } from 'i18next';
@@ -66,42 +66,128 @@ const AccountPage = () => {
 
     return (
         <>
-            <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 pb-24">
+            <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-24">
                 {/* Header with gradient */}
-                <div className="relative bg-gradient-to-br from-pink-600 via-pink-500 to-purple-600 pt-12 pb-24 px-6">
+                <div className="relative bg-gradient-to-r from-pink-500 to-pink-600 pt-12 pb-32 px-6 overflow-hidden">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                         className="relative z-10"
                     >
-                        <h1 className="text-white text-3xl font-bold mb-2">アカウント</h1>
-                        <p className="text-white/80 text-sm">設定とプライバシー管理</p>
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center space-x-3">
+                                <motion.div
+                                    animate={{ 
+                                        rotate: [0, 10, -10, 0],
+                                        y: [0, -5, 0]
+                                    }}
+                                    transition={{ 
+                                        duration: 4,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                    className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border-2 border-white/30 shadow-2xl"
+                                >
+                                    <Crown className="w-8 h-8 text-white" />
+                                </motion.div>
+                                <div>
+                                    <h1 className="text-white text-3xl font-bold mb-1">アカウント</h1>
+                                    <p className="text-white/90 text-sm font-medium">設定とプライバシー管理</p>
+                                </div>
+                            </div>
+                        </div>
                     </motion.div>
                     
-                    {/* Decorative circles */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-400/20 rounded-full blur-3xl"></div>
+                    {/* Decorative animated circles */}
+                    <motion.div
+                        animate={{ 
+                            scale: [1, 1.2, 1],
+                            opacity: [0.3, 0.5, 0.3]
+                        }}
+                        transition={{ 
+                            duration: 4,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                        }}
+                        className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl"
+                    />
+                    <motion.div
+                        animate={{ 
+                            scale: [1, 1.3, 1],
+                            opacity: [0.2, 0.4, 0.2]
+                        }}
+                        transition={{ 
+                            duration: 5,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                            delay: 0.5
+                        }}
+                        className="absolute bottom-0 left-0 w-48 h-48 bg-purple-400/30 rounded-full blur-3xl"
+                    />
+                    
+                    {/* Floating sparkles */}
+                    <motion.div
+                        animate={{ 
+                            y: [0, -20, 0],
+                            rotate: [0, 180, 360]
+                        }}
+                        transition={{ 
+                            duration: 6,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                        }}
+                        className="absolute top-20 right-20 text-white/30"
+                    >
+                        <Sparkles className="w-8 h-8" />
+                    </motion.div>
+                    <motion.div
+                        animate={{ 
+                            y: [0, -15, 0],
+                            rotate: [0, -180, -360]
+                        }}
+                        transition={{ 
+                            duration: 5,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                            delay: 1
+                        }}
+                        className="absolute bottom-32 left-10 text-white/20"
+                    >
+                        <Star className="w-6 h-6" />
+                    </motion.div>
                 </div>
 
-                <div className="px-4 -mt-16 space-y-6">
+                <div className="px-6 -mt-20 space-y-6 relative z-10">
                     {/* Notification Banners */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="bg-gradient-to-r from-blue-500/20 to-blue-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4"
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        className="bg-white rounded-2xl p-5 shadow-xl border-2 border-pink-100 cursor-pointer"
+                        data-testid="banner-payment"
                     >
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                                <div className="w-10 h-10 bg-blue-500/30 rounded-full flex items-center justify-center mr-3 backdrop-blur-sm">
-                                    <CreditCard className="w-5 h-5 text-blue-300" />
-                                </div>
-                                <p className="text-sm text-blue-100 font-medium">
+                            <div className="flex items-center space-x-4">
+                                <motion.div
+                                    animate={{ 
+                                        y: [0, -3, 0],
+                                    }}
+                                    transition={{ 
+                                        duration: 2,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                    className="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                                >
+                                    <CreditCard className="w-6 h-6 text-white" />
+                                </motion.div>
+                                <p className="text-base text-gray-800 font-semibold">
                                     {t('AccountPage.paymenttitle')}
                                 </p>
                             </div>
-                            <ChevronRight className="w-5 h-5 text-blue-300" />
+                            <ChevronRight className="w-6 h-6 text-pink-500" />
                         </div>
                     </motion.div>
 
@@ -109,16 +195,30 @@ const AccountPage = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="bg-gradient-to-r from-purple-500/20 to-purple-600/20 backdrop-blur-sm border border-purple-400/30 rounded-2xl p-4"
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        className="bg-white rounded-2xl p-5 shadow-xl border-2 border-purple-100 cursor-pointer"
+                        data-testid="banner-notice"
                     >
                         <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                                <div className="w-10 h-10 bg-purple-500/30 rounded-full flex items-center justify-center mr-3 backdrop-blur-sm">
-                                    <Bell className="w-5 h-5 text-purple-300" />
-                                </div>
-                                <p className="text-sm text-purple-100 font-medium">{t('AccountPage.noticeterm')}</p>
+                            <div className="flex items-center space-x-4">
+                                <motion.div
+                                    animate={{ 
+                                        rotate: [0, -10, 10, 0],
+                                    }}
+                                    transition={{ 
+                                        duration: 3,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                    className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg"
+                                >
+                                    <Bell className="w-6 h-6 text-white" />
+                                </motion.div>
+                                <p className="text-base text-gray-800 font-semibold">
+                                    {t('AccountPage.noticeterm')}
+                                </p>
                             </div>
-                            <ChevronRight className="w-5 h-5 text-purple-300" />
+                            <ChevronRight className="w-6 h-6 text-purple-500" />
                         </div>
                     </motion.div>
 
@@ -130,25 +230,44 @@ const AccountPage = () => {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.3 + sectionIndex * 0.1 }}
                         >
-                            <div className="flex items-center mb-3 px-2">
-                                <section.icon className="w-5 h-5 mr-2 text-pink-400" />
-                                <h2 className="text-base font-bold text-white">{section.title}</h2>
+                            <div className="flex items-center mb-4 px-2">
+                                <motion.div
+                                    animate={{ 
+                                        y: [0, -2, 0],
+                                    }}
+                                    transition={{ 
+                                        duration: 2,
+                                        repeat: Infinity,
+                                        ease: "easeInOut",
+                                        delay: sectionIndex * 0.2
+                                    }}
+                                    className="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg flex items-center justify-center mr-3 shadow-md"
+                                >
+                                    <section.icon className="w-4 h-4 text-white" />
+                                </motion.div>
+                                <h2 className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                                    {section.title}
+                                </h2>
                             </div>
-                            <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
+                            <div className="bg-white rounded-2xl shadow-lg border border-pink-100 overflow-hidden">
                                 {section.items.map((item, itemIndex) => (
                                     <motion.button
                                         key={itemIndex}
+                                        whileHover={{ scale: 1.01, x: 5 }}
                                         whileTap={{ scale: 0.98 }}
-                                        className={`w-full px-5 py-4 flex justify-between items-center text-white hover:bg-white/10 transition-colors ${
-                                            itemIndex !== section.items.length - 1 ? 'border-b border-white/5' : ''
+                                        className={`w-full px-6 py-4 flex justify-between items-center text-gray-800 hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 transition-all duration-300 ${
+                                            itemIndex !== section.items.length - 1 ? 'border-b border-pink-50' : ''
                                         }`}
                                         onClick={() => navigate(item.path)}
+                                        data-testid={`menu-item-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                                     >
-                                        <div className="flex items-center">
-                                            <item.icon className="w-5 h-5 mr-3 text-pink-400" />
-                                            <span className="font-medium text-sm">{item.label}</span>
+                                        <div className="flex items-center space-x-4">
+                                            <div className="w-10 h-10 bg-gradient-to-br from-pink-100 to-purple-100 rounded-xl flex items-center justify-center">
+                                                <item.icon className="w-5 h-5 text-pink-500" />
+                                            </div>
+                                            <span className="font-semibold text-base">{item.label}</span>
                                         </div>
-                                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                                        <ChevronRight className="w-5 h-5 text-pink-400" />
                                     </motion.button>
                                 ))}
                             </div>
@@ -161,21 +280,92 @@ const AccountPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.6 }}
                     >
-                        <div className="flex items-center mb-3 px-2">
-                            <LogOut className="w-5 h-5 mr-2 text-pink-400" />
-                            <h2 className="text-base font-bold text-white">その他</h2>
-                        </div>
-                        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
-                            <motion.button
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full px-5 py-4 flex justify-between items-center text-white hover:bg-white/10 transition-colors"
-                                onClick={() => navigate('/login')}
+                        <div className="flex items-center mb-4 px-2">
+                            <motion.div
+                                animate={{ 
+                                    y: [0, -2, 0],
+                                }}
+                                transition={{ 
+                                    duration: 2,
+                                    repeat: Infinity,
+                                    ease: "easeInOut"
+                                }}
+                                className="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg flex items-center justify-center mr-3 shadow-md"
                             >
-                                <div className="flex items-center">
-                                    <LogOut className="w-5 h-5 mr-3 text-pink-400" />
-                                    <span className="font-medium text-sm">Log in</span>
+                                <LogOut className="w-4 h-4 text-white" />
+                            </motion.div>
+                            <h2 className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                                その他
+                            </h2>
+                        </div>
+                        <div className="bg-white rounded-2xl shadow-lg border border-pink-100 overflow-hidden">
+                            <motion.button
+                                whileHover={{ scale: 1.01, x: 5 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="w-full px-6 py-4 flex justify-between items-center text-gray-800 hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 transition-all duration-300"
+                                onClick={() => navigate('/login')}
+                                data-testid="button-login"
+                            >
+                                <div className="flex items-center space-x-4">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-pink-100 to-purple-100 rounded-xl flex items-center justify-center">
+                                        <LogOut className="w-5 h-5 text-pink-500" />
+                                    </div>
+                                    <span className="font-semibold text-base">Log in</span>
                                 </div>
-                                <ChevronRight className="w-5 h-5 text-gray-400" />
+                                <ChevronRight className="w-5 h-5 text-pink-400" />
+                            </motion.button>
+                        </div>
+                    </motion.div>
+
+                    {/* Premium Banner */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.7 }}
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        className="bg-gradient-to-r from-pink-500 to-pink-600 rounded-2xl p-6 shadow-2xl border-2 border-pink-300 cursor-pointer overflow-hidden relative"
+                        data-testid="banner-premium"
+                    >
+                        <motion.div
+                            animate={{ 
+                                rotate: [0, 360],
+                            }}
+                            transition={{ 
+                                duration: 20,
+                                repeat: Infinity,
+                                ease: "linear"
+                            }}
+                            className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"
+                        />
+                        <div className="relative z-10">
+                            <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center space-x-3">
+                                    <motion.div
+                                        animate={{ 
+                                            y: [0, -5, 0],
+                                            rotate: [0, 10, -10, 0]
+                                        }}
+                                        transition={{ 
+                                            duration: 3,
+                                            repeat: Infinity,
+                                            ease: "easeInOut"
+                                        }}
+                                    >
+                                        <Crown className="w-8 h-8 text-yellow-300" />
+                                    </motion.div>
+                                    <h3 className="text-white text-xl font-bold">プレミアムプラン</h3>
+                                </div>
+                                <Sparkles className="w-6 h-6 text-yellow-300" />
+                            </div>
+                            <p className="text-white/90 text-sm mb-4 leading-relaxed">
+                                限定機能を解放して、より多くのファンとつながりましょう
+                            </p>
+                            <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                className="bg-white text-pink-600 px-6 py-3 rounded-full font-bold text-sm shadow-lg w-full"
+                            >
+                                詳細を見る
                             </motion.button>
                         </div>
                     </motion.div>
@@ -185,10 +375,21 @@ const AccountPage = () => {
             {/* Floating Create Button */}
             <motion.button
                 onClick={handleCancel}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="fixed bottom-24 right-6 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-2xl z-50 border-2 border-white/20"
+                whileHover={{ scale: 1.1, y: -3 }}
+                whileTap={{ scale: 0.9 }}
+                animate={{ 
+                    y: [0, -5, 0],
+                }}
+                transition={{ 
+                    y: {
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: "easeInOut"
+                    }
+                }}
+                className="fixed bottom-24 right-6 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-2xl z-50 border-4 border-white"
                 aria-label="Create new post"
+                data-testid="button-create-float"
             >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -196,7 +397,7 @@ const AccountPage = () => {
                     viewBox="0 0 24 24"
                     strokeWidth={2.5}
                     stroke="currentColor"
-                    className="w-6 h-6"
+                    className="w-7 h-7"
                 >
                     <path
                         strokeLinecap="round"
@@ -212,30 +413,47 @@ const AccountPage = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+                        className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
                         onClick={() => setShowModal(false)}
                     >
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.9, y: 20 }}
-                            className="bg-gradient-to-br from-gray-900 to-black rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-white/10"
+                            className="bg-white rounded-3xl max-w-sm w-full p-8 shadow-2xl border-2 border-pink-100"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <p className="text-white font-semibold mb-6 text-center text-lg">
-                                クリエイターとして投稿するには登録が必要です
+                            <motion.div
+                                animate={{ 
+                                    rotate: [0, 10, -10, 0],
+                                }}
+                                transition={{ 
+                                    duration: 2,
+                                    repeat: Infinity,
+                                    ease: "easeInOut"
+                                }}
+                                className="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl"
+                            >
+                                <Crown className="w-8 h-8 text-white" />
+                            </motion.div>
+                            <p className="text-gray-800 font-bold mb-6 text-center text-lg leading-relaxed">
+                                クリエイターとして投稿するには<br />登録が必要です
                             </p>
                             <motion.button
+                                whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 onClick={handleRegisterModal}
-                                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3 rounded-full w-full font-bold shadow-lg mb-3"
+                                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-4 rounded-full w-full font-bold shadow-xl mb-3 text-base"
+                                data-testid="button-register-creator"
                             >
                                 クリエイター登録
                             </motion.button>
                             <motion.button
+                                whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 onClick={handleCreatePost}
-                                className="bg-white/10 text-white py-3 rounded-full w-full font-semibold backdrop-blur-sm border border-white/20"
+                                className="bg-gray-100 text-gray-700 py-4 rounded-full w-full font-semibold border-2 border-gray-200 text-base"
+                                data-testid="button-skip"
                             >
                                 スキップ
                             </motion.button>
