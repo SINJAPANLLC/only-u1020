@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
   Plus, 
   CreditCard,
   Trash2,
-  Edit3,
   Check,
   AlertCircle,
   Shield,
-  Lock
+  Lock,
+  Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -43,25 +43,11 @@ const PaymentMethodsPage = () => {
   ]);
 
   const getCardIcon = (brand) => {
-    switch (brand.toLowerCase()) {
-      case 'visa':
-        return '💳';
-      case 'mastercard':
-        return '💳';
-      case 'amex':
-        return '💳';
-      default:
-        return '💳';
-    }
+    return '💳';
   };
 
   const handleSetDefault = (id) => {
-    setPaymentMethods(prev => 
-      prev.map(method => ({
-        ...method,
-        isDefault: method.id === id
-      }))
-    );
+    setPaymentMethods(prev => prev.map(method => ({ ...method, isDefault: method.id === id })));
   };
 
   const handleDeleteMethod = (id) => {
@@ -70,252 +56,108 @@ const PaymentMethodsPage = () => {
   };
 
   const handleAddMethod = () => {
-    // 新しい支払い方法を追加する処理
     console.log('新しい支払い方法を追加');
     setShowAddModal(false);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm">
-        <div className="flex items-center justify-between p-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">戻る</span>
-          </button>
-          <h1 className="text-lg font-semibold text-gray-900">支払い方法</h1>
-          <div className="w-16"></div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+          <ArrowLeft size={24} />
+        </motion.button>
+        <div className="flex items-center">
+          <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+            <CreditCard className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">支払い方法</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4 space-y-6">
-        {/* Security Notice */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-          <div className="flex items-start space-x-3">
-            <Shield className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+      <div className="p-6 space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-to-br from-blue-100 to-blue-200 border-2 border-blue-300 rounded-2xl p-6 relative overflow-hidden shadow-lg">
+          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl" />
+          <div className="flex items-start space-x-4 relative z-10">
+            <Shield className="w-6 h-6 text-blue-700 mt-1" />
             <div>
-              <h3 className="font-medium text-blue-900">セキュリティ</h3>
-              <p className="text-sm text-blue-700 mt-1">
-                お客様の支払い情報は暗号化され、安全に保存されています。
-              </p>
+              <h3 className="font-bold text-blue-900 mb-2 text-lg">セキュリティ</h3>
+              <p className="text-base text-blue-800">お客様の支払い情報は暗号化され、安全に保存されています。</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Payment Methods List */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-gray-900">登録済みの支払い方法</h2>
-          {paymentMethods.map((method) => (
-            <motion.div
-              key={method.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-200"
-            >
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold text-gray-900">登録済みの支払い方法</h2>
+          {paymentMethods.map((method, index) => (
+            <motion.div key={method.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.1 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white rounded-2xl p-5 shadow-lg border-2 border-pink-100">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-12 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded flex items-center justify-center">
-                    <span className="text-white text-sm font-bold">
-                      {getCardIcon(method.brand)}
-                    </span>
-                  </div>
+                <div className="flex items-center space-x-4">
+                  <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity, delay: index * 0.5 }} className="w-14 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+                    <span className="text-white text-xl">{getCardIcon(method.brand)}</span>
+                  </motion.div>
                   <div>
                     <div className="flex items-center space-x-2">
-                      <span className="font-medium text-gray-900">
-                        {method.brand} •••• {method.last4}
-                      </span>
+                      <span className="font-bold text-gray-900 text-lg" data-testid={`text-card-info-${method.id}`}>{method.brand} •••• {method.last4}</span>
                       {method.isDefault && (
-                        <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
-                          デフォルト
-                        </span>
+                        <span className="bg-gradient-to-r from-green-100 to-green-200 text-green-800 text-xs px-3 py-1 rounded-full font-bold border border-green-300" data-testid={`text-default-badge-${method.id}`}>デフォルト</span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-500">
-                      {method.holderName} • {method.expiryMonth}/{method.expiryYear}
-                    </p>
+                    <p className="text-sm text-gray-600 font-medium" data-testid={`text-holder-expiry-${method.id}`}>{method.holderName} • {method.expiryMonth}/{method.expiryYear}</p>
                   </div>
                 </div>
                 
                 <div className="flex items-center space-x-2">
                   {!method.isDefault && (
-                    <button
-                      onClick={() => handleSetDefault(method.id)}
-                      className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
+                    <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => handleSetDefault(method.id)} className="p-2 text-gray-400 hover:text-blue-600 transition-colors" data-testid={`button-set-default-${method.id}`}>
+                      <Check className="w-5 h-5" />
+                    </motion.button>
                   )}
-                  <button
-                    onClick={() => setShowDeleteModal(method.id)}
-                    className="p-2 text-gray-400 hover:text-red-600 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => setShowDeleteModal(method.id)} className="p-2 text-gray-400 hover:text-red-600 transition-colors" data-testid={`button-delete-${method.id}`}>
+                    <Trash2 className="w-5 h-5" />
+                  </motion.button>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Add Payment Method */}
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setShowAddModal(true)}
-          className="w-full bg-white border-2 border-dashed border-gray-300 rounded-xl p-6 flex items-center justify-center space-x-3 hover:border-pink-500 hover:bg-pink-50 transition-colors"
-        >
-          <Plus className="w-6 h-6 text-gray-400" />
-          <span className="font-medium text-gray-600">新しい支払い方法を追加</span>
+        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowAddModal(true)} className="w-full bg-white border-2 border-dashed border-pink-300 rounded-2xl p-6 flex items-center justify-center space-x-3 hover:border-pink-500 hover:bg-pink-50 transition-all shadow-md" data-testid="button-add">
+          <Plus className="w-6 h-6 text-pink-500" />
+          <span className="font-bold text-pink-700">新しい支払い方法を追加</span>
         </motion.button>
 
-        {/* Payment Info */}
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">支払い情報</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <span className="text-gray-600">次回請求日</span>
-              <span className="font-medium">2024年2月15日</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">請求金額</span>
-              <span className="font-medium">¥5,980</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">支払い方法</span>
-              <span className="font-medium">Visa •••• 4242</span>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6">
+          <div className="flex items-start space-x-4">
+            <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
+            <div>
+              <h4 className="font-bold text-pink-900 mb-2 text-lg">お支払いについて</h4>
+              <ul className="text-base text-pink-800 space-y-2">
+                <li className="flex items-center"><Lock className="w-4 h-4 mr-2" />すべての決済は暗号化されています</li>
+                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />カード情報は安全に保管されます</li>
+                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />いつでも支払い方法を変更できます</li>
+              </ul>
             </div>
           </div>
-        </div>
-
-        {/* Security Features */}
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">セキュリティ機能</h3>
-          <div className="space-y-3">
-            <div className="flex items-center space-x-3">
-              <Lock className="w-5 h-5 text-green-600" />
-              <span className="text-sm text-gray-700">SSL暗号化通信</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Shield className="w-5 h-5 text-green-600" />
-              <span className="text-sm text-gray-700">PCI DSS準拠</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <AlertCircle className="w-5 h-5 text-green-600" />
-              <span className="text-sm text-gray-700">不正利用監視</span>
-            </div>
-          </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Add Payment Method Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-xl p-6 w-full max-w-sm"
-          >
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">支払い方法を追加</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  カード番号
-                </label>
-                <input
-                  type="text"
-                  placeholder="1234 5678 9012 3456"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                />
+      <AnimatePresence>
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowDeleteModal(null)}>
+            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl p-6 w-full max-w-sm">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><Trash2 className="w-8 h-8 text-red-600" /></div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">支払い方法を削除</h3>
+                <p className="text-gray-600">この支払い方法を削除してもよろしいですか？</p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    有効期限
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="MM/YY"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    CVC
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="123"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                  />
-                </div>
+              <div className="space-y-3">
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => handleDeleteMethod(showDeleteModal)} className="w-full bg-red-600 text-white py-4 rounded-xl font-bold hover:bg-red-700 transition-all">削除する</motion.button>
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => setShowDeleteModal(null)} className="w-full bg-gray-200 text-gray-700 py-4 rounded-xl font-bold hover:bg-gray-300 transition-all">キャンセル</motion.button>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  カード名義人
-                </label>
-                <input
-                  type="text"
-                  placeholder="TARO TANAKA"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                />
-              </div>
-            </div>
-            
-            <div className="flex space-x-3 mt-6">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors"
-              >
-                キャンセル
-              </button>
-              <button
-                onClick={handleAddMethod}
-                className="flex-1 bg-pink-500 text-white py-3 rounded-lg font-medium hover:bg-pink-600 transition-colors"
-              >
-                追加
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
-
-      {/* Delete Confirmation Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-xl p-6 w-full max-w-sm"
-          >
-            <div className="text-center mb-6">
-              <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">支払い方法を削除しますか？</h3>
-              <p className="text-gray-600 text-sm">
-                この操作は取り消せません。
-              </p>
-            </div>
-            
-            <div className="flex space-x-3">
-              <button
-                onClick={() => setShowDeleteModal(null)}
-                className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors"
-              >
-                キャンセル
-              </button>
-              <button
-                onClick={() => handleDeleteMethod(showDeleteModal)}
-                className="flex-1 bg-red-500 text-white py-3 rounded-lg font-medium hover:bg-red-600 transition-colors"
-              >
-                削除
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <BottomNavigationWithCreator active="account" />
     </div>

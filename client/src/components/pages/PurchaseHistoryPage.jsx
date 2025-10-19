@@ -10,7 +10,8 @@ import {
   XCircle,
   Clock,
   Filter,
-  Search
+  Search,
+  Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -21,291 +22,149 @@ const PurchaseHistoryPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [purchases] = useState([
-    {
-      id: 'PUR-2024-001',
-      date: '2024-01-15',
-      type: 'subscription',
-      title: 'プレミアムプラン',
-      description: '月額サブスクリプション',
-      amount: 5980,
-      status: 'completed',
-      paymentMethod: 'Visa •••• 4242',
-      nextBilling: '2024-02-15'
-    },
-    {
-      id: 'PUR-2024-002',
-      date: '2024-01-10',
-      type: 'one-time',
-      title: '特別動画パック',
-      description: '限定コンテンツ 5本セット',
-      amount: 2980,
-      status: 'completed',
-      paymentMethod: 'Visa •••• 4242'
-    },
-    {
-      id: 'PUR-2024-003',
-      date: '2024-01-05',
-      type: 'subscription',
-      title: 'ベーシックプラン',
-      description: '月額サブスクリプション',
-      amount: 2980,
-      status: 'cancelled',
-      paymentMethod: 'Mastercard •••• 5555'
-    },
-    {
-      id: 'PUR-2024-004',
-      date: '2024-01-01',
-      type: 'one-time',
-      title: '新年特別コンテンツ',
-      description: '2024年新年限定動画',
-      amount: 1980,
-      status: 'completed',
-      paymentMethod: 'Visa •••• 4242'
-    },
-    {
-      id: 'PUR-2023-120',
-      date: '2023-12-25',
-      type: 'subscription',
-      title: 'VIPプラン',
-      description: '月額サブスクリプション',
-      amount: 9980,
-      status: 'completed',
-      paymentMethod: 'Visa •••• 4242'
-    }
+    { id: 'PUR-2024-001', date: '2024-01-15', type: 'subscription', title: 'プレミアムプラン', description: '月額サブスクリプション', amount: 5980, status: 'completed', paymentMethod: 'Visa •••• 4242', nextBilling: '2024-02-15' },
+    { id: 'PUR-2024-002', date: '2024-01-10', type: 'one-time', title: '特別動画パック', description: '限定コンテンツ 5本セット', amount: 2980, status: 'completed', paymentMethod: 'Visa •••• 4242' },
+    { id: 'PUR-2024-003', date: '2024-01-05', type: 'subscription', title: 'ベーシックプラン', description: '月額サブスクリプション', amount: 2980, status: 'cancelled', paymentMethod: 'Mastercard •••• 5555' },
+    { id: 'PUR-2024-004', date: '2024-01-01', type: 'one-time', title: '新年特別コンテンツ', description: '2024年新年限定動画', amount: 1980, status: 'completed', paymentMethod: 'Visa •••• 4242' },
+    { id: 'PUR-2023-120', date: '2023-12-25', type: 'subscription', title: 'VIPプラン', description: '月額サブスクリプション', amount: 9980, status: 'completed', paymentMethod: 'Visa •••• 4242' }
   ]);
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('ja-JP', {
-      style: 'currency',
-      currency: 'JPY',
-      minimumFractionDigits: 0
-    }).format(amount);
+    return new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY', minimumFractionDigits: 0 }).format(amount);
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('ja-JP', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    return new Date(dateString).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'completed':
-        return <CheckCircle className="w-5 h-5 text-green-500" />;
-      case 'cancelled':
-        return <XCircle className="w-5 h-5 text-red-500" />;
-      case 'pending':
-        return <Clock className="w-5 h-5 text-yellow-500" />;
-      default:
-        return <Clock className="w-5 h-5 text-gray-500" />;
+      case 'completed': return <CheckCircle className="w-5 h-5 text-green-500" />;
+      case 'cancelled': return <XCircle className="w-5 h-5 text-red-500" />;
+      case 'pending': return <Clock className="w-5 h-5 text-yellow-500" />;
+      default: return <Clock className="w-5 h-5 text-gray-500" />;
     }
   };
 
   const getStatusText = (status) => {
     switch (status) {
-      case 'completed':
-        return '完了';
-      case 'cancelled':
-        return 'キャンセル済み';
-      case 'pending':
-        return '処理中';
-      default:
-        return '不明';
+      case 'completed': return '完了';
+      case 'cancelled': return 'キャンセル済み';
+      case 'pending': return '処理中';
+      default: return '不明';
     }
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed':
-        return 'text-green-600 bg-green-100';
-      case 'cancelled':
-        return 'text-red-600 bg-red-100';
-      case 'pending':
-        return 'text-yellow-600 bg-yellow-100';
-      default:
-        return 'text-gray-600 bg-gray-100';
+      case 'completed': return 'text-green-700 bg-gradient-to-r from-green-100 to-green-200 border-green-300';
+      case 'cancelled': return 'text-red-700 bg-gradient-to-r from-red-100 to-red-200 border-red-300';
+      case 'pending': return 'text-yellow-700 bg-gradient-to-r from-yellow-100 to-yellow-200 border-yellow-300';
+      default: return 'text-gray-700 bg-gradient-to-r from-gray-100 to-gray-200 border-gray-300';
     }
   };
 
   const filteredPurchases = purchases.filter(purchase => {
     const matchesFilter = filter === 'all' || purchase.type === filter;
-    const matchesSearch = purchase.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         purchase.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = purchase.title.toLowerCase().includes(searchQuery.toLowerCase()) || purchase.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
-  const totalSpent = purchases
-    .filter(p => p.status === 'completed')
-    .reduce((sum, p) => sum + p.amount, 0);
+  const totalSpent = purchases.filter(p => p.status === 'completed').reduce((sum, p) => sum + p.amount, 0);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm">
-        <div className="flex items-center justify-between p-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">戻る</span>
-          </button>
-          <h1 className="text-lg font-semibold text-gray-900">購入履歴</h1>
-          <div className="w-16"></div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+          <ArrowLeft size={24} />
+        </motion.button>
+        <div className="flex items-center">
+          <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+            <Calendar className="w-7 h-7 text-white mr-3" />
+          </motion.div>
+          <h1 className="text-2xl font-bold text-white">購入履歴</h1>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="p-4 space-y-6">
-        {/* Summary Card */}
-        <div className="bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl p-6 text-white">
-          <h2 className="text-lg font-semibold mb-2">購入統計</h2>
-          <div className="flex items-center justify-between">
+      <div className="p-6 space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-6 border-2 border-pink-200 shadow-xl relative overflow-hidden">
+          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl" />
+          <h2 className="text-xl font-bold text-pink-900 mb-4 relative z-10">購入統計</h2>
+          <div className="flex items-center justify-between relative z-10">
             <div>
-              <p className="text-2xl font-bold">{formatCurrency(totalSpent)}</p>
-              <p className="text-pink-100">総購入額</p>
+              <p className="text-3xl font-bold text-pink-900" data-testid="text-total-spent">{formatCurrency(totalSpent)}</p>
+              <p className="text-pink-700 font-medium">総購入額</p>
             </div>
             <div className="text-right">
-              <p className="text-2xl font-bold">{purchases.filter(p => p.status === 'completed').length}</p>
-              <p className="text-pink-100">購入回数</p>
+              <p className="text-3xl font-bold text-pink-900" data-testid="text-purchase-count">{purchases.filter(p => p.status === 'completed').length}</p>
+              <p className="text-pink-700 font-medium">購入回数</p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Search and Filter */}
         <div className="space-y-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="購入履歴を検索..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500"
-            />
-          </div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl p-4 shadow-lg border-2 border-pink-100">
+            <div className="relative mb-4">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-pink-400 w-5 h-5" />
+              <input type="text" placeholder="購入を検索..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-12 pr-4 py-3 border-2 border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent font-semibold" data-testid="input-search" />
+            </div>
+            <div className="flex space-x-2">
+              {[{ id: 'all', label: 'すべて' }, { id: 'subscription', label: 'サブスク' }, { id: 'one-time', label: '単品' }].map((option) => (
+                <motion.button key={option.id} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setFilter(option.id)} className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${filter === option.id ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-md' : 'bg-gray-100 text-gray-600'}`} data-testid={`button-filter-${option.id}`}>
+                  {option.label}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
 
-          <div className="flex space-x-2">
-            <button
-              onClick={() => setFilter('all')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === 'all'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-white text-gray-600 border border-gray-300'
-              }`}
-            >
-              すべて
-            </button>
-            <button
-              onClick={() => setFilter('subscription')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === 'subscription'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-white text-gray-600 border border-gray-300'
-              }`}
-            >
-              サブスク
-            </button>
-            <button
-              onClick={() => setFilter('one-time')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filter === 'one-time'
-                  ? 'bg-pink-500 text-white'
-                  : 'bg-white text-gray-600 border border-gray-300'
-              }`}
-            >
-              単発購入
-            </button>
-          </div>
-        </div>
-
-        {/* Purchase List */}
-        <div className="space-y-3">
           {filteredPurchases.map((purchase, index) => (
-            <motion.div
-              key={purchase.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-xl p-4 shadow-sm border border-gray-200"
-            >
+            <motion.div key={purchase.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.05 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white border-2 border-pink-100 rounded-2xl p-5 shadow-lg">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <h3 className="font-semibold text-gray-900">{purchase.title}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(purchase.status)}`}>
-                      {getStatusText(purchase.status)}
-                    </span>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <h3 className="font-bold text-lg text-gray-900" data-testid={`text-purchase-title-${purchase.id}`}>{purchase.title}</h3>
+                    <span className={`px-3 py-1 text-xs font-bold rounded-full border ${getStatusColor(purchase.status)}`} data-testid={`text-status-${purchase.id}`}>{getStatusText(purchase.status)}</span>
                   </div>
-                  <p className="text-sm text-gray-600 mb-2">{purchase.description}</p>
+                  <p className="text-sm text-gray-600 font-medium mb-2">{purchase.description}</p>
                   <div className="flex items-center space-x-4 text-xs text-gray-500">
-                    <div className="flex items-center space-x-1">
-                      <Calendar className="w-3 h-3" />
-                      <span>{formatDate(purchase.date)}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <CreditCard className="w-3 h-3" />
-                      <span>{purchase.paymentMethod}</span>
-                    </div>
+                    <span className="flex items-center" data-testid={`text-date-${purchase.id}`}><Calendar className="w-4 h-4 mr-1" />{formatDate(purchase.date)}</span>
+                    <span className="flex items-center"><CreditCard className="w-4 h-4 mr-1" />{purchase.paymentMethod}</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-bold text-gray-900">{formatCurrency(purchase.amount)}</p>
+                  <p className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid={`text-amount-${purchase.id}`}>{formatCurrency(purchase.amount)}</p>
                   {purchase.nextBilling && (
-                    <p className="text-xs text-gray-500">次回: {formatDate(purchase.nextBilling)}</p>
+                    <p className="text-xs text-gray-500 mt-1">次回: {formatDate(purchase.nextBilling)}</p>
                   )}
                 </div>
               </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                <div className="flex items-center space-x-2">
-                  {getStatusIcon(purchase.status)}
-                  <span className="text-sm text-gray-600">注文番号: {purchase.id}</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <button className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
-                    <Eye className="w-4 h-4" />
-                  </button>
-                  {purchase.status === 'completed' && (
-                    <button className="p-2 text-gray-400 hover:text-green-600 transition-colors">
-                      <Download className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+              <div className="flex space-x-2">
+                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex-1 bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700 py-2 rounded-xl font-bold text-sm hover:shadow-md transition-all flex items-center justify-center space-x-1" data-testid={`button-view-${purchase.id}`}>
+                  <Eye className="w-4 h-4" />
+                  <span>詳細</span>
+                </motion.button>
+                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex-1 bg-blue-100 text-blue-700 py-2 rounded-xl font-bold text-sm hover:bg-blue-200 transition-all flex items-center justify-center space-x-1">
+                  <Download className="w-4 h-4" />
+                  <span>領収書</span>
+                </motion.button>
               </div>
             </motion.div>
           ))}
         </div>
 
-        {filteredPurchases.length === 0 && (
-          <div className="text-center py-12">
-            <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">購入履歴がありません</h3>
-            <p className="text-gray-600">検索条件を変更してお試しください。</p>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6">
+          <div className="flex items-start space-x-4">
+            <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
+            <div>
+              <h4 className="font-bold text-pink-900 mb-2 text-lg">購入履歴について</h4>
+              <ul className="text-base text-pink-800 space-y-2">
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />すべての取引は安全に記録されています</li>
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />領収書はいつでもダウンロード可能です</li>
+                <li className="flex items-center"><CheckCircle className="w-4 h-4 mr-2" />過去の購入を検索できます</li>
+              </ul>
+            </div>
           </div>
-        )}
-
-        {/* Export Options */}
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">データエクスポート</h3>
-          <div className="space-y-3">
-            <button className="w-full bg-white border border-gray-200 rounded-lg p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
-              <div className="flex items-center space-x-3">
-                <Download className="w-5 h-5 text-gray-600" />
-                <span className="font-medium text-gray-900">CSV形式でダウンロード</span>
-              </div>
-              <ArrowLeft className="w-4 h-4 text-gray-400 rotate-180" />
-            </button>
-            <button className="w-full bg-white border border-gray-200 rounded-lg p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
-              <div className="flex items-center space-x-3">
-                <Download className="w-5 h-5 text-gray-600" />
-                <span className="font-medium text-gray-900">PDF形式でダウンロード</span>
-              </div>
-              <ArrowLeft className="w-4 h-4 text-gray-400 rotate-180" />
-            </button>
-          </div>
-        </div>
+        </motion.div>
       </div>
 
       <BottomNavigationWithCreator active="account" />
