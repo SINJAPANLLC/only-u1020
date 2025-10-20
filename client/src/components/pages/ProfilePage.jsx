@@ -45,6 +45,22 @@ const ProfilePage = () => {
     const [userPosts, setUserPosts] = useState([]);
     const [userNotFound, setUserNotFound] = useState(false);
 
+    // Check for subscription status from URL params
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const subscriptionStatus = urlParams.get('subscription');
+
+        if (subscriptionStatus === 'success') {
+            alert('✅ サブスクリプションに加入しました！ご利用ありがとうございます。');
+            // Clean up URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        } else if (subscriptionStatus === 'cancelled') {
+            alert('決済がキャンセルされました。');
+            // Clean up URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    }, []);
+
     // Firestore からユーザーデータを取得
     useEffect(() => {
         const fetchUserData = async () => {
@@ -275,14 +291,46 @@ const ProfilePage = () => {
     };
 
     const handlePlanSubscribe = async (planId) => {
+        if (!currentUser) {
+            alert('サブスクリプションに加入するにはログインが必要です。');
+            navigate('/login');
+            return;
+        }
+
         try {
             const plan = subscriptionPlans.find(p => p.id === planId);
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            alert(`${plan.title}に加入しました！`);
-            setShowPlanModal(null);
+            if (!plan) {
+                alert('プランが見つかりません。');
+                return;
+            }
+
+            // Create Stripe Checkout Session
+            const response = await fetch('/api/create-subscription-checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    planId: plan.id,
+                    planTitle: plan.title,
+                    planPrice: plan.price,
+                    creatorId: profileData.id,
+                    creatorName: profileData.name,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (data.url) {
+                // Redirect to Stripe Checkout
+                window.location.href = data.url;
+            } else {
+                throw new Error('Checkout URLの取得に失敗しました');
+            }
         } catch (error) {
             console.error('プラン加入に失敗しました:', error);
-            alert('プラン加入に失敗しました。しばらくしてからお試しください。');
+            alert('決済ページへの遷移に失敗しました。しばらくしてからお試しください。');
+            setShowPlanModal(null);
         }
     };
 

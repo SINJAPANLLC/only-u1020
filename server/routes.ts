@@ -796,6 +796,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Stripe Checkout Session for Subscription
+  // Reference: blueprint:javascript_stripe integration
+  app.post("/api/create-subscription-checkout", async (req, res) => {
+    try {
+      const { planId, planTitle, planPrice, creatorId, creatorName } = req.body;
+
+      if (!planId || !planTitle || !planPrice || !creatorId) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Convert price string (e.g., "1000") to cents
+      const priceMatch = planPrice.match(/\d+/);
+      if (!priceMatch) {
+        return res.status(400).json({ error: 'Invalid price format' });
+      }
+      const amount = parseInt(priceMatch[0]) * 100; // Convert to cents
+
+      // Create Stripe Checkout Session
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'jpy',
+              product_data: {
+                name: `${creatorName} - ${planTitle}`,
+                description: `月額サブスクリプションプラン`,
+              },
+              unit_amount: amount,
+              recurring: {
+                interval: 'month',
+              },
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'subscription',
+        success_url: `${req.headers.origin}/profile/${creatorId}?subscription=success&plan=${planId}`,
+        cancel_url: `${req.headers.origin}/profile/${creatorId}?subscription=cancelled`,
+        metadata: {
+          planId,
+          creatorId,
+        },
+      });
+
+      res.json({ sessionId: session.id, url: session.url });
+    } catch (error: any) {
+      console.error('Error creating checkout session:', error);
+      res.status(500).json({ error: 'Error creating checkout session: ' + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
