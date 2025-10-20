@@ -806,12 +806,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      // Extract price amount (JPY doesn't use cents, so no conversion needed)
+      // Extract creator's base price
       const priceMatch = planPrice.match(/\d+/);
       if (!priceMatch) {
         return res.status(400).json({ error: 'Invalid price format' });
       }
-      const amount = parseInt(priceMatch[0]); // JPY uses whole yen units, not cents
+      const basePrice = parseInt(priceMatch[0]);
+      
+      // Calculate total: base price + 10% tax + 10% platform fee
+      const tax = Math.floor(basePrice * 0.10); // 10% consumption tax
+      const platformFee = Math.floor(basePrice * 0.10); // 10% platform fee
+      const amount = basePrice + tax + platformFee; // Total amount in JPY
 
       // Create Stripe Checkout Session
       const session = await stripe.checkout.sessions.create({
