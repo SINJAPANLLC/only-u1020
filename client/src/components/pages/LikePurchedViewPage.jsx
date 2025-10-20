@@ -14,6 +14,12 @@ const UserContentPage = () => {
     const location = useLocation();
     const { likedPosts, savedPosts, toggleLike, toggleSave, isLiked, isSaved } = useUserInteractions();
     const { stats, updateLikedCount, updateSavedCount } = useUserStats();
+    
+    // デバッグ: stats値を確認
+    useEffect(() => {
+        console.log('📊 LikePurchedViewPage stats:', stats);
+    }, [stats]);
+    
     // const { contentType = 'purchased' } = useParams();
 
     const [filter, setFilter] = useState('all');
