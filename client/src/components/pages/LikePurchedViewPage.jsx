@@ -414,7 +414,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">購入済み</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                                className="text-lg font-bold text-pink-600"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity }}
                             >
@@ -442,7 +442,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">保存済み</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent"
+                                className="text-lg font-bold text-pink-600"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity, delay: 0.3 }}
                             >
@@ -470,7 +470,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">いいね</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent"
+                                className="text-lg font-bold text-pink-600"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity, delay: 0.6 }}
                             >
@@ -498,7 +498,7 @@ const UserContentPage = () => {
                             </motion.div>
                             <div className="text-xs font-bold text-gray-700">視聴履歴</div>
                             <motion.div 
-                                className="text-lg font-bold bg-gradient-to-r from-pink-600 to-pink-700 bg-clip-text text-transparent"
+                                className="text-lg font-bold text-pink-600"
                                 animate={{ scale: [1, 1.05, 1] }}
                                 transition={{ duration: 2, repeat: Infinity, delay: 0.9 }}
                             >
