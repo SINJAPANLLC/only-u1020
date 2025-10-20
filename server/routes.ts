@@ -806,12 +806,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      // Convert price string (e.g., "1000") to cents
+      // Extract price amount (JPY doesn't use cents, so no conversion needed)
       const priceMatch = planPrice.match(/\d+/);
       if (!priceMatch) {
         return res.status(400).json({ error: 'Invalid price format' });
       }
-      const amount = parseInt(priceMatch[0]) * 100; // Convert to cents
+      const amount = parseInt(priceMatch[0]); // JPY uses whole yen units, not cents
 
       // Create Stripe Checkout Session
       const session = await stripe.checkout.sessions.create({
