@@ -202,18 +202,18 @@ const SocialFeedScreen = () => {
         
         console.log('Posts snapshot size:', postsSnapshot.size);
         
-        // 投稿データを処理
+        // 投稿データを処理（ユーザー情報も取得）
         const fetchedPosts = [];
         
-        postsSnapshot.forEach((doc) => {
-          const postData = doc.data();
+        for (const docSnapshot of postsSnapshot.docs) {
+          const postData = docSnapshot.data();
           
           console.log('📄 Post data:', {
-            id: doc.id,
+            id: docSnapshot.id,
             hasFiles: !!(postData.files),
             filesLength: postData.files?.length,
             visibility: postData.visibility,
-            files: postData.files
+            userId: postData.userId
           });
           
           // Only include posts with images
@@ -227,9 +227,32 @@ const SocialFeedScreen = () => {
             if (fileUrl) {
               const isVideo = firstFile.type && firstFile.type.startsWith('video/');
               
-              // 投稿データに既に含まれているユーザー情報を使用
+              // ユーザー情報をusersコレクションから取得（VideoPageと同じ方法）
+              let userAvatar = null;
+              let userName = postData.userName || 'Anonymous';
+              let userFollowers = 0;
+              
+              if (postData.userId) {
+                try {
+                  const userDocRef = doc(db, 'users', postData.userId);
+                  const userDocSnap = await getDoc(userDocRef);
+                  
+                  if (userDocSnap.exists()) {
+                    const userData = userDocSnap.data();
+                    userAvatar = userData.photoURL || null;
+                    userName = userData.displayName || userData.username || userName;
+                    userFollowers = userData.followers || 0;
+                    console.log('✅ User data fetched for', postData.userId, ':', { userAvatar, userName });
+                  } else {
+                    console.log('⚠️ User document not found for', postData.userId);
+                  }
+                } catch (userError) {
+                  console.error('Error fetching user data:', userError);
+                }
+              }
+              
               const processedPost = {
-                id: doc.id,
+                id: docSnapshot.id,
                 ...postData,
                 imageUrl: fileUrl,
                 videoUrl: isVideo ? fileUrl : undefined,
@@ -246,9 +269,9 @@ const SocialFeedScreen = () => {
                 bookmarks: postData.bookmarks || 0,
                 comments: postData.comments || 0,
                 userId: postData.userId || 'anonymous',
-                userName: postData.userName || 'Anonymous',
-                userAvatar: postData.userAvatar || null,
-                userFollowers: postData.userFollowers || 0,
+                userName: userName,
+                userAvatar: userAvatar,
+                userFollowers: userFollowers,
                 genres: postData.genres || [],
                 tags: postData.tags || []
               };
@@ -256,7 +279,7 @@ const SocialFeedScreen = () => {
               fetchedPosts.push(processedPost);
             }
           }
-        });
+        }
         
         console.log('Processed feed posts:', fetchedPosts);
         
