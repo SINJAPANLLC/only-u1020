@@ -315,7 +315,7 @@ const HighQualityPlanPage = () => {
       <AnimatePresence>
         {showPaymentDetails && (
           <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50" onClick={() => setShowPaymentDetails(false)} data-testid="modal-payment-details">
-            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl p-6 w-full max-w-md max-h-[85vh] overflow-y-auto pb-safe" data-testid="container-payment-details">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl p-6 pb-24 w-full max-w-md max-h-[85vh] overflow-y-auto" data-testid="container-payment-details">
               <h3 className="text-xl font-bold text-gray-900 mb-4">お支払い詳細</h3>
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between"><span className="text-gray-600">プラン料金</span><span className="font-bold">{formatCurrency(creatorPrice)}</span></div>
