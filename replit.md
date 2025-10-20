@@ -74,3 +74,40 @@ The platform is built with a React frontend using Vite, Tailwind CSS for styling
         *   Not following: Pink gradient + UserPlus icon + "フォロー"
     *   Applied to both TopCreatorCard and CreatorListItem
     *   data-testid: `button-follow-${creator.id}`
+
+### Message Page - Real-time Messaging Implementation
+**Core Features:**
+*   Firebase Realtime Database integration for real-time messaging
+*   Conversation list with unread message indicators
+*   Real-time message synchronization using `onValue` listeners
+*   Message sending with timestamp tracking
+*   Automatic scroll to latest messages
+
+**User Management:**
+*   Dynamic user fetching from Firestore users collection
+*   User data normalization (displayName → name, photoURL → avatar)
+*   Two-tab user selection modal:
+    *   "フォロー中" (Followed users)
+    *   "すべてのユーザー" (All users)
+*   Performance optimization: Reuses usersSnapshot to fetch following list
+*   Proper fallbacks for missing user information (avatar, name, username)
+
+**Technical Implementation:**
+*   Firebase Realtime Database paths:
+    *   `userConversations/{uid}` - User's conversation metadata
+    *   `messages/{chatId}` - Chat messages
+*   UnreadMessagesContext for global unread count management
+*   LocalStorage for tracking last read times
+*   Conversation sorting by lastMessageTime (descending)
+*   Chat creation with bidirectional user conversation data
+*   data-testid attributes: `button-send`, `button-tab-followed`, `button-tab-all`, `user-select-${userId}`, etc.
+
+**UI/UX:**
+*   Pink gradient theme throughout
+*   Smooth animations with Framer Motion
+*   Empty states with call-to-action buttons
+*   Loading states during message sending
+*   Conversation filtering (all/unread)
+*   User avatars with fallback initials
+*   Verified user badges
+*   Online status indicators
