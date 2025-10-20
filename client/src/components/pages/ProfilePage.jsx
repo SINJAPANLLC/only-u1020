@@ -313,6 +313,8 @@ const ProfilePage = () => {
                 return bTime - aTime;
             });
 
+            console.log('📋 Posts array:', posts.map(p => ({ id: p.id, thumbnail: p.thumbnail })));
+            
             setUserPosts(posts);
             setContentData(posts);
         } catch (error) {
