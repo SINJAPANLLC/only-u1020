@@ -37,7 +37,6 @@ import PaymentMethodsPage from './components/pages/PaymentMethodsPage';
 import PurchaseHistoryPage from './components/pages/PurchaseHistoryPage';
 import CouponListPage from './components/pages/CouponListPage';
 import ExclusiveCreatorRegistrationPage from './components/pages/ExclusiveCreatorRegistrationPage';
-import CreatorRegistrationPage from './components/pages/CreatorRegistrationPage';
 import CreatorRankingPage from './components/pages/CreatorRankingPage';
 import ActivePlansPage from './components/pages/ActivePlansPage';
 import MyPostsPage from './components/pages/MyPostsPage';
@@ -86,7 +85,6 @@ import PushNotificationManagement from "./components/pages/admin/PushNotificatio
 import FeaturedPickupManagement from "./components/pages/admin/FeaturedPickupManagement";
 import HomeSliderManagement from "./components/pages/admin/HomeSliderManagement";
 import TransferRequestManagement from "./components/pages/admin/TransferRequestManagement";
-import CreatorApplicationManagement from "./components/pages/admin/CreatorApplicationManagement";
 import AdminLogin from "./components/pages/admin/AdminLogin";
 
 const AccountWrapper = () => {
@@ -199,7 +197,6 @@ const AppRoutes = () => {
       <Route path="/purchase-history" element={<ProtectedRoute><PurchaseHistoryPage /></ProtectedRoute>} />
       <Route path="/coupons" element={<ProtectedRoute><CouponListPage /></ProtectedRoute>} />
       <Route path="/exclusive-creator-registration" element={<ProtectedRoute><ExclusiveCreatorRegistrationPage /></ProtectedRoute>} />
-      <Route path="/creator-registration" element={<ProtectedRoute><CreatorRegistrationPage /></ProtectedRoute>} />
       <Route path="/creator-ranking" element={<ProtectedRoute><CreatorRankingPage /></ProtectedRoute>} />
       <Route path="/active-plans" element={<ProtectedRoute><ActivePlansPage /></ProtectedRoute>} />
       <Route path="/my-posts" element={<ProtectedRoute><MyPostsPage /></ProtectedRoute>} />
@@ -237,7 +234,6 @@ const AppRoutes = () => {
         <Route index element={<Dashboard />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="creators" element={<Creators />} />
-        <Route path="creator-applications" element={<CreatorApplicationManagement />} />
                 <Route path="reports" element={<ReportManagement />} />
                 <Route path="email-notifications" element={<EmailNotificationManagement />} />
                 <Route path="push-notifications" element={<PushNotificationManagement />} />

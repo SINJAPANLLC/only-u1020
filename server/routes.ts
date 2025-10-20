@@ -3,7 +3,6 @@ import { createServer, type Server } from "http";
 import express from "express";
 import Stripe from "stripe";
 import crypto from "crypto";
-import { admin } from "./firebase";
 
 // Initialize Stripe with secret key from environment variables
 // Reference: blueprint:javascript_stripe integration
@@ -898,96 +897,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Error creating payment intent:', error);
       res.status(500).json({ error: 'Error creating payment intent: ' + error.message });
-    }
-  });
-
-  // Creator Application Management Endpoints
-  // Get all creator applications (Admin only)
-  app.get("/api/creator-applications", async (req, res) => {
-    try {
-      const applicationsSnapshot = await admin.firestore()
-        .collection('creatorApplications')
-        .orderBy('submittedAt', 'desc')
-        .get();
-      
-      const applications = applicationsSnapshot.docs.map((doc: any) => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      
-      res.json({ applications });
-    } catch (error: any) {
-      console.error('Error fetching creator applications:', error);
-      res.status(500).json({ error: 'Error fetching applications: ' + error.message });
-    }
-  });
-
-  // Approve creator application
-  app.post("/api/approve-creator-application", async (req, res) => {
-    try {
-      const { userId } = req.body;
-
-      if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' });
-      }
-
-      // Update application status
-      await admin.firestore()
-        .collection('creatorApplications')
-        .doc(userId)
-        .update({
-          status: 'approved',
-          reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-
-      // Update user's creatorStatus
-      await admin.firestore()
-        .collection('users')
-        .doc(userId)
-        .update({
-          creatorStatus: 'approved',
-          isCreator: true,
-        });
-
-      res.json({ success: true, message: 'Creator application approved' });
-    } catch (error: any) {
-      console.error('Error approving creator application:', error);
-      res.status(500).json({ error: 'Error approving application: ' + error.message });
-    }
-  });
-
-  // Reject creator application
-  app.post("/api/reject-creator-application", async (req, res) => {
-    try {
-      const { userId, rejectionReason } = req.body;
-
-      if (!userId) {
-        return res.status(400).json({ error: 'User ID is required' });
-      }
-
-      // Update application status
-      await admin.firestore()
-        .collection('creatorApplications')
-        .doc(userId)
-        .update({
-          status: 'rejected',
-          reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
-          rejectionReason: rejectionReason || 'No reason provided',
-        });
-
-      // Update user's creatorStatus
-      await admin.firestore()
-        .collection('users')
-        .doc(userId)
-        .update({
-          creatorStatus: 'rejected',
-          isCreator: false,
-        });
-
-      res.json({ success: true, message: 'Creator application rejected' });
-    } catch (error: any) {
-      console.error('Error rejecting creator application:', error);
-      res.status(500).json({ error: 'Error rejecting application: ' + error.message });
     }
   });
 

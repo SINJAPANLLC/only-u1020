@@ -1,7 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { auth, db } from '../firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
 
 const CreatorContext = createContext();
 
@@ -18,50 +15,32 @@ export const CreatorProvider = ({ children }) => {
   const [isApproved, setIsApproved] = useState(false);
   const [creatorStatus, setCreatorStatus] = useState('none'); // none, pending, approved, rejected
   const [creatorData, setCreatorData] = useState(null);
-  const [userId, setUserId] = useState(null);
 
-  // Firebaseの認証状態を監視してユーザーIDを取得
+  // クリエイター状態を初期化
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUserId(user.uid);
-      } else {
-        setUserId(null);
-        setCreatorStatus('none');
-        setIsCreator(false);
-        setIsApproved(false);
-        setCreatorData(null);
-      }
-    });
-
-    return () => unsubscribeAuth();
-  }, []);
-
-  // クリエイター状態を初期化（Firestoreからリアルタイム取得）
-  useEffect(() => {
-    if (!userId) return;
-
-    const userDocRef = doc(db, 'users', userId);
-    
-    const unsubscribe = onSnapshot(userDocRef, (docSnapshot) => {
-      if (docSnapshot.exists()) {
-        const userData = docSnapshot.data();
-        const status = userData.creatorStatus || 'none';
+    // 実際のアプリでは、APIからユーザーのクリエイター状態を取得
+    const initializeCreatorStatus = async () => {
+      try {
+        // ローカルストレージから状態を取得（デモ用）
+        const savedStatus = localStorage.getItem('creatorStatus');
+        const savedData = localStorage.getItem('creatorData');
         
-        setCreatorStatus(status);
-        setIsCreator(status === 'approved');
-        setIsApproved(status === 'approved');
-        setCreatorData(userData.creatorData || null);
-      } else {
-        setCreatorStatus('none');
-        setIsCreator(false);
-        setIsApproved(false);
-        setCreatorData(null);
+        if (savedStatus) {
+          setCreatorStatus(savedStatus);
+          setIsCreator(savedStatus === 'approved');
+          setIsApproved(savedStatus === 'approved');
+        }
+        
+        if (savedData) {
+          setCreatorData(JSON.parse(savedData));
+        }
+      } catch (error) {
+        console.error('Failed to initialize creator status:', error);
       }
-    });
+    };
 
-    return () => unsubscribe();
-  }, [userId]);
+    initializeCreatorStatus();
+  }, []);
 
   // クリエイター登録申請
   const applyForCreator = async (data) => {

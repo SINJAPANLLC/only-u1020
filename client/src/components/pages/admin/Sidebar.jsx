@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star, Crown, Image, Coins, UserCheck } from "lucide-react";
+import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star, Crown, Image, Coins } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 
@@ -11,7 +11,6 @@ export default function Sidebar({ open, setOpen, onLogout }) {
     { name: t('AdminPage.dashboardPage.title'), path: "/admin", icon: BarChart3 },
     { name: t('AdminPage.userPage.title'), path: "/admin/users", icon: Users },
     { name: t('AdminPage.creatorPage.title'), path: "/admin/creators", icon: UserPlus },
-    { name: "クリエイター申請管理", path: "/admin/creator-applications", icon: UserCheck },
     { name: t('AdminPage.reportsPage.title'), path: "/admin/reports", icon: FileText },
     { name: "運営Pick UP管理", path: "/admin/featured-pickup", icon: Star },
     { name: "Homeスライダー管理", path: "/admin/home-slider", icon: Image },

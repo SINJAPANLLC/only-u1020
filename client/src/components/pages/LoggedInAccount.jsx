@@ -5,7 +5,6 @@ import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
-import { useCreator } from '../../context/CreatorContext';
 import { useTranslation } from 'react-i18next';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../../firebase';
@@ -16,7 +15,6 @@ const LoggedInAccountPage = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { currentUser } = useAuth();
-    const { creatorStatus, canCreatePosts, isPendingApproval, isRejected } = useCreator();
     const [showLogoutModal, setShowLogoutModal] = React.useState(false);
     const [userData, setUserData] = useState(null);
 
@@ -55,7 +53,7 @@ const LoggedInAccountPage = () => {
         else if (path === 'ranking') navigate('/rankingpage');
         else if (path === 'account') navigate('/account');
         else if (path === '/logout') {/* Implement logout logic here */ navigate('/login'); }
-        else if (path === '/creator-registration') navigate('/creator-registration');
+        else if (path === '/register-creator') navigate('/register-creator');
         else if (path === '/creator-dashboard') navigate('/creator-dashboard');
         else if (path) navigate(path);
         else if (path === 'languages') navigate('/settings/language');
@@ -70,7 +68,7 @@ const LoggedInAccountPage = () => {
     const [showModal] = React.useState(false);
 
     const handleRegisterModal = () => {
-        navigate('/creator-registration');
+        navigate('/register-creator');
     };
 
     const handleLogout = async () => {
@@ -122,7 +120,7 @@ const LoggedInAccountPage = () => {
                     </motion.div>
                 </div>
 
-                <div className="px-6 space-y-6 relative z-10" style={{ marginTop: '-3rem' }}>
+                <div className="px-6 -mt-12 space-y-6 relative z-10">
                     {/* Creator Dashboard Section */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -268,7 +266,7 @@ const LoggedInAccountPage = () => {
                                 whileHover={{ scale: 1.02, y: -2 }}
                                 whileTap={{ scale: 0.98 }}
                                 className="block w-full text-left px-5 py-4 bg-white border-2 border-pink-100 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 shadow-md transition-all duration-300 font-semibold"
-                                onClick={() => handleNavigation('/creator-registration')}
+                                onClick={() => handleNavigation('/register-creator')}
                                 data-testid="button-register-creator"
                             >
                                 {t('account.postsOperations.registerCreator')}
