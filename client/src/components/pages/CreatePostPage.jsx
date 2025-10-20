@@ -93,7 +93,7 @@ const CreatePostPage = () => {
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to get upload URL');
+                    throw new Error('アップロードURLの取得に失敗しました');
                 }
 
                 const { uploadURL } = await response.json();
@@ -108,7 +108,7 @@ const CreatePostPage = () => {
                 });
 
                 if (!uploadResponse.ok) {
-                    throw new Error('Failed to upload file');
+                    throw new Error('ファイルのアップロードに失敗しました');
                 }
 
                 // Set ACL policy for the uploaded file
@@ -137,7 +137,7 @@ const CreatePostPage = () => {
                 });
 
                 if (!completeResponse.ok) {
-                    throw new Error('Failed to set file ACL');
+                    throw new Error('ファイルのACL設定に失敗しました');
                 }
 
                 const { objectPath, contentId } = await completeResponse.json();
@@ -163,7 +163,7 @@ const CreatePostPage = () => {
 
             } catch (error) {
                 console.error(`Error uploading file ${index + 1} (${file.name}):`, error);
-                throw new Error(`Failed to upload ${file.name}: ${error.message}`);
+                throw new Error(`${file.name}のアップロードに失敗: ${error.message}`);
             }
         }
 
@@ -190,7 +190,7 @@ const CreatePostPage = () => {
                 const uploadResult = await uploadToCloudinary(file);
 
                 if (!uploadResult.success) {
-                    throw new Error(uploadResult.error || 'Failed to upload to Cloudinary');
+                    throw new Error(uploadResult.error || 'Cloudinaryへのアップロードに失敗しました');
                 }
 
                 console.log(`ファイル ${index + 1} ${t('createPost.messages.fileUploadedSuccess')}`);
@@ -221,7 +221,7 @@ const CreatePostPage = () => {
 
             } catch (error) {
                 console.error(`Error uploading file ${index + 1} (${file.name}) to Cloudinary:`, error);
-                throw new Error(`Failed to upload ${file.name} to Cloudinary: ${error.message}`);
+                throw new Error(`${file.name}のCloudinaryへのアップロードに失敗: ${error.message}`);
             }
         }
 
@@ -485,7 +485,7 @@ const CreatePostPage = () => {
                                     <div className="mt-1">
                                         <p className="text-xs text-gray-600 truncate">{file.name}</p>
                                         <p className="text-xs text-gray-400">
-                                            {file.type.startsWith('image/') ? '📷 Image' : '🎥 Video'} • {(file.size / 1024 / 1024).toFixed(1)}MB
+                                            {file.type.startsWith('image/') ? '📷 画像' : '🎥 動画'} • {(file.size / 1024 / 1024).toFixed(1)}MB
                                         </p>
                                     </div>
                                 </div>

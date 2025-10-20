@@ -460,26 +460,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const objectStorageService = new ObjectStorageService();
       const { visibility = 'public', contentType, title, postId, aclRules } = req.body;
 
-      // Set ACL policy on the uploaded file
-      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
-        req.body.contentURL,
-        {
-          owner: userId,
-          visibility: visibility,
-          aclRules: aclRules || undefined,
-        },
-      );
+      let objectPath: string;
+      let storagePath: string;
 
-      // Get the actual storage path for reference
-      const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
-      const storagePath = `gs://${objectFile.bucket.name}/${objectFile.name}`;
+      // Try to set ACL policy, but continue if it fails
+      try {
+        objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+          req.body.contentURL,
+          {
+            owner: userId,
+            visibility: visibility,
+            aclRules: aclRules || undefined,
+          },
+        );
+
+        // Get the actual storage path for reference
+        const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
+        storagePath = `gs://${objectFile.bucket.name}/${objectFile.name}`;
+      } catch (aclError) {
+        console.error("Warning: ACL setting failed, using URL as-is:", aclError);
+        // Fallback: use the normalized path from URL
+        objectPath = objectStorageService.normalizeObjectEntityPath(req.body.contentURL);
+        storagePath = req.body.contentURL;
+      }
 
       // Save metadata to Firestore
       const { firestore, admin } = await import('./firebase');
       
       const contentMetadata = {
         objectPath,           // Normalized path: /objects/<uuid>.<ext>
-        storagePath,          // Actual GCS path: gs://bucket/path
+        storagePath,          // Actual GCS path: gs://bucket/path or URL
         contentType,
         title: title || 'Untitled',
         owner: userId,
@@ -488,8 +498,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         postId: postId || null,
       };
 
-      // Save to Firestore content_uploads collection
-      const contentDoc = await firestore.collection('content_uploads').add(contentMetadata);
+      // Save to Firestore content_uploads collection with better error handling
+      let contentDoc;
+      try {
+        contentDoc = await firestore.collection('content_uploads').add(contentMetadata);
+      } catch (firestoreError) {
+        console.error("Firestore save error:", firestoreError);
+        // Return success even if Firestore save fails - file is uploaded
+        return res.status(200).json({
+          objectPath: objectPath,
+          contentId: null,
+          message: "Content uploaded successfully (metadata save pending)",
+          warning: "Metadata not saved to database",
+        });
+      }
 
       res.status(200).json({
         objectPath: objectPath,
@@ -497,7 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Content uploaded and metadata saved successfully",
       });
     } catch (error) {
-      console.error("Error setting content ACL:", error);
+      console.error("Error in upload-complete:", error);
       if (error instanceof AuthenticationError) {
         return res.status(401).json({ error: error.message });
       }

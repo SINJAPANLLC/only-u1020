@@ -75,3 +75,15 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Added password reset modal with email input and validation
     - Japanese error messages for all authentication errors (login, signup, password reset)
     - User-friendly error messages: "このメールアドレスで登録されたアカウントがありません" instead of "Firebase: Error (auth/network-request-failed)"
+*   **In-App Payment with Stripe Elements**:
+    - Replaced external Stripe Checkout with embedded Stripe Elements payment form
+    - Created `/api/create-subscription-payment-intent` endpoint for Payment Intent creation
+    - Integrated PaymentElement component in ProfilePage subscription modal
+    - Pink gradient theme matching app design with Japanese labels
+    - Price breakdown display: base price, 10% tax, 10% platform fee, total
+*   **Video Upload Improvements**:
+    - Enhanced error handling for video/image uploads to Object Storage
+    - ACL setting errors no longer block uploads (graceful degradation)
+    - Firestore save failures don't prevent file uploads
+    - All error messages in CreatePostPage localized to Japanese
+    - File type display changed from "Image/Video" to "画像/動画"
