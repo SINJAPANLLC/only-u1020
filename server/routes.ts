@@ -853,6 +853,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create Payment Intent for in-app subscription payment
+  // Reference: blueprint:javascript_stripe integration
+  app.post("/api/create-subscription-payment-intent", async (req, res) => {
+    try {
+      const { planId, planTitle, planPrice, creatorId, creatorName } = req.body;
+
+      if (!planId || !planTitle || !planPrice || !creatorId) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Extract creator's base price
+      const priceMatch = planPrice.match(/\d+/);
+      if (!priceMatch) {
+        return res.status(400).json({ error: 'Invalid price format' });
+      }
+      const basePrice = parseInt(priceMatch[0]);
+      
+      // Calculate total: base price + 10% tax + 10% platform fee
+      const tax = Math.floor(basePrice * 0.10);
+      const platformFee = Math.floor(basePrice * 0.10);
+      const amount = basePrice + tax + platformFee; // Total amount in JPY
+
+      // Create Payment Intent for in-app payment
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount,
+        currency: 'jpy',
+        automatic_payment_methods: {
+          enabled: true,
+        },
+        metadata: {
+          planId,
+          planTitle,
+          creatorId,
+          creatorName,
+          basePrice: basePrice.toString(),
+          tax: tax.toString(),
+          platformFee: platformFee.toString(),
+        },
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error('Error creating payment intent:', error);
+      res.status(500).json({ error: 'Error creating payment intent: ' + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
