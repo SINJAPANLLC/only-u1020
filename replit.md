@@ -75,3 +75,18 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Added password reset modal with email input and validation
     - Japanese error messages for all authentication errors (login, signup, password reset)
     - User-friendly error messages: "このメールアドレスで登録されたアカウントがありません" instead of "Firebase: Error (auth/network-request-failed)"
+*   **Creator Application and Approval System**:
+    - Created CreatorRegistrationPage.jsx with comprehensive KYC form (full name, DOB, address, phone, ID upload)
+    - Implemented Firestore `creatorApplications` collection to store creator applications with status tracking (pending/approved/rejected)
+    - Built backend API endpoints `/api/creator-applications`, `/api/approve-creator-application`, `/api/reject-creator-application`
+    - Created admin CreatorApplicationManagement.jsx page for reviewing and approving/rejecting creator applications
+    - Added admin sidebar link to creator application management at `/admin/creator-applications`
+    - Integrated CreatorContext with Firestore real-time updates for `creatorStatus` field on users collection
+    - Implemented conditional UI rendering based on creatorStatus:
+      - Creator Dashboard card visible only to approved creators (canCreatePosts)
+      - Creator registration button visible only to users with status 'none'
+      - Creator-specific features (posts, sales, dashboard, transfer requests) visible only to approved creators
+      - Status indicators for pending and rejected applications in LoggedInAccount page
+    - BottomNavigationWithCreator conditionally shows create/dashboard icons based on approval status
+    - Backend updates user's `creatorStatus` field in Firestore upon admin approval/rejection
+    - Rejection includes reason field stored in both creatorApplications and user documents
