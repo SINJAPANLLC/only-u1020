@@ -5,7 +5,7 @@ import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Vol
 import VideoPlayer from '../VideoPlayer';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { db } from '../../firebase';
-import { collection, query, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, query, where, orderBy, getDocs, limit } from 'firebase/firestore';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
 
@@ -161,6 +161,7 @@ const SocialFeedScreen = () => {
       try {
         const postsQuery = query(
           collection(db, 'posts'),
+          where('visibility', '==', 'public'), // フィードには公開投稿のみ表示（サンプル動画）
           orderBy('createdAt', 'desc'),
           limit(20) // 取得数を削減して速度向上
         );
