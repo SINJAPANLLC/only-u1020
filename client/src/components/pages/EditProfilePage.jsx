@@ -191,7 +191,7 @@ const EditProfilePage = () => {
             
             setShowSuccess(true);
             setTimeout(() => {
-                navigate(`/profile/${currentUser.uid}`);
+                navigate(`/profile/${currentUser.uid}`, { replace: true });
             }, 2000);
         } catch (error) {
             console.error('プロフィール保存に失敗しました:', error);

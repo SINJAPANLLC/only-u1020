@@ -492,15 +492,6 @@ const CreatePostPage = () => {
                                             <span className="text-xs text-gray-500 text-center p-2">{file.name}</span>
                                         </div>
                                     )}
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setUploadedFiles(prev => prev.filter((_, i) => i !== index));
-                                        }}
-                                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600 transition-colors"
-                                    >
-                                        ×
-                                    </button>
                                     <div className="mt-1">
                                         <p className="text-xs text-gray-600 truncate">{file.name}</p>
                                         <p className="text-xs text-gray-400">
