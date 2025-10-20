@@ -1,11 +1,13 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star, Crown, Image, Coins } from "lucide-react";
+import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star, Crown, Image, Coins, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function Sidebar({ open, setOpen, onLogout }) {
   const { t } = useTranslation();
+  const { currentUser } = useAuth();
 
   const navItems = [
     { name: t('AdminPage.dashboardPage.title'), path: "/admin", icon: BarChart3 },
@@ -44,11 +46,19 @@ export default function Sidebar({ open, setOpen, onLogout }) {
           {/* Header */}
           <div className="px-6 py-5 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-white">
             <div className="flex items-center space-x-2">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center shadow-md">
-                <Crown className="w-6 h-6 text-white" />
-              </div>
+              {currentUser?.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt={currentUser.displayName || '管理者'}
+                  className="w-10 h-10 rounded-lg object-cover shadow-md"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center shadow-md">
+                  <User className="w-6 h-6 text-white" />
+                </div>
+              )}
               <div>
-                <h2 className="text-lg font-bold text-gray-800">{t('AdminPage.title')}</h2>
+                <h2 className="text-lg font-bold text-gray-800">{currentUser?.displayName || t('AdminPage.title')}</h2>
                 <p className="text-xs text-gray-500">管理システム</p>
               </div>
             </div>

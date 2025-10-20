@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { Menu, LogOut, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "../../../context/AuthContext";
 
 export default function Topbar({ setSidebarOpen, onLogout }) {
   const { t } = useTranslation();
+  const { currentUser } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   return (
@@ -34,10 +36,18 @@ export default function Topbar({ setSidebarOpen, onLogout }) {
               className="flex items-center space-x-2 px-3 py-2 text-gray-700 hover:bg-pink-50 rounded-lg transition-colors"
               data-testid="button-user-menu"
             >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center shadow-md">
-                <User className="w-5 h-5 text-white" />
-              </div>
-              <span className="hidden sm:block text-sm font-medium">管理者</span>
+              {currentUser?.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt={currentUser.displayName || '管理者'}
+                  className="w-8 h-8 rounded-full object-cover shadow-md"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center shadow-md">
+                  <User className="w-5 h-5 text-white" />
+                </div>
+              )}
+              <span className="hidden sm:block text-sm font-medium">{currentUser?.displayName || '管理者'}</span>
             </button>
 
             {/* Dropdown menu */}
