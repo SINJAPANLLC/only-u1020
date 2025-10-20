@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import express from "express";
 import Stripe from "stripe";
+import crypto from "crypto";
 
 // Initialize Stripe with secret key from environment variables
 // Reference: blueprint:javascript_stripe integration
@@ -11,6 +12,13 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2025-09-30.clover",
 });
+
+// Ensure SESSION_SECRET is available (required for secure session tokens)
+// Fail fast if SESSION_SECRET is not configured
+if (!process.env.SESSION_SECRET) {
+  throw new Error('Missing required environment variable: SESSION_SECRET. Admin authentication requires this for secure token signing.');
+}
+const SESSION_SECRET = process.env.SESSION_SECRET;
 
 // In-memory notifications storage (replace with database later)
 const notifications: any[] = [];
@@ -503,8 +511,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { amount, currency = "jpy", planId, planName } = req.body;
       
+      // Validate amount
       if (!amount || amount <= 0) {
         return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      // Security: Limit maximum payment amount (100,000 yen)
+      if (amount > 100000) {
+        return res.status(400).json({ error: "Amount exceeds maximum limit" });
+      }
+
+      // Validate currency
+      if (currency && currency !== "jpy") {
+        return res.status(400).json({ error: "Only JPY currency is supported" });
       }
 
       const paymentIntent = await stripe.paymentIntents.create({
@@ -528,6 +547,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Secure session token generation with HMAC signature
+  function generateSecureSessionToken(email: string): string {
+    const timestamp = Date.now();
+    const payload = `${email}:${timestamp}`;
+    const signature = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex');
+    return Buffer.from(`${payload}:${signature}`).toString('base64');
+  }
+
+  function verifySecureSessionToken(token: string): { email: string; timestamp: number } | null {
+    try {
+      const decoded = Buffer.from(token, 'base64').toString('utf-8');
+      const parts = decoded.split(':');
+      if (parts.length !== 3) return null;
+      
+      const [email, timestampStr, signature] = parts;
+      const timestamp = parseInt(timestampStr);
+      
+      // Verify signature using the same SESSION_SECRET
+      const payload = `${email}:${timestamp}`;
+      const expectedSignature = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('hex');
+      
+      if (signature !== expectedSignature) {
+        return null; // Invalid signature
+      }
+      
+      // Check expiration (24 hours)
+      const tokenAge = Date.now() - timestamp;
+      if (tokenAge > 24 * 60 * 60 * 1000) {
+        return null; // Expired
+      }
+      
+      return { email, timestamp };
+    } catch {
+      return null;
+    }
+  }
+
   // Admin authentication endpoint
   app.post("/api/admin/login", async (req, res) => {
     try {
@@ -542,12 +598,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const adminPassword = process.env.ADMIN_PASSWORD || "Kazuya8008";
 
       if (email === adminEmail && password === adminPassword) {
-        // Generate a session token (simple implementation)
-        const sessionToken = Buffer.from(`${email}:${Date.now()}`).toString('base64');
+        // Generate a cryptographically signed session token
+        const sessionToken = generateSecureSessionToken(email);
+        
+        // Set HttpOnly cookie for security (not accessible via JavaScript)
+        res.cookie('adminSession', sessionToken, {
+          httpOnly: true, // Not accessible via JavaScript
+          secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+          sameSite: 'strict', // CSRF protection
+          maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        });
         
         res.json({
           success: true,
-          sessionToken,
           email,
           expiresIn: 24 * 60 * 60 * 1000 // 24 hours in milliseconds
         });
@@ -560,35 +623,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin authentication middleware
+  // Admin authentication middleware (uses HttpOnly cookie with signature verification)
   async function verifyAdminToken(req: any, res: any, next: any) {
     try {
-      const authHeader = req.headers.authorization;
+      // Get session token from HttpOnly cookie
+      const token = req.cookies?.adminSession;
       
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({ error: "Missing authorization header" });
+      if (!token) {
+        return res.status(401).json({ error: "No session found" });
       }
 
-      const token = authHeader.substring(7);
-      const decoded = Buffer.from(token, 'base64').toString('utf-8');
-      const [email, timestamp] = decoded.split(':');
-      
+      // Verify token signature and expiration
+      const verifiedSession = verifySecureSessionToken(token);
+      if (!verifiedSession) {
+        res.clearCookie('adminSession');
+        return res.status(401).json({ error: "Invalid or expired session" });
+      }
+
       // Verify email matches admin email
       const adminEmail = process.env.ADMIN_EMAIL || "info@sinjapan.jp";
-      if (email !== adminEmail) {
+      if (verifiedSession.email !== adminEmail) {
+        res.clearCookie('adminSession');
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Check if token is still valid (24 hours)
-      const tokenAge = Date.now() - parseInt(timestamp);
-      if (tokenAge > 24 * 60 * 60 * 1000) {
-        return res.status(401).json({ error: "Session expired" });
-      }
-
       // Attach admin email to request object
-      (req as any).adminEmail = email;
+      (req as any).adminEmail = verifiedSession.email;
       next();
     } catch (error) {
+      res.clearCookie('adminSession');
       return res.status(401).json({ error: "Invalid session token" });
     }
   }
@@ -596,6 +659,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Verify admin session endpoint
   app.get("/api/admin/verify", verifyAdminToken, (req: any, res) => {
     res.json({ success: true, email: req.adminEmail });
+  });
+
+  // Admin logout endpoint
+  app.post("/api/admin/logout", (req, res) => {
+    res.clearCookie('adminSession');
+    res.json({ success: true });
   });
 
   // TEMPORARY: Admin endpoint to create user account

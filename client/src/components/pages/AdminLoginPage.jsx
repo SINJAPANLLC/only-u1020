@@ -38,17 +38,14 @@ const AdminLoginPage = () => {
                     email: formData.id,
                     password: formData.password
                 }),
+                credentials: 'include', // Important: Include cookies in requests
             });
 
             const data = await response.json();
 
             if (response.ok && data.success) {
-                // Store session token in sessionStorage (more secure than localStorage)
-                sessionStorage.setItem('adminToken', data.sessionToken);
-                sessionStorage.setItem('adminEmail', data.email);
-                sessionStorage.setItem('adminLoginTime', new Date().toISOString());
-                
-                // Navigate to admin dashboard
+                // Session cookie is set automatically by the server (HttpOnly)
+                // No need to manually store anything in sessionStorage
                 navigate('/admin');
             } else {
                 setError(data.error || 'IDまたはパスワードが正しくありません');

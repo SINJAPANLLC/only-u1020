@@ -96,3 +96,28 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
     - Loading state animation during authentication
     - Admin credentials: info@sinjapan.jp / Kazuya8008
     - Added `data-testid` attributes for testing
+*   **Security Enhancements (Pre-Deployment)**:
+    - **Admin Authentication Security**: 
+        - HttpOnly cookies for XSS protection (not accessible via JavaScript)
+        - HMAC-SHA256 signed session tokens (cryptographically secure, forgery-resistant)
+        - Backend API endpoints `/api/admin/login`, `/api/admin/verify`, and `/api/admin/logout`
+        - Session cookies with secure flags: `httpOnly: true`, `sameSite: 'strict'`, `secure: true` (production only)
+        - Session tokens with 24-hour expiration, signature verification on every request
+        - SESSION_SECRET environment variable required for secure token signing
+        - Admin credentials configurable via environment variables (ADMIN_EMAIL, ADMIN_PASSWORD)
+    - **HTTP Security Headers**: 
+        - Helmet middleware with environment-aware CSP directives
+        - Production CSP: strict `script-src` without `'unsafe-inline'`/`'unsafe-eval'`
+        - Development CSP: allows `'unsafe-eval'` for Vite HMR only
+        - CSP directives: restrictive script-src, style-src, img-src, connect-src, frame-src
+    - **Rate Limiting**: 
+        - API endpoints: 100 requests per 15 minutes per IP
+        - Admin endpoints: 10 requests per 15 minutes per IP (stricter limits)
+        - Trust proxy configuration for accurate IP identification behind reverse proxy
+    - **Payment Security**: 
+        - Maximum payment amount validation (¥100,000 limit)
+        - Currency validation (JPY only)
+        - Input sanitization for all payment parameters
+    - **Request Size Limits**: Limited JSON/URL-encoded payloads to 10MB to prevent DoS attacks
+    - **Protected Admin Routes**: All admin endpoints require HttpOnly cookie authentication with HMAC signature verification
+    - **Global Error Boundary**: React ErrorBoundary component for graceful error handling in production

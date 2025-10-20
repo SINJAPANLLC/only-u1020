@@ -11,49 +11,19 @@ export default function AdminLayout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // 認証状態をバックエンドAPIで検証
+    // 認証状態をバックエンドAPIで検証 (HttpOnly cookie使用)
     const checkAuth = async () => {
-      const adminToken = sessionStorage.getItem('adminToken');
-      const loginTime = sessionStorage.getItem('adminLoginTime');
-      
-      if (!adminToken || !loginTime) {
-        navigate('/admin/login');
-        setIsLoading(false);
-        return;
-      }
-
-      // セッション期限チェック (24時間)
-      const loginDate = new Date(loginTime);
-      const now = new Date();
-      const diffInHours = (now - loginDate) / (1000 * 60 * 60);
-      
-      if (diffInHours >= 24) {
-        // セッション期限切れ
-        sessionStorage.removeItem('adminToken');
-        sessionStorage.removeItem('adminEmail');
-        sessionStorage.removeItem('adminLoginTime');
-        navigate('/admin/login');
-        setIsLoading(false);
-        return;
-      }
-
-      // バックエンドでトークンを検証
       try {
+        // バックエンドでcookieを検証
         const response = await fetch('/api/admin/verify', {
           method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${adminToken}`,
-            'Content-Type': 'application/json',
-          },
+          credentials: 'include', // Important: Include cookies in requests
         });
 
         if (response.ok) {
           setIsAuthenticated(true);
         } else {
           // 認証失敗
-          sessionStorage.removeItem('adminToken');
-          sessionStorage.removeItem('adminEmail');
-          sessionStorage.removeItem('adminLoginTime');
           navigate('/admin/login');
         }
       } catch (error) {
@@ -68,10 +38,15 @@ export default function AdminLayout() {
   }, [navigate]);
 
   // ログアウト機能
-  const handleLogout = () => {
-    sessionStorage.removeItem('adminToken');
-    sessionStorage.removeItem('adminEmail');
-    sessionStorage.removeItem('adminLoginTime');
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
     navigate('/admin/login');
   };
 
