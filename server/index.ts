@@ -16,15 +16,13 @@ app.use(cookieParser());
 // Security headers with environment-aware CSP
 const isDevelopment = app.get("env") === "development";
 
+// In development, disable CSP to allow Firebase and other services to work without restrictions
+// In production, enable strict CSP for security
 app.use(helmet({
-  contentSecurityPolicy: {
+  contentSecurityPolicy: isDevelopment ? false : {
     directives: {
       defaultSrc: ["'self'"],
-      // Production: strict CSP without unsafe-inline/unsafe-eval
-      // Development: allow unsafe-eval for Vite HMR and unsafe-inline for dev tools
-      scriptSrc: isDevelopment 
-        ? ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://js.stripe.com"]
-        : ["'self'", "https://js.stripe.com"],
+      scriptSrc: ["'self'", "https://js.stripe.com", "https://apis.google.com"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
