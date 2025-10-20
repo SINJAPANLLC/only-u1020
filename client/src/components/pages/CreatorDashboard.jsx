@@ -587,21 +587,38 @@ const CreatorDashboard = () => {
                 </div>
               </div>
               
-              <div className="h-36 flex items-end space-x-1">
+              <div className="h-48 flex items-end space-x-1">
                 {analyticsData.map((data, index) => (
-                  <div key={index} className="flex-1 flex flex-col items-center space-y-1">
-                    <div className="w-full flex flex-col space-y-0.5 relative">
-                      <div
-                        className="bg-gradient-to-t from-pink-500 to-pink-400 rounded-t w-full"
-                        style={{ height: `${Math.max((data.views / maxViews) * 100, 2)}px` }}
-                      ></div>
-                      <div
-                        className="bg-gradient-to-t from-pink-400 to-pink-300 rounded-t w-full"
-                        style={{ height: `${Math.max((data.likes / maxLikes) * 100, 2)}px` }}
-                      ></div>
+                  <motion.div 
+                    key={index} 
+                    className="flex-1 flex flex-col items-center space-y-1"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <div className="w-full flex flex-col items-center space-y-1">
+                      {/* Views bar with value */}
+                      <div className="w-full flex flex-col items-center">
+                        <span className="text-[8px] font-semibold text-pink-600 mb-0.5">{formatNumber(data.views)}</span>
+                        <div
+                          className="bg-gradient-to-t from-pink-500 to-pink-400 rounded-t w-full transition-all duration-300 hover:from-pink-600 hover:to-pink-500"
+                          style={{ height: `${Math.max((data.views / maxViews) * 100, 5)}px` }}
+                          data-testid={`bar-views-${data.label}`}
+                        ></div>
+                      </div>
+                      {/* Likes bar with value */}
+                      <div className="w-full flex flex-col items-center">
+                        <span className="text-[8px] font-semibold text-pink-400 mb-0.5">{formatNumber(data.likes)}</span>
+                        <div
+                          className="bg-gradient-to-t from-pink-400 to-pink-300 rounded-t w-full transition-all duration-300 hover:from-pink-500 hover:to-pink-400"
+                          style={{ height: `${Math.max((data.likes / maxLikes) * 100, 5)}px` }}
+                          data-testid={`bar-likes-${data.label}`}
+                        ></div>
+                      </div>
                     </div>
-                    <span className="text-xs text-gray-500">{data.label}</span>
-                  </div>
+                    <span className="text-xs font-medium text-gray-600 mt-1">{data.label}</span>
+                  </motion.div>
                 ))}
               </div>
             </motion.div>
