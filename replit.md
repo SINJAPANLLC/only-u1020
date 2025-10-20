@@ -113,3 +113,16 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Cancel subscription functionality with Firestore updateDoc
     - Optional chaining for creator.features and creator.usage to handle missing data
     - Default values for avatar, billingCycle, and usage statistics
+*   **Transfer Request Page Firestore Integration**:
+    - Real-time transfer history display using onSnapshot on transferRequests collection
+    - Bank account information fetching from bankAccounts collection
+    - Transfer request submission to Firestore with complete fee breakdown
+    - Loading state with spinner, bank account missing state with registration prompt
+    - Proper cleanup of onSnapshot listener on component unmount
+    - Empty state display when no transfer history exists
+    - Supports both normal and early payment transfer types
+*   **Bank Account Registration Page Firestore Integration**:
+    - Save bank account details to bankAccounts collection in Firestore
+    - Stores bankName, branchName, accountType, accountNumber, accountHolder
+    - Success state with navigation to transfer request page
+    - Error handling with user-friendly error messages

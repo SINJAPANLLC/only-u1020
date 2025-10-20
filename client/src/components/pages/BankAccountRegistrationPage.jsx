@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Building, CreditCard, CheckCircle, AlertCircle, Shield, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, addDoc } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const BankAccountRegistrationPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [formData, setFormData] = useState({
     bankName: '',
     branchName: '',
@@ -22,13 +26,37 @@ const BankAccountRegistrationPage = () => {
     { id: 'savings', name: '貯蓄' }
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!currentUser) {
+      alert('ログインが必要です');
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
+
+    try {
+      await addDoc(collection(db, 'bankAccounts'), {
+        userId: currentUser.uid,
+        userName: currentUser.displayName || 'Unknown User',
+        bankName: formData.bankName,
+        branchName: formData.branchName,
+        accountType: formData.accountType,
+        accountNumber: formData.accountNumber,
+        accountHolder: formData.accountHolder,
+        status: 'active',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
       setIsSubmitting(false);
       setIsRegistered(true);
-    }, 1500);
+    } catch (error) {
+      console.error('口座登録エラー:', error);
+      alert('口座登録に失敗しました。もう一度お試しください。');
+      setIsSubmitting(false);
+    }
   };
 
   if (isRegistered) {

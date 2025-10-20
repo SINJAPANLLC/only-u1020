@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, DollarSign, Send, CheckCircle, AlertCircle, Calendar, CreditCard, Sparkles, TrendingUp, Zap, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, addDoc, query, where, orderBy, limit, onSnapshot, getDocs } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import {
   calculateNormalTransfer,
@@ -16,20 +19,64 @@ import {
 
 const TransferRequestPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [transferAmount, setTransferAmount] = useState('');
   const [isEarlyPayment, setIsEarlyPayment] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [availableBalance, setAvailableBalance] = useState(0);
+  const [recentTransfers, setRecentTransfers] = useState([]);
+  const [bankAccount, setBankAccount] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // モックデータ - 実際はFirestoreから取得
-  const availableBalance = 458900;
+  // Firestoreから利用可能残高を取得（仮の実装、実際は売上から計算）
+  useEffect(() => {
+    if (!currentUser) return;
 
-  const recentTransfers = [
-    { id: 1, date: '2024-01-15', amount: 250000, status: 'completed', bank: 'みずほ銀行', type: 'normal' },
-    { id: 2, date: '2024-01-01', amount: 180000, status: 'completed', bank: 'みずほ銀行', type: 'early' },
-    { id: 3, date: '2023-12-15', amount: 320000, status: 'completed', bank: 'みずほ銀行', type: 'normal' }
-  ];
+    // 振込履歴を取得
+    const transfersQuery = query(
+      collection(db, 'transferRequests'),
+      where('userId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc'),
+      limit(10)
+    );
+
+    const unsubscribe = onSnapshot(transfersQuery, (snapshot) => {
+      const transfersData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        date: doc.data().createdAt?.toDate?.() || new Date(),
+      }));
+      setRecentTransfers(transfersData);
+    });
+
+    // 銀行口座情報を取得
+    const fetchBankAccount = async () => {
+      try {
+        const bankQuery = query(
+          collection(db, 'bankAccounts'),
+          where('userId', '==', currentUser.uid),
+          limit(1)
+        );
+        const bankSnapshot = await getDocs(bankQuery);
+        if (!bankSnapshot.empty) {
+          setBankAccount({ id: bankSnapshot.docs[0].id, ...bankSnapshot.docs[0].data() });
+        }
+
+        // 仮の残高（実際はsubscriptionsやtransactionsから計算）
+        setAvailableBalance(458900);
+        setLoading(false);
+      } catch (error) {
+        console.error('データ取得エラー:', error);
+        setLoading(false);
+      }
+    };
+
+    fetchBankAccount();
+
+    return () => unsubscribe();
+  }, [currentUser]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -51,14 +98,46 @@ const TransferRequestPage = () => {
     return type === 'early' ? '早払い' : '通常';
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!currentUser || !bankAccount) {
+      alert('銀行口座が登録されていません');
+      return;
+    }
+
     setIsSubmitting(true);
-    // 実際はFirestoreに保存してStripe処理を実行
-    setTimeout(() => {
+
+    try {
+      await addDoc(collection(db, 'transferRequests'), {
+        userId: currentUser.uid,
+        userName: currentUser.displayName || 'Unknown User',
+        requestedAmount: requestedAmount,
+        platformFee: transferCalculation.platformFee,
+        platformFeeTax: transferCalculation.platformFeeTax,
+        earlyPaymentFee: transferCalculation.earlyPaymentFee || 0,
+        earlyPaymentFeeTax: transferCalculation.earlyPaymentFeeTax || 0,
+        transferFee: transferCalculation.transferFee,
+        totalFees: transferCalculation.totalFees,
+        netAmount: netAmount,
+        isEarlyPayment: isEarlyPayment,
+        paymentDate: paymentDate,
+        bankName: bankAccount.bankName,
+        branchName: bankAccount.branchName,
+        accountType: bankAccount.accountType,
+        accountNumber: bankAccount.accountNumber,
+        accountHolder: bankAccount.accountHolder,
+        status: 'pending',
+        type: isEarlyPayment ? 'early' : 'normal',
+        createdAt: new Date()
+      });
+
       setIsSubmitting(false);
       setShowConfirm(false);
       setIsCompleted(true);
-    }, 2000);
+    } catch (error) {
+      console.error('振込申請エラー:', error);
+      alert('振込申請に失敗しました。もう一度お試しください。');
+      setIsSubmitting(false);
+    }
   };
 
   const requestedAmount = parseInt(transferAmount) || 0;
@@ -86,6 +165,46 @@ const TransferRequestPage = () => {
   const paymentDate = isEarlyPayment 
     ? calculateEarlyPaymentDate()
     : calculateNextPaymentDate();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20 flex items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full"
+        />
+      </div>
+    );
+  }
+
+  if (!bankAccount) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="sticky top-0 bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 p-6 flex items-center z-10 shadow-lg">
+          <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="text-white mr-4 p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+            <ArrowLeft size={24} />
+          </motion.button>
+          <h1 className="text-2xl font-bold text-white">振込申請</h1>
+        </motion.div>
+
+        <div className="p-6">
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white rounded-2xl p-8 text-center shadow-xl border-2 border-pink-100">
+            <AlertCircle className="w-24 h-24 text-pink-500 mx-auto mb-6" />
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">口座登録が必要です</h2>
+            <p className="text-gray-600 mb-6 text-lg">
+              振込申請を行うには、まず銀行口座を登録してください。
+            </p>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => navigate('/bank-account-registration')} className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:shadow-2xl transition-all shadow-lg" data-testid="button-register-bank">
+              口座を登録する
+            </motion.button>
+          </motion.div>
+        </div>
+
+        <BottomNavigationWithCreator active="account" />
+      </div>
+    );
+  }
 
   if (isCompleted) {
     return (
@@ -286,28 +405,35 @@ const TransferRequestPage = () => {
         {/* 振込履歴 */}
         <div className="space-y-3">
           <h3 className="text-xl font-bold text-gray-900">振込履歴</h3>
-          {recentTransfers.map((transfer, index) => (
-            <motion.div key={transfer.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + index * 0.05 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white rounded-2xl p-5 shadow-lg border-2 border-pink-100" data-testid={`transfer-item-${transfer.id}`}>
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-2">
-                    <h4 className="font-bold text-gray-900 text-lg" data-testid={`text-bank-${transfer.id}`}>{transfer.bank}</h4>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(transfer.status)}`} data-testid={`text-status-${transfer.id}`}>{getStatusText(transfer.status)}</span>
-                    {transfer.type === 'early' && (
-                      <span className="px-2 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-200 to-pink-300 text-pink-800 border border-pink-400 flex items-center" data-testid={`text-type-${transfer.id}`}>
-                        <Zap className="w-3 h-3 mr-1" />
-                        {getTypeLabel(transfer.type)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-600 font-medium flex items-center" data-testid={`text-date-${transfer.id}`}><Calendar className="w-4 h-4 mr-1" />{formatDate(transfer.date)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid={`text-amount-${transfer.id}`}>{formatCurrency(transfer.amount)}</p>
-                </div>
-              </div>
+          {recentTransfers.length === 0 ? (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-2xl p-8 text-center shadow-lg border-2 border-pink-100">
+              <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <p className="text-gray-600">振込履歴はありません</p>
             </motion.div>
-          ))}
+          ) : (
+            recentTransfers.map((transfer, index) => (
+              <motion.div key={transfer.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + index * 0.05 }} whileHover={{ scale: 1.02, y: -2 }} className="bg-white rounded-2xl p-5 shadow-lg border-2 border-pink-100" data-testid={`transfer-item-${transfer.id}`}>
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h4 className="font-bold text-gray-900 text-lg" data-testid={`text-bank-${transfer.id}`}>{transfer.bankName || '銀行名不明'}</h4>
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(transfer.status)}`} data-testid={`text-status-${transfer.id}`}>{getStatusText(transfer.status)}</span>
+                      {transfer.type === 'early' && (
+                        <span className="px-2 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-200 to-pink-300 text-pink-800 border border-pink-400 flex items-center" data-testid={`text-type-${transfer.id}`}>
+                          <Zap className="w-3 h-3 mr-1" />
+                          {getTypeLabel(transfer.type)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 font-medium flex items-center" data-testid={`text-date-${transfer.id}`}><Calendar className="w-4 h-4 mr-1" />{formatDate(transfer.date)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid={`text-amount-${transfer.id}`}>{formatCurrency(transfer.netAmount || 0)}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))
+          )}
         </div>
 
         {/* 振込について（ピンクグラデーション） */}
