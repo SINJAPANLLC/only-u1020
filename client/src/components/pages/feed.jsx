@@ -190,9 +190,9 @@ const SocialFeedScreen = () => {
           limit(20)
         );
         
-        // タイムアウトを設定（2秒）
+        // タイムアウトを設定（10秒）
         const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Firebase timeout')), 2000)
+          setTimeout(() => reject(new Error('Firebase timeout')), 10000)
         );
         
         const queryPromise = getDocs(postsQuery);
