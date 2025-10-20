@@ -933,16 +933,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { folder, filename } = req.params;
       
-      // Construct object path (e.g., "public/xxx.mp4" or ".private/xxx.mp4")
-      const objectPath = `${folder}/${filename}`;
+      // Construct object path in the format getObjectEntityFile expects: /objects/filename
+      const objectPath = `/objects/${filename}`;
       
-      console.log('Proxy request for:', objectPath, 'Range:', req.headers.range);
+      console.log('Proxy request for:', folder, filename, 'Object path:', objectPath, 'Range:', req.headers.range);
       
       // Import ObjectStorageService
       const { ObjectStorageService } = await import("./objectStorage");
       const objectStorageService = new ObjectStorageService();
       
-      // Get the file from Object Storage
+      // Get the file from Object Storage (it will search in public/private dirs automatically)
       const file = await objectStorageService.getObjectEntityFile(objectPath);
       
       // Get file metadata
