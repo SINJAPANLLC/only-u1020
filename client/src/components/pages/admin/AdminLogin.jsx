@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLocation } from 'wouter';
+import { useNavigate } from 'react-router-dom';
 import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 const AdminLogin = () => {
@@ -8,7 +8,7 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [, setLocation] = useLocation();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,7 +33,7 @@ const AdminLogin = () => {
 
       if (response.ok && data.success) {
         // Session cookie is set automatically by the server (HttpOnly)
-        setLocation('/admin');
+        navigate('/admin');
       } else {
         setError(data.error || 'メールアドレスまたはパスワードが正しくありません');
       }

@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useNavigate, Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 
-export default function AdminLayout({ children }) {
+export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [, setLocation] = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // 認証状態をバックエンドAPIで検証 (HttpOnly cookie使用)
@@ -28,18 +28,18 @@ export default function AdminLayout({ children }) {
         } else {
           // 認証失敗
           console.log('Authentication failed, redirecting to login');
-          setLocation('/admin/login');
+          navigate('/admin/login');
         }
       } catch (error) {
         console.error('Authentication verification error:', error);
-        setLocation('/admin/login');
+        navigate('/admin/login');
       }
       
       setIsLoading(false);
     };
 
     checkAuth();
-  }, [setLocation]);
+  }, [navigate]);
 
   // ログアウト機能
   const handleLogout = async () => {
@@ -51,7 +51,7 @@ export default function AdminLayout({ children }) {
     } catch (error) {
       console.error('Logout error:', error);
     }
-    setLocation('/admin/login');
+    navigate('/admin/login');
   };
 
   if (isLoading) {
@@ -78,7 +78,7 @@ export default function AdminLayout({ children }) {
       <div className="flex-1 flex flex-col">
         <Topbar setSidebarOpen={setSidebarOpen} onLogout={handleLogout} />
         <main className="flex-1 overflow-y-auto p-4 md:p-6">
-          {children}
+          <Outlet />
         </main>
       </div>
     </div>
