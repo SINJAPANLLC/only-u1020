@@ -158,49 +158,70 @@ const MessagesUI = () => {
 
       await set(newMessageRef, messageData);
 
-      const conversationUpdates = {};
-      conversationUpdates[`userConversations/${currentUser.uid}/${chatId}/lastMessage`] = newMessage;
-      conversationUpdates[`userConversations/${currentUser.uid}/${chatId}/lastMessageTime`] = Date.now();
-      conversationUpdates[`userConversations/${activeChat.userId}/${chatId}/lastMessage`] = newMessage;
-      conversationUpdates[`userConversations/${activeChat.userId}/${chatId}/lastMessageTime`] = Date.now();
-
-      await set(ref(rtdb), conversationUpdates);
+      // 両方のユーザーの会話リストを更新
+      const currentUserConvRef = ref(rtdb, `userConversations/${currentUser.uid}/${chatId}`);
+      const otherUserConvRef = ref(rtdb, `userConversations/${activeChat.userId}/${chatId}`);
+      
+      const now = Date.now();
+      await set(currentUserConvRef, {
+        ...activeChat,
+        lastMessage: newMessage,
+        lastMessageTime: now
+      });
+      
+      await set(otherUserConvRef, {
+        userId: currentUser.uid,
+        userName: currentUser.displayName || currentUser.email || 'Anonymous',
+        userAvatar: currentUser.photoURL || '',
+        lastMessage: newMessage,
+        lastMessageTime: now
+      });
 
       setNewMessage('');
       
     } catch (error) {
       console.error('Error sending message:', error);
-      alert(t('messages.sendError'));
+      console.error('Error details:', error.message);
+      alert(`メッセージの送信に失敗しました: ${error.message}`);
     } finally {
       setIsLoading(false);
     }
   };
 
   const createNewChat = async (user) => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      console.error('No current user');
+      return;
+    }
 
     try {
+      console.log('Creating new chat with user:', user);
+      
       const chatId = [currentUser.uid, user.id].sort().join('_');
+      console.log('Chat ID:', chatId);
 
       const conversationData = {
         userId: user.id,
-        userName: user.name,
-        userAvatar: user.avatar,
+        userName: user.name || user.displayName || 'Unknown',
+        userAvatar: user.avatar || user.photoURL || '',
         lastMessage: '',
         lastMessageTime: Date.now()
       };
 
-      const updates = {};
-      updates[`userConversations/${currentUser.uid}/${chatId}`] = conversationData;
-      updates[`userConversations/${user.id}/${chatId}`] = {
+      // 両方のユーザーの会話リストに追加
+      const currentUserConvRef = ref(rtdb, `userConversations/${currentUser.uid}/${chatId}`);
+      const otherUserConvRef = ref(rtdb, `userConversations/${user.id}/${chatId}`);
+
+      await set(currentUserConvRef, conversationData);
+      await set(otherUserConvRef, {
         userId: currentUser.uid,
         userName: currentUser.displayName || currentUser.email || 'Anonymous',
-        userAvatar: currentUser.photoURL || 'https://via.placeholder.com/150',
+        userAvatar: currentUser.photoURL || '',
         lastMessage: '',
         lastMessageTime: Date.now()
-      };
+      });
 
-      await set(ref(rtdb), updates);
+      console.log('Chat created successfully');
 
       setActiveChat({
         id: chatId,
@@ -213,7 +234,8 @@ const MessagesUI = () => {
       
     } catch (error) {
       console.error('Error creating chat:', error);
-      alert(t('messages.chatCreationError'));
+      console.error('Error details:', error.message);
+      alert(`チャットの作成に失敗しました: ${error.message}`);
     }
   };
 
