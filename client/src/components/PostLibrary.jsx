@@ -3,17 +3,19 @@ import { motion } from 'framer-motion';
 import { ShoppingBag, BookmarkCheck, HeartHandshake, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useUserStats } from '../context/UserStatsContext';
 
 
 const PostLibrary = ({ likedItems }) => {
     const navigate = useNavigate();
-
     const { t } = useTranslation();
+    const { stats } = useUserStats();
+    
     const postStats = [
         {
             icon: ShoppingBag,
             label: t("postLibrary.purchased"),
-            count: 0,
+            count: stats.purchased,
             key: 'purchased',
             gradient: 'from-pink-400 to-pink-600',
             iconColor: 'text-pink-600'
@@ -21,7 +23,7 @@ const PostLibrary = ({ likedItems }) => {
         {
             icon: BookmarkCheck,
             label: t("postLibrary.saved"),
-            count: 0,
+            count: stats.saved,
             key: 'saved',
             gradient: 'from-pink-500 to-rose-500',
             iconColor: 'text-pink-600'
@@ -29,7 +31,7 @@ const PostLibrary = ({ likedItems }) => {
         {
             icon: HeartHandshake,
             label: t("postLibrary.liked"),
-            count: likedItems.size,
+            count: stats.liked,
             key: 'liked',
             gradient: 'from-rose-400 to-pink-600',
             iconColor: 'text-pink-600'
@@ -37,7 +39,7 @@ const PostLibrary = ({ likedItems }) => {
         {
             icon: History,
             label: t("postLibrary.viewingHistory"),
-            count: 0,
+            count: stats.viewingHistory,
             key: 'viewingHistory',
             gradient: 'from-pink-500 to-purple-500',
             iconColor: 'text-pink-600'
