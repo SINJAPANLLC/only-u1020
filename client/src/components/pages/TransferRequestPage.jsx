@@ -234,31 +234,21 @@ const TransferRequestPage = () => {
           <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100 space-y-2">
             <div className="flex justify-between text-sm"><span className="text-gray-700 font-medium">振込希望金額</span><span className="font-bold" data-testid="text-requested-amount">{formatCurrency(requestedAmount)}</span></div>
             
-            {/* プラットフォーム手数料（通常・早払い共通） */}
+            {/* プラットフォーム手数料（税込） */}
             <div className="flex justify-between text-sm">
-              <span className="text-gray-700 font-medium">プラットフォーム手数料（{CONSTANTS.PLATFORM_FEE_RATE * 100}%）</span>
-              <span className="font-bold" data-testid="text-platform-fee">{formatCurrency(transferCalculation.platformFee)}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-700 font-medium">手数料消費税（10%）</span>
-              <span className="font-bold" data-testid="text-platform-fee-tax">{formatCurrency(transferCalculation.platformFeeTax)}</span>
+              <span className="text-gray-700 font-medium">プラットフォーム手数料（税込16.5%）</span>
+              <span className="font-bold" data-testid="text-platform-fee">{formatCurrency(transferCalculation.platformFee + transferCalculation.platformFeeTax)}</span>
             </div>
             
-            {/* 早払い手数料（早払いのみ） */}
+            {/* 早払い手数料（税込・早払いのみ） */}
             {isEarlyPayment && (
-              <>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-700 font-medium">早払い手数料（{CONSTANTS.EARLY_PAYMENT_FEE_RATE * 100}%）</span>
-                  <span className="font-bold" data-testid="text-early-fee">{formatCurrency(transferCalculation.earlyPaymentFee)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-700 font-medium">早払い手数料消費税（10%）</span>
-                  <span className="font-bold" data-testid="text-early-fee-tax">{formatCurrency(transferCalculation.earlyPaymentFeeTax)}</span>
-                </div>
-              </>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-700 font-medium">早払い手数料（税込8.8%）</span>
+                <span className="font-bold" data-testid="text-early-fee">{formatCurrency(transferCalculation.earlyPaymentFee + transferCalculation.earlyPaymentFeeTax)}</span>
+              </div>
             )}
             
-            {/* 振込手数料（通常・早払い共通） */}
+            {/* 振込手数料 */}
             <div className="flex justify-between text-sm">
               <span className="text-gray-700 font-medium">振込手数料</span>
               <span className="font-bold" data-testid="text-transfer-fee">{formatCurrency(transferCalculation.transferFee)}</span>
