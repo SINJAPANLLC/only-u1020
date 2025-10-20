@@ -26,6 +26,7 @@ const VideoPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const videoRef = useRef(null);
+    const [isVerticalVideo, setIsVerticalVideo] = useState(true);
     const { likedPosts, savedPosts, toggleLike, toggleSave } = useUserInteractions();
     
     // useUserStatsのエラーハンドリング
@@ -465,11 +466,15 @@ const VideoPage = () => {
                                 ref={videoRef}
                                 src={videoData.videoUrl}
                                 poster={videoData.thumbnail}
-                                className="w-full h-full object-contain"
+                                className={`w-full h-full ${isVerticalVideo ? 'object-cover' : 'object-contain'}`}
                                 loop
                                 playsInline
                                 muted={isMuted}
                                 preload="auto"
+                                onLoadedMetadata={(e) => {
+                                    const video = e.target;
+                                    setIsVerticalVideo(video.videoHeight > video.videoWidth);
+                                }}
                                 onClick={toggleVideoPlayback}
                                 data-testid="video-player"
                             />

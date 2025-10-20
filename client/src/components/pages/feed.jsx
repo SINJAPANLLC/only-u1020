@@ -94,6 +94,7 @@ const SocialFeedScreen = () => {
   const [newComment, setNewComment] = useState('');
   const [loadingComments, setLoadingComments] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [isVerticalVideo, setIsVerticalVideo] = useState(true);
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const { currentUser } = useAuth();
@@ -869,12 +870,16 @@ const SocialFeedScreen = () => {
                     ref={videoRef}
                     src={posts[currentPostIndex].videoUrl}
                     poster={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
-                    className="w-full h-full object-contain"
+                    className={`w-full h-full ${isVerticalVideo ? 'object-cover' : 'object-contain'}`}
                     playsInline
                     loop
                     muted={isMuted}
                     autoPlay
                     preload="auto"
+                    onLoadedMetadata={(e) => {
+                      const video = e.target;
+                      setIsVerticalVideo(video.videoHeight > video.videoWidth);
+                    }}
                     onLoadedData={() => {
                       setVideoLoaded(true);
                     }}
