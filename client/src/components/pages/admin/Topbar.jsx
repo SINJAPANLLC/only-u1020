@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Menu, LogOut, User, Bell, Settings } from "lucide-react";
+import { Menu, LogOut, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -25,25 +25,8 @@ export default function Topbar({ setSidebarOpen, onLogout }) {
           </h1>
         </div>
 
-        {/* Right: User menu and notifications */}
+        {/* Right: User menu */}
         <div className="flex items-center space-x-3">
-          {/* Notifications button */}
-          <button 
-            className="relative p-2 text-gray-600 hover:text-pink-600 hover:bg-pink-50 rounded-lg transition-colors"
-            data-testid="button-notifications"
-          >
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-          </button>
-
-          {/* Settings button */}
-          <button 
-            className="p-2 text-gray-600 hover:text-pink-600 hover:bg-pink-50 rounded-lg transition-colors"
-            data-testid="button-settings"
-          >
-            <Settings className="w-5 h-5" />
-          </button>
-
           {/* User menu */}
           <div className="relative">
             <button
