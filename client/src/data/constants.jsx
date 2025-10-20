@@ -1,3 +1,6 @@
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../firebase';
+
 export const featuredCreators = [
     {
         id: 1,
@@ -39,33 +42,69 @@ export const notifications = [
 ];
 
 export const genreData = [
-    { id: 1, nameKey: "amateur", count: 410177, color: "from-pink-500 to-purple-600" },
-    { id: 2, nameKey: "personalFilming", count: 147577, color: "from-purple-500 to-indigo-600" },
-    { id: 3, nameKey: "marriedWoman", count: 104474, color: "from-red-500 to-pink-600" },
-    { id: 4, nameKey: "largeBreasts", count: 96852, color: "from-orange-500 to-red-600" },
-    { id: 5, nameKey: "pervert", count: 83925, color: "from-green-500 to-teal-600" },
-    { id: 6, nameKey: "homeVideo", count: 72199, color: "from-blue-500 to-purple-600" },
-    { id: 7, nameKey: "beautifulWoman", count: 65989, color: "from-pink-500 to-red-600" },
-    { id: 8, nameKey: "beautifulBreasts", count: 60114, color: "from-purple-500 to-pink-600" }
+    { id: 1, nameKey: "amateur", count: 0, color: "from-pink-500 to-purple-600" },
+    { id: 2, nameKey: "personalFilming", count: 0, color: "from-purple-500 to-indigo-600" },
+    { id: 3, nameKey: "marriedWoman", count: 0, color: "from-red-500 to-pink-600" },
+    { id: 4, nameKey: "largeBreasts", count: 0, color: "from-orange-500 to-red-600" },
+    { id: 5, nameKey: "pervert", count: 0, color: "from-green-500 to-teal-600" },
+    { id: 6, nameKey: "homeVideo", count: 0, color: "from-blue-500 to-purple-600" },
+    { id: 7, nameKey: "beautifulWoman", count: 0, color: "from-pink-500 to-red-600" },
+    { id: 8, nameKey: "beautifulBreasts", count: 0, color: "from-purple-500 to-pink-600" }
 ];
 
-// ジャンル別動画数を取得する関数（実際のAPIから取得する場合はここを修正）
+// ジャンル名のマッピング（nameKey → Firestoreのgenres配列に保存されている値）
+const genreNameMapping = {
+    "amateur": "Amateur",
+    "personalFilming": "Gonzo",
+    "marriedWoman": "Married Woman",
+    "largeBreasts": "Big Tits",
+    "pervert": "Pervert",
+    "homeVideo": "Home Video",
+    "beautifulWoman": "Beautiful Woman",
+    "beautifulBreasts": "Beautiful Breasts"
+};
+
+// ジャンル別動画数を取得する関数（Firestoreから実際の投稿数を取得）
 export const getGenreVideoCount = async (genreNameKey) => {
-    // 実際の実装では、APIから動画数を取得
-    // 現在はローカルストレージまたはサンプルデータを使用
     try {
-        const storedCounts = localStorage.getItem('genreVideoCounts');
-        if (storedCounts) {
-            const counts = JSON.parse(storedCounts);
-            return counts[genreNameKey] || 0;
+        // 最初の呼び出し時に全投稿のジャンルをログ出力（デバッグ用）
+        if (!getGenreVideoCount._debugged) {
+            getGenreVideoCount._debugged = true;
+            const postsRef = collection(db, 'posts');
+            const allPostsSnapshot = await getDocs(postsRef);
+            const allGenres = new Set();
+            allPostsSnapshot.forEach(doc => {
+                const data = doc.data();
+                if (data.genres && Array.isArray(data.genres)) {
+                    data.genres.forEach(g => allGenres.add(g));
+                }
+            });
+            console.log('🔍 All genres found in Firestore:', Array.from(allGenres));
         }
+
+        // nameKeyをFirestoreのジャンル値に変換
+        const genreName = genreNameMapping[genreNameKey];
+        if (!genreName) {
+            console.warn(`Unknown genre nameKey: ${genreNameKey}`);
+            return 0;
+        }
+
+        // Firestoreからそのジャンルを含む投稿数をカウント
+        const postsRef = collection(db, 'posts');
+        const q = query(postsRef, where('genres', 'array-contains', genreName));
+        const querySnapshot = await getDocs(q);
+        
+        const count = querySnapshot.size;
+        console.log(`📊 Genre "${genreName}" (${genreNameKey}): ${count} posts`);
+        
+        return count;
     } catch (error) {
-        console.error('Error getting genre video count:', error);
+        console.error(`Error getting genre video count for ${genreNameKey}:`, error);
+        
+        // エラーの場合はデフォルト値を返す
+        const genre = genreData.find(g => g.nameKey === genreNameKey);
+        return genre ? genre.count : 0;
     }
-    
-    // デフォルト値としてconstants.jsの値を返す
-    const genre = genreData.find(g => g.nameKey === genreNameKey);
-    return genre ? genre.count : 0;
 };
 
 // ジャンル別動画数を更新する関数
