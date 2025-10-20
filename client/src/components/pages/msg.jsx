@@ -22,42 +22,9 @@ const MessagesUI = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' or 'unread'
   const messagesEndRef = useRef(null);
-
-  // フォローしているユーザーのリスト（実際のアプリでは、Firestoreから取得）
-  const [followedUsers] = useState([
-    {
-      id: 'user_001',
-      name: 'あやか',
-      username: '@ayaka_creator',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
-      isVerified: true,
-      isOnline: true
-    },
-    {
-      id: 'user_002',
-      name: 'みく',
-      username: '@miku_chan',
-      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
-      isVerified: false,
-      isOnline: false
-    },
-    {
-      id: 'user_003',
-      name: 'さくら',
-      username: '@sakura_official',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
-      isVerified: true,
-      isOnline: true
-    },
-    {
-      id: 'user_004',
-      name: 'ゆい',
-      username: '@yui_creative',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face',
-      isVerified: false,
-      isOnline: true
-    }
-  ]);
+  const [followedUsers, setFollowedUsers] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
+  const [userSelectTab, setUserSelectTab] = useState('followed'); // 'followed' or 'all'
 
   // Scroll to bottom of messages
   const scrollToBottom = () => {
@@ -67,6 +34,52 @@ const MessagesUI = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Firestoreからフォローしているユーザーとすべてのユーザーを取得
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const fetchUsers = async () => {
+      try {
+        // すべてのユーザーを取得
+        const usersRef = collection(db, 'users');
+        const usersSnapshot = await getDocs(usersRef);
+        
+        // ユーザーデータを正規化（displayName → name, photoURL → avatar）
+        const usersData = usersSnapshot.docs
+          .map(doc => {
+            const data = doc.data();
+            return {
+              id: doc.id,
+              ...data,
+              // 正規化: name/avatarフィールドを追加
+              name: data.displayName || data.name || data.email || 'Unknown',
+              avatar: data.photoURL || data.avatar || '',
+              username: data.username || data.email || '',
+              isVerified: data.isVerified || false,
+              isOnline: data.isOnline || false
+            };
+          })
+          .filter(user => user.id !== currentUser.uid); // 自分自身を除外
+
+        setAllUsers(usersData);
+
+        // フォローしているユーザーを取得（既に取得したusersSnapshotを再利用）
+        const currentUserData = usersSnapshot.docs.find(d => d.id === currentUser.uid)?.data();
+        
+        if (currentUserData?.following && Array.isArray(currentUserData.following)) {
+          const followed = usersData.filter(user => currentUserData.following.includes(user.id));
+          setFollowedUsers(followed);
+        } else {
+          setFollowedUsers([]);
+        }
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+
+    fetchUsers();
+  }, [currentUser]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -665,8 +678,8 @@ const MessagesUI = () => {
               className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden"
             >
               <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold">ユーザーを選択してください</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold">新しいチャット</h3>
                   <motion.button
                     whileHover={{ scale: 1.1, rotate: 90 }}
                     whileTap={{ scale: 0.9 }}
@@ -677,52 +690,160 @@ const MessagesUI = () => {
                     <X className="w-5 h-5" />
                   </motion.button>
                 </div>
+                
+                {/* タブ */}
+                <div className="flex space-x-2">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setUserSelectTab('followed')}
+                    className={`flex-1 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      userSelectTab === 'followed'
+                        ? 'bg-white text-pink-600 shadow-lg'
+                        : 'bg-white/20 text-white hover:bg-white/30'
+                    }`}
+                    data-testid="button-tab-followed"
+                  >
+                    フォロー中
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setUserSelectTab('all')}
+                    className={`flex-1 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      userSelectTab === 'all'
+                        ? 'bg-white text-pink-600 shadow-lg'
+                        : 'bg-white/20 text-white hover:bg-white/30'
+                    }`}
+                    data-testid="button-tab-all"
+                  >
+                    すべてのユーザー
+                  </motion.button>
+                </div>
               </div>
+              
               <div className="p-6 max-h-96 overflow-y-auto">
-                {followedUsers.length > 0 ? (
-                  <div className="space-y-3">
-                    <p className="text-sm text-gray-500 mb-4">フォローしているユーザー</p>
-                    {followedUsers.map((user, index) => (
-                      <motion.div
-                        key={user.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        whileHover={{ scale: 1.02, x: 5 }}
-                        onClick={() => createNewChat(user)}
-                        className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
-                        data-testid={`user-select-${user.id}`}
-                      >
-                        <div className="relative w-14 h-14 rounded-full bg-gradient-to-br from-pink-400 to-pink-500 border-2 border-pink-200 shadow-md flex items-center justify-center">
-                          <Users className="w-7 h-7 text-white" />
-                          {user.isOnline && (
-                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2">
-                            <h4 className="font-semibold text-gray-900" data-testid={`text-user-name-${user.id}`}>{user.name}</h4>
-                            {user.isVerified && (
-                              <motion.div
-                                animate={{ rotate: [0, 10, -10, 0] }}
-                                transition={{ duration: 3, repeat: Infinity }}
-                                className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center"
-                              >
-                                <span className="text-white text-xs">✓</span>
-                              </motion.div>
+                {userSelectTab === 'followed' ? (
+                  followedUsers.length > 0 ? (
+                    <div className="space-y-3">
+                      {followedUsers.map((user, index) => (
+                        <motion.div
+                          key={user.id}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.05 }}
+                          whileHover={{ scale: 1.02, x: 5 }}
+                          onClick={() => createNewChat(user)}
+                          className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
+                          data-testid={`user-select-${user.id}`}
+                        >
+                          <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-pink-200 shadow-md">
+                            {user.avatar ? (
+                              <img 
+                                src={user.avatar} 
+                                alt={user.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-pink-400 to-pink-500 flex items-center justify-center">
+                                <span className="text-white text-xl font-bold">
+                                  {(user.name || 'U')[0].toUpperCase()}
+                                </span>
+                              </div>
                             )}
                           </div>
-                          <p className="text-sm text-gray-500">{user.username}</p>
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-pink-400" />
-                      </motion.div>
-                    ))}
-                  </div>
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-semibold text-gray-900" data-testid={`text-user-name-${user.id}`}>
+                                {user.name}
+                              </h4>
+                              {user.isVerified && (
+                                <motion.div
+                                  animate={{ rotate: [0, 10, -10, 0] }}
+                                  transition={{ duration: 3, repeat: Infinity }}
+                                  className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center"
+                                >
+                                  <span className="text-white text-xs">✓</span>
+                                </motion.div>
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-500">{user.username}</p>
+                          </div>
+                          <ChevronRight className="w-5 h-5 text-pink-400" />
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <p className="text-gray-500 mb-4">フォローしているユーザーがいません</p>
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => setUserSelectTab('all')}
+                        className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full text-sm font-medium"
+                        data-testid="button-see-all-users"
+                      >
+                        すべてのユーザーを見る
+                      </motion.button>
+                    </div>
+                  )
                 ) : (
-                  <div className="text-center py-8">
-                    <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                    <p className="text-gray-500 mb-4">フォローしているユーザーがいません</p>
-                  </div>
+                  allUsers.length > 0 ? (
+                    <div className="space-y-3">
+                      {allUsers.map((user, index) => (
+                        <motion.div
+                          key={user.id}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.05 }}
+                          whileHover={{ scale: 1.02, x: 5 }}
+                          onClick={() => createNewChat(user)}
+                          className="flex items-center space-x-3 p-4 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-pink-100 cursor-pointer transition-all duration-300 border border-pink-100"
+                          data-testid={`user-select-all-${user.id}`}
+                        >
+                          <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-pink-200 shadow-md">
+                            {user.avatar ? (
+                              <img 
+                                src={user.avatar} 
+                                alt={user.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-pink-400 to-pink-500 flex items-center justify-center">
+                                <span className="text-white text-xl font-bold">
+                                  {(user.name || 'U')[0].toUpperCase()}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-semibold text-gray-900" data-testid={`text-user-name-all-${user.id}`}>
+                                {user.name}
+                              </h4>
+                              {user.isVerified && (
+                                <motion.div
+                                  animate={{ rotate: [0, 10, -10, 0] }}
+                                  transition={{ duration: 3, repeat: Infinity }}
+                                  className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center"
+                                >
+                                  <span className="text-white text-xs">✓</span>
+                                </motion.div>
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-500">{user.username}</p>
+                          </div>
+                          <ChevronRight className="w-5 h-5 text-pink-400" />
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <p className="text-gray-500">ユーザーが見つかりません</p>
+                    </div>
+                  )
                 )}
               </div>
             </motion.div>
