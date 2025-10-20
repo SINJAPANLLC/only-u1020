@@ -152,12 +152,7 @@ const SocialFeedScreen = () => {
       
       console.log('Fetching posts for feed...');
       
-      // まずサンプルデータを即座に表示（読み込み速度向上）
-      const sortedSamplePosts = samplePosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      setPosts(sortedSamplePosts);
-      setLoading(false); // サンプルデータ表示後はローディングを終了
-      
-      // 並行してFirebaseからデータを取得
+      // Firebaseからデータを取得
       try {
         const postsQuery = query(
           collection(db, 'posts'),
@@ -226,11 +221,21 @@ const SocialFeedScreen = () => {
           const sortedPosts = fetchedPosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
           setPosts(sortedPosts);
           console.log('Firebase data loaded successfully');
+        } else {
+          // Firebaseにデータがない場合はサンプルデータを使用
+          const sortedSamplePosts = samplePosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          setPosts(sortedSamplePosts);
+          console.log('No Firebase data, using sample posts');
         }
+        
+        setLoading(false);
         
       } catch (firebaseError) {
         console.log('Firebase timeout or error, using sample data:', firebaseError.message);
-        // タイムアウトまたはエラーの場合はサンプルデータのまま
+        // タイムアウトまたはエラーの場合はサンプルデータを使用
+        const sortedSamplePosts = samplePosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        setPosts(sortedSamplePosts);
+        setLoading(false);
       }
       
     } catch (error) {
