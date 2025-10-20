@@ -50,6 +50,47 @@ The platform is built with a React frontend using Vite, Tailwind CSS for styling
 
 ## Recent Changes (2025-10-20)
 
+### Payment System Implementation - Transfer Request & Fee Calculations
+**Core Features:**
+*   Complete payment calculation system with accurate fee calculations
+*   Early payment option (8% + tax, processed within 3 business days)
+*   Normal payment option (monthly closing, payment on 5th of next-next month)
+*   Transfer fee: ¥330, minimum transfer: ¥10,000
+*   Company: 合同会社SIN JAPAN KANAGAWA
+
+**Payment Calculations (paymentCalculations.js):**
+*   **User Payment**: Base amount + 10% consumption tax + 10% purchase fee
+*   **Creator Payout**: Revenue - 15% platform fee - platform fee tax (10%)
+*   **Early Payment Fee**: 8% + consumption tax (10%) + ¥330 transfer fee
+*   **Normal Transfer Fee**: ¥330 transfer fee only
+*   **Payment Date Calculation**: 
+    *   Normal: Monthly closing, payment on 5th of month after next (adjusts for weekends)
+    *   Early: Within 3 business days from request (excludes weekends)
+
+**TransferRequestPage Features:**
+*   Two payment type selection (Normal/Early payment)
+*   Real-time fee calculation with detailed breakdown
+*   Available balance display with gradient background
+*   Transfer history with status indicators
+*   Validation for minimum transfer amount and available balance
+*   Confirmation modal with final fee breakdown
+*   Success screen with payment date information
+*   Pink gradient design throughout with smooth animations
+*   Comprehensive data-testid attributes on all interactive elements:
+    *   `button-normal-payment`, `button-early-payment`
+    *   `input-amount`, `text-available-balance`
+    *   `text-requested-amount`, `text-early-fee`, `text-transfer-fee`, `text-net-amount`
+    *   `button-request`, `button-confirm`, `button-cancel-confirm`
+    *   `transfer-item-{id}`, `text-bank-{id}`, `text-status-{id}`, `text-type-{id}`
+
+**Technical Implementation:**
+*   Guards fee calculations to prevent negative display before user input
+*   Uses shouldCalculate flag to show ¥0 for invalid amounts
+*   Proper floor rounding for all currency calculations
+*   Business day counting for payment date calculation
+*   Comprehensive validation with error messages
+*   Pink-only gradient design (no blue, green, yellow, or other colors)
+
 ### Ranking Page - Creator Tab Enhancements
 **Design Improvements:**
 *   Removed yellow gradient header background from creator cards
