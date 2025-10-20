@@ -469,6 +469,7 @@ const VideoPage = () => {
                                 loop
                                 playsInline
                                 muted={isMuted}
+                                preload="auto"
                                 onClick={toggleVideoPlayback}
                                 data-testid="video-player"
                             />

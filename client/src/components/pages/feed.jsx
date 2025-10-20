@@ -871,6 +871,7 @@ const SocialFeedScreen = () => {
                   loop
                   muted={isMuted}
                   autoPlay
+                  preload="auto"
                   onError={(e) => {
                     console.error('Video error:', e);
                     // Fallback to thumbnail on error
