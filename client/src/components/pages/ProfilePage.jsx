@@ -322,8 +322,33 @@ const ProfilePage = () => {
             const data = await response.json();
 
             if (data.url) {
-                // Redirect to Stripe Checkout
-                window.location.href = data.url;
+                // Open Stripe Checkout in popup
+                const width = 600;
+                const height = 800;
+                const left = (window.screen.width - width) / 2;
+                const top = (window.screen.height - height) / 2;
+                
+                const popup = window.open(
+                    data.url,
+                    'stripe-checkout',
+                    `width=${width},height=${height},left=${left},top=${top},toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes`
+                );
+
+                // Monitor popup close
+                if (popup) {
+                    setShowPlanModal(null);
+                    const checkPopupClosed = setInterval(() => {
+                        if (popup.closed) {
+                            clearInterval(checkPopupClosed);
+                            // Reload page to reflect subscription status
+                            window.location.reload();
+                        }
+                    }, 500);
+                } else {
+                    // Fallback if popup blocked
+                    alert('ポップアップがブロックされました。ブラウザの設定でポップアップを許可してください。');
+                    window.location.href = data.url;
+                }
             } else {
                 throw new Error('Checkout URLの取得に失敗しました');
             }
