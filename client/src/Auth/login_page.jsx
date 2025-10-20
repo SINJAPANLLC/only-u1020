@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail } from "firebase/auth";
 import { doc, updateDoc, getDoc, setDoc } from "firebase/firestore";
 import { auth, db } from "../firebase"; // ✅ Updated path to firebase.js
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,11 @@ export default function MyFansLogin() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isXLoading, setIsXLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetMessage, setResetMessage] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -77,6 +82,46 @@ export default function MyFansLogin() {
       setError(errorMessage);
     } finally {
       setIsXLoading(false);
+    }
+  };
+
+  // パスワードリセット機能
+  const handlePasswordReset = async () => {
+    if (!resetEmail) {
+      setResetError('メールアドレスを入力してください');
+      return;
+    }
+
+    setIsResetting(true);
+    setResetError('');
+    setResetMessage('');
+
+    try {
+      await sendPasswordResetEmail(auth, resetEmail);
+      setResetMessage('パスワードリセット用のメールを送信しました。メールをご確認ください。');
+      setResetEmail('');
+      
+      // 3秒後にモーダルを閉じる
+      setTimeout(() => {
+        setShowResetModal(false);
+        setResetMessage('');
+      }, 3000);
+    } catch (err) {
+      console.error("Password reset error:", err);
+      
+      let errorMessage = "パスワードリセットに失敗しました";
+      
+      if (err.code === 'auth/user-not-found') {
+        errorMessage = "このメールアドレスで登録されたアカウントがありません";
+      } else if (err.code === 'auth/invalid-email') {
+        errorMessage = "メールアドレスの形式が正しくありません";
+      } else if (err.code === 'auth/network-request-failed') {
+        errorMessage = "ネットワークエラーが発生しました。接続を確認してください";
+      }
+      
+      setResetError(errorMessage);
+    } finally {
+      setIsResetting(false);
     }
   };
 
@@ -241,7 +286,11 @@ export default function MyFansLogin() {
             transition={{ delay: 0.8, duration: 0.5 }}
             className="text-center mb-8"
           >
-            <button className="text-blue-500 hover:text-blue-600 text-sm underline">
+            <button 
+              onClick={() => setShowResetModal(true)}
+              className="text-blue-500 hover:text-blue-600 text-sm underline"
+              data-testid="button-forgot-password"
+            >
               {t("account.other.forgotps")}
             </button>
           </motion.div>
@@ -264,6 +313,74 @@ export default function MyFansLogin() {
           </motion.button>
         </div>
       </motion.div>
+
+      {/* Password Reset Modal */}
+      {showResetModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6"
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-semibold text-gray-900">パスワードをリセット</h2>
+              <button
+                onClick={() => {
+                  setShowResetModal(false);
+                  setResetEmail('');
+                  setResetError('');
+                  setResetMessage('');
+                }}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                data-testid="button-close-reset-modal"
+              >
+                <X size={20} className="text-gray-600" />
+              </button>
+            </div>
+
+            <p className="text-sm text-gray-600 mb-4">
+              登録されているメールアドレスにパスワードリセット用のリンクを送信します。
+            </p>
+
+            <input
+              type="email"
+              placeholder="メールアドレスを入力"
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-pink-500 focus:outline-none transition-colors text-gray-900 placeholder-gray-400 mb-4"
+              data-testid="input-reset-email"
+            />
+
+            {/* Success Message */}
+            {resetMessage && (
+              <div className="text-green-600 text-sm mb-4 p-3 bg-green-50 rounded-lg">
+                {resetMessage}
+              </div>
+            )}
+
+            {/* Error Message */}
+            {resetError && (
+              <div className="text-red-500 text-sm mb-4 p-3 bg-red-50 rounded-lg">
+                {resetError}
+              </div>
+            )}
+
+            <button
+              onClick={handlePasswordReset}
+              disabled={isResetting}
+              className={`w-full py-3 rounded-lg font-medium transition-colors ${
+                isResetting
+                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  : "bg-pink-500 text-white hover:bg-pink-600"
+              }`}
+              data-testid="button-send-reset-email"
+            >
+              {isResetting ? "送信中..." : "リセットメールを送信"}
+            </button>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }

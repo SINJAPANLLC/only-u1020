@@ -50,3 +50,28 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
 *   **Mongoose**: MongoDB ODM.
 *   **Stripe**: Payment processing.
 *   **Uppy**: File upload library.
+
+## Recent Changes (October 20, 2025)
+*   **Admin Panel Enhancements**:
+    - Removed notification bell and settings icons from admin Topbar for cleaner UI
+    - Added HomeSliderManagement and TransferRequestManagement to admin sidebar
+    - All admin pages use consistent pink gradient design with Framer Motion animations
+*   **Featured Pickup Management Enhancement**:
+    - Added search functionality to find posts by ID
+    - Implemented add/remove functionality for featured posts with Firestore integration
+    - Created featuredPickups collection in Firestore with createdAt timestamps
+*   **Home Slider Management**:
+    - Created HomeSliderManagement.jsx admin page for managing homepage slider images
+    - Implemented image upload using Replit Object Storage
+    - Backend endpoint `/api/upload-slider-image` for secure image uploads
+    - Firestore homeSliders collection for storing slider metadata
+    - Updated FeaturedCreators.jsx to load slider images from Firestore
+*   **Transfer Request Management**:
+    - Created TransferRequestManagement.jsx for managing creator payout requests
+    - Approve/reject functionality with financial breakdown display
+    - Real-time data updates using Firestore onSnapshot on transferRequests collection
+*   **User Authentication Improvements**:
+    - Implemented password reset functionality with Firebase sendPasswordResetEmail
+    - Added password reset modal with email input and validation
+    - Japanese error messages for all authentication errors (login, signup, password reset)
+    - User-friendly error messages: "このメールアドレスで登録されたアカウントがありません" instead of "Firebase: Error (auth/network-request-failed)"
