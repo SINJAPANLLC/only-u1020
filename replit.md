@@ -51,7 +51,25 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
 *   **Stripe**: Payment processing.
 *   **Uppy**: File upload library.
 
-## Recent Changes (October 20, 2025)
+## Recent Changes
+
+### October 20, 2025 - Creator Registration KYC Approval Flow
+*   **Creator Registration & KYC Approval System**:
+    - Integrated CreatorPhoneVerificationPage with Firestore creatorApplications collection
+    - Application data includes: userId, userName, furiganaFamily, furiganaFirst, address, dob, contentKind, phoneNumber, status
+    - Updates users collection with creatorStatus ('not_applied', 'pending', 'approved', 'rejected') and creatorApplicationSubmittedAt timestamp
+    - KYCManagement admin page fetches real-time data from creatorApplications using onSnapshot
+    - Approve action updates both creatorApplications.status and users.{isCreator: true, creatorStatus: 'approved', kycStatus: 'approved'}
+    - Reject action prompts for rejection reason, updates both collections accordingly
+    - CreatePostPage enforces creator approval check: redirects non-approved users to registration flow
+    - Loading state with spinner, status-based UI (pending/rejected/not_applied) with appropriate messaging
+    - LoggedInAccountPage displays creator status card with:
+      - Yellow warning for pending applications with "審査待ち" message
+      - Red alert for rejected applications with "サポートにお問い合わせください" message
+      - Green success for approved creators with "承認済み" badge
+      - Pink gradient "クリエイター登録" button for users who haven't applied
+    - Creator Dashboard card only visible to approved creators
+    - All UIs use pink gradient design consistent with platform theme
 *   **Admin Panel Enhancements**:
     - Removed notification bell and settings icons from admin Topbar for cleaner UI
     - Added HomeSliderManagement and TransferRequestManagement to admin sidebar

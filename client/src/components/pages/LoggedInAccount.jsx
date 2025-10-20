@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings, FileText, MoreHorizontal, CreditCard, UserCheck, Lock, BarChart, PenTool, Video, ChevronRight, Sparkles, Crown, Star, TrendingUp, DollarSign, Users, Bell } from 'lucide-react';
+import { Settings, FileText, MoreHorizontal, CreditCard, UserCheck, Lock, BarChart, PenTool, Video, ChevronRight, Sparkles, Crown, Star, TrendingUp, DollarSign, Users, Bell, CheckCircle, Clock, XCircle, AlertTriangle } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
@@ -121,37 +121,137 @@ const LoggedInAccountPage = () => {
                 </div>
 
                 <div className="px-6 -mt-12 space-y-6 relative z-10">
-                    {/* Creator Dashboard Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        className="bg-white rounded-2xl shadow-xl p-6 border-2 border-pink-100 cursor-pointer overflow-hidden relative"
-                        onClick={() => handleNavigation('/creator-dashboard')}
-                        data-testid="card-creator-dashboard"
-                    >
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="flex items-center space-x-4">
+                    {/* Creator Status/Registration Section */}
+                    {!userData?.isCreator || userData?.creatorStatus !== 'approved' ? (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            className={`bg-white rounded-2xl shadow-xl p-6 border-2 ${
+                                userData?.creatorStatus === 'pending' ? 'border-yellow-200 bg-yellow-50' :
+                                userData?.creatorStatus === 'rejected' ? 'border-red-200 bg-red-50' :
+                                'border-pink-100'
+                            } cursor-pointer overflow-hidden relative`}
+                            onClick={() => {
+                                if (userData?.creatorStatus === 'pending') return;
+                                if (userData?.creatorStatus === 'rejected') return;
+                                handleNavigation('/register-creator');
+                            }}
+                            data-testid="card-creator-registration"
+                        >
+                            <div className="flex items-center justify-between relative z-10">
+                                <div className="flex items-center space-x-4">
+                                    <motion.div
+                                        whileHover={{ scale: 1.1 }}
+                                        className={`w-14 h-14 rounded-xl flex items-center justify-center shadow-lg ${
+                                            userData?.creatorStatus === 'pending' ? 'bg-gradient-to-br from-yellow-400 to-yellow-500' :
+                                            userData?.creatorStatus === 'rejected' ? 'bg-gradient-to-br from-red-400 to-red-500' :
+                                            'bg-gradient-to-br from-pink-500 to-pink-600'
+                                        }`}
+                                    >
+                                        {userData?.creatorStatus === 'pending' ? (
+                                            <Clock className="w-7 h-7 text-white" />
+                                        ) : userData?.creatorStatus === 'rejected' ? (
+                                            <XCircle className="w-7 h-7 text-white" />
+                                        ) : (
+                                            <UserCheck className="w-7 h-7 text-white" />
+                                        )}
+                                    </motion.div>
+                                    <div>
+                                        <h2 className={`text-xl font-bold ${
+                                            userData?.creatorStatus === 'pending' ? 'text-yellow-600' :
+                                            userData?.creatorStatus === 'rejected' ? 'text-red-600' :
+                                            'bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent'
+                                        }`}>
+                                            {userData?.creatorStatus === 'pending' ? 'クリエイター申請審査中' :
+                                             userData?.creatorStatus === 'rejected' ? 'クリエイター申請却下' :
+                                             'クリエイター登録'}
+                                        </h2>
+                                        <p className="text-sm text-gray-500 mt-1">
+                                            {userData?.creatorStatus === 'pending' ? '承認までお待ちください' :
+                                             userData?.creatorStatus === 'rejected' ? 'サポートにお問い合わせください' :
+                                             'コンテンツを投稿するには登録が必要'}
+                                        </p>
+                                    </div>
+                                </div>
+                                {userData?.creatorStatus !== 'pending' && userData?.creatorStatus !== 'rejected' && (
+                                    <div className="flex items-center space-x-2">
+                                        <span className="text-sm font-medium text-pink-600">今すぐ登録</span>
+                                        <ChevronRight className="w-5 h-5 text-pink-500" />
+                                    </div>
+                                )}
+                            </div>
+                            {userData?.creatorStatus === 'pending' && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    className="mt-4 p-3 bg-yellow-100 rounded-lg border border-yellow-200"
+                                >
+                                    <p className="text-sm text-yellow-800 flex items-center">
+                                        <AlertTriangle className="w-4 h-4 mr-2" />
+                                        管理者が申請を確認しています。承認されるまでコンテンツの投稿はできません。
+                                    </p>
+                                </motion.div>
+                            )}
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="bg-white rounded-2xl shadow-xl p-6 border-2 border-green-200 overflow-hidden relative"
+                        >
+                            <div className="flex items-center space-x-4 relative z-10">
                                 <motion.div
                                     whileHover={{ scale: 1.1 }}
-                                    className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                                    className="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg"
                                 >
-                                    <BarChart className="w-7 h-7 text-white" />
+                                    <CheckCircle className="w-7 h-7 text-white" />
                                 </motion.div>
                                 <div>
-                                    <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
-                                        {t('account.creatorDashboard.title')}
+                                    <h2 className="text-xl font-bold text-green-600">
+                                        クリエイター承認済み
                                     </h2>
-                                    <p className="text-sm text-gray-500 mt-1">パフォーマンスを確認</p>
+                                    <p className="text-sm text-gray-500 mt-1">コンテンツの投稿が可能です</p>
                                 </div>
                             </div>
-                            <div className="flex items-center space-x-2">
-                                <span className="text-sm font-medium text-pink-600">{t('account.creatorDashboard.analysis')}</span>
-                                <ChevronRight className="w-5 h-5 text-pink-500" />
+                        </motion.div>
+                    )}
+
+                    {/* Creator Dashboard Section - Only shown for approved creators */}
+                    {userData?.isCreator && userData?.creatorStatus === 'approved' && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            className="bg-white rounded-2xl shadow-xl p-6 border-2 border-pink-100 cursor-pointer overflow-hidden relative"
+                            onClick={() => handleNavigation('/creator-dashboard')}
+                            data-testid="card-creator-dashboard"
+                        >
+                            <div className="flex items-center justify-between relative z-10">
+                                <div className="flex items-center space-x-4">
+                                    <motion.div
+                                        whileHover={{ scale: 1.1 }}
+                                        className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                                    >
+                                        <BarChart className="w-7 h-7 text-white" />
+                                    </motion.div>
+                                    <div>
+                                        <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                                            {t('account.creatorDashboard.title')}
+                                        </h2>
+                                        <p className="text-sm text-gray-500 mt-1">パフォーマンスを確認</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span className="text-sm font-medium text-pink-600">{t('account.creatorDashboard.analysis')}</span>
+                                    <ChevronRight className="w-5 h-5 text-pink-500" />
+                                </div>
                             </div>
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    )}
 
                     {/* Purchase/Save Section */}
                     <div>
