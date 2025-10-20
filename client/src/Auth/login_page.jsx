@@ -206,27 +206,12 @@ export default function MyFansLogin() {
             whileTap={{ scale: 0.98 }}
             onClick={handleLogin}
             disabled={isVerifying}
-            className={`w-full py-3 rounded-lg font-medium transition-colors mb-4 ${isVerifying
+            className={`w-full py-3 rounded-lg font-medium transition-colors mb-6 ${isVerifying
               ? "bg-gray-300 text-gray-500 cursor-not-allowed"
               : "bg-pink-500 text-white hover:bg-pink-600"
               }`}
           >
             {isVerifying ? t("account.other.logging") : t("account.other.login")}
-          </motion.button>
-
-          {/* Sign in with X */}
-          <motion.button
-            onClick={handleXLogin}
-            disabled={isXLoading || isVerifying}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className={`w-full py-3 rounded-lg font-medium transition-colors mb-6 flex items-center justify-center gap-2 ${
-              isXLoading || isVerifying
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                : "bg-black hover:bg-gray-900 text-white"
-            }`}
-          >
-            {isXLoading ? "ログイン中..." : t("account.other.X")}
           </motion.button>
 
           {/* Forgot Password */}
