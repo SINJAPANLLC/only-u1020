@@ -20,8 +20,8 @@ const LoggedInAccountPage = () => {
     // You can replace these with actual user data
     const user = {
         name: currentUser?.displayName || 'User Name',
-        profileUrl: '/profile/dumm',
-        avatar: '/logo.webp',
+        profileUrl: `/profile/${currentUser?.uid || 'default'}`,
+        avatar: currentUser?.photoURL || '/logo.webp',
         subscriptionStatus: t('account.purchaseSave.notSubscribed'),
     };
 
@@ -126,7 +126,7 @@ const LoggedInAccountPage = () => {
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="text-sm text-white bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full border border-white/30 font-medium"
-                                onClick={() => navigate('/profile/dumm')}
+                                onClick={() => navigate(`/profile/${currentUser?.uid || 'default'}`)}
                                 data-testid="button-view-profile"
                             >
                                 {t('account.viewProfile')}

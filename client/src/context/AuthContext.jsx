@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../firebase';
+import { auth, db } from '../firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 // Create the AuthContext
 const AuthContext = createContext();
@@ -22,8 +23,44 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Listen for authentication state changes
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       console.log('Auth state changed:', user);
+      
+      if (user) {
+        // ユーザーがログインしている場合、Firestoreドキュメントを確認/作成
+        try {
+          const userDocRef = doc(db, 'users', user.uid);
+          const userDoc = await getDoc(userDocRef);
+
+          if (!userDoc.exists()) {
+            // ユーザードキュメントが存在しない場合は作成
+            await setDoc(userDocRef, {
+              displayName: user.displayName || 'ユーザー',
+              email: user.email,
+              photoURL: user.photoURL || null,
+              createdAt: new Date().toISOString(),
+              lastSeen: new Date().toISOString(),
+              isOnline: true,
+              bio: '',
+              username: `@user${user.uid.slice(0, 6)}`,
+              postsCount: 0,
+              likesCount: 0,
+              followersCount: 0,
+              followingCount: 0
+            });
+            console.log('Created Firestore document for user:', user.uid);
+          } else {
+            // 既存ユーザーの場合、最終ログイン時間を更新
+            await setDoc(userDocRef, {
+              lastSeen: new Date().toISOString(),
+              isOnline: true
+            }, { merge: true });
+          }
+        } catch (error) {
+          console.error('Error creating/updating user document:', error);
+        }
+      }
+
       setCurrentUser(user);
       setIsAuthenticated(!!user);
       setLoading(false);
