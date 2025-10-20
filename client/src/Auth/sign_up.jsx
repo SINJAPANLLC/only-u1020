@@ -153,16 +153,6 @@ export default function MyFansSignUp() {
     >
       {isVerifying ? "登録中..." : "新規登録"}
     </motion.button>
-
-    {/* Sign in with X Button */}
-    <motion.button
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
-      className="w-full py-3 bg-black hover:bg-gray-900 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
-    >
-      <X size={18} />
-       で新規登録
-    </motion.button>
   </div>
 </form>
 
