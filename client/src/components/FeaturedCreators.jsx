@@ -28,14 +28,14 @@ const FeaturedCreators = () => {
                 // データがない場合はデフォルトの静的画像を使用
                 if (slidersData.length === 0) {
                     setSliderImages([
-                        { id: '1', imageUrl: '/slider-1.png', title: 'Slider 1' },
-                        { id: '2', imageUrl: '/slider-2.png', title: 'Slider 2' },
-                        { id: '3', imageUrl: '/slider-3.png', title: 'Slider 3' },
-                        { id: '4', imageUrl: '/slider-4.png', title: 'Slider 4' },
-                        { id: '5', imageUrl: '/slider-5.png', title: 'Slider 5' },
-                        { id: '6', imageUrl: '/slider-6.png', title: 'Slider 6' },
-                        { id: '7', imageUrl: '/slider-7.png', title: 'Slider 7' },
-                        { id: '8', imageUrl: '/slider-8.png', title: 'Slider 8' }
+                        { id: '1', imageUrl: '/slider-1.png', title: '' },
+                        { id: '2', imageUrl: '/slider-2.png', title: '' },
+                        { id: '3', imageUrl: '/slider-3.png', title: '' },
+                        { id: '4', imageUrl: '/slider-4.png', title: '' },
+                        { id: '5', imageUrl: '/slider-5.png', title: '' },
+                        { id: '6', imageUrl: '/slider-6.png', title: '' },
+                        { id: '7', imageUrl: '/slider-7.png', title: '' },
+                        { id: '8', imageUrl: '/slider-8.png', title: '' }
                     ]);
                 } else {
                     setSliderImages(slidersData);
@@ -47,14 +47,14 @@ const FeaturedCreators = () => {
                 console.error('Error loading sliders:', error);
                 // エラーの場合もデフォルト画像を使用
                 setSliderImages([
-                    { id: '1', imageUrl: '/slider-1.png', title: 'Slider 1' },
-                    { id: '2', imageUrl: '/slider-2.png', title: 'Slider 2' },
-                    { id: '3', imageUrl: '/slider-3.png', title: 'Slider 3' },
-                    { id: '4', imageUrl: '/slider-4.png', title: 'Slider 4' },
-                    { id: '5', imageUrl: '/slider-5.png', title: 'Slider 5' },
-                    { id: '6', imageUrl: '/slider-6.png', title: 'Slider 6' },
-                    { id: '7', imageUrl: '/slider-7.png', title: 'Slider 7' },
-                    { id: '8', imageUrl: '/slider-8.png', title: 'Slider 8' }
+                    { id: '1', imageUrl: '/slider-1.png', title: '' },
+                    { id: '2', imageUrl: '/slider-2.png', title: '' },
+                    { id: '3', imageUrl: '/slider-3.png', title: '' },
+                    { id: '4', imageUrl: '/slider-4.png', title: '' },
+                    { id: '5', imageUrl: '/slider-5.png', title: '' },
+                    { id: '6', imageUrl: '/slider-6.png', title: '' },
+                    { id: '7', imageUrl: '/slider-7.png', title: '' },
+                    { id: '8', imageUrl: '/slider-8.png', title: '' }
                 ]);
                 setLoading(false);
             }
