@@ -331,9 +331,18 @@ const CreatePostPage = () => {
 
                     // Update post with file URLs
                     setCurrentStep('投稿を最終化中...');
-                    await updateDoc(doc(db, 'posts', docRef.id), {
+                    console.log('📝 Firestoreを更新中:', {
+                        postId: docRef.id,
+                        filesCount: uploadedFileUrls.length,
                         files: uploadedFileUrls
                     });
+                    
+                    await updateDoc(doc(db, 'posts', docRef.id), {
+                        files: uploadedFileUrls,
+                        updatedAt: serverTimestamp()
+                    });
+                    
+                    console.log('✅ Firestore更新成功！投稿ID:', docRef.id);
                     console.log(t('createPost.messages.postUpdatedWithFiles'));
                     setCurrentStep(t('createPost.messages.postCreatedSuccess'));
 
