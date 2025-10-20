@@ -167,7 +167,9 @@ export default function MyFansLogin() {
       // Navigation will be handled automatically by the AuthContext
       navigate("/home");
     } catch (err) {
-      console.error("Login failed:", err.message);
+      console.error("Login failed:", err);
+      console.error("Error code:", err.code);
+      console.error("Error message:", err.message);
       
       // エラーメッセージを日本語で表示
       let errorMessage = "ログインに失敗しました";
@@ -186,6 +188,10 @@ export default function MyFansLogin() {
         errorMessage = "ログイン試行回数が多すぎます。しばらくしてからお試しください";
       } else if (err.code === 'auth/invalid-credential') {
         errorMessage = "メールアドレスまたはパスワードが正しくありません";
+      } else if (err.code === 'auth/missing-password') {
+        errorMessage = "パスワードを入力してください";
+      } else if (err.code === 'auth/internal-error') {
+        errorMessage = "認証エラーが発生しました。しばらくしてからお試しください";
       }
       
       setError(errorMessage);
