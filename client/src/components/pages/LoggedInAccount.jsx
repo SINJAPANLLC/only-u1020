@@ -53,7 +53,7 @@ const LoggedInAccountPage = () => {
         else if (path === 'ranking') navigate('/rankingpage');
         else if (path === 'account') navigate('/account');
         else if (path === '/logout') {/* Implement logout logic here */ navigate('/login'); }
-        else if (path === '/register-creator') navigate('/register-creator');
+        else if (path === '/creator-registration') navigate('/creator-registration');
         else if (path === '/creator-dashboard') navigate('/creator-dashboard');
         else if (path) navigate(path);
         else if (path === 'languages') navigate('/settings/language');
@@ -68,7 +68,7 @@ const LoggedInAccountPage = () => {
     const [showModal] = React.useState(false);
 
     const handleRegisterModal = () => {
-        navigate('/register-creator');
+        navigate('/creator-registration');
     };
 
     const handleLogout = async () => {
@@ -266,7 +266,7 @@ const LoggedInAccountPage = () => {
                                 whileHover={{ scale: 1.02, y: -2 }}
                                 whileTap={{ scale: 0.98 }}
                                 className="block w-full text-left px-5 py-4 bg-white border-2 border-pink-100 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 shadow-md transition-all duration-300 font-semibold"
-                                onClick={() => handleNavigation('/register-creator')}
+                                onClick={() => handleNavigation('/creator-registration')}
                                 data-testid="button-register-creator"
                             >
                                 {t('account.postsOperations.registerCreator')}

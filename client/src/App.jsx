@@ -37,6 +37,7 @@ import PaymentMethodsPage from './components/pages/PaymentMethodsPage';
 import PurchaseHistoryPage from './components/pages/PurchaseHistoryPage';
 import CouponListPage from './components/pages/CouponListPage';
 import ExclusiveCreatorRegistrationPage from './components/pages/ExclusiveCreatorRegistrationPage';
+import CreatorRegistrationPage from './components/pages/CreatorRegistrationPage';
 import CreatorRankingPage from './components/pages/CreatorRankingPage';
 import ActivePlansPage from './components/pages/ActivePlansPage';
 import MyPostsPage from './components/pages/MyPostsPage';
@@ -197,6 +198,7 @@ const AppRoutes = () => {
       <Route path="/purchase-history" element={<ProtectedRoute><PurchaseHistoryPage /></ProtectedRoute>} />
       <Route path="/coupons" element={<ProtectedRoute><CouponListPage /></ProtectedRoute>} />
       <Route path="/exclusive-creator-registration" element={<ProtectedRoute><ExclusiveCreatorRegistrationPage /></ProtectedRoute>} />
+      <Route path="/creator-registration" element={<ProtectedRoute><CreatorRegistrationPage /></ProtectedRoute>} />
       <Route path="/creator-ranking" element={<ProtectedRoute><CreatorRankingPage /></ProtectedRoute>} />
       <Route path="/active-plans" element={<ProtectedRoute><ActivePlansPage /></ProtectedRoute>} />
       <Route path="/my-posts" element={<ProtectedRoute><MyPostsPage /></ProtectedRoute>} />
