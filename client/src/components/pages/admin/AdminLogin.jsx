@@ -32,7 +32,8 @@ const AdminLogin = () => {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        navigate('/admin');
+        // ログイン成功後、管理画面にリダイレクト（replace: trueでブラウザバック対策）
+        navigate('/admin', { replace: true });
       } else {
         setError(data.error || 'メールアドレスまたはパスワードが正しくありません');
       }

@@ -28,18 +28,41 @@ export default function AdminLayout() {
           setIsAuthenticated(true);
         } else {
           console.log('Authentication failed, redirecting to login');
-          navigate('/admin/login');
+          setIsAuthenticated(false);
+          navigate('/admin/login', { replace: true });
         }
       } catch (error) {
         console.error('Authentication verification error:', error);
-        navigate('/admin/login');
+        setIsAuthenticated(false);
+        navigate('/admin/login', { replace: true });
       }
       
       setIsLoading(false);
     };
 
     checkAuth();
-  }, [navigate]);
+    
+    // 定期的な認証チェック（5分ごと）
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch('/api/admin/verify', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        
+        if (!response.ok) {
+          console.log('Session expired, redirecting to login');
+          setIsAuthenticated(false);
+          navigate('/admin/login', { replace: true });
+        }
+      } catch (error) {
+        console.error('Periodic auth check error:', error);
+      }
+    }, 5 * 60 * 1000); // 5分ごと
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 初回マウント時のみ実行
 
   // ログアウト機能
   const handleLogout = async () => {
@@ -51,7 +74,9 @@ export default function AdminLayout() {
     } catch (error) {
       console.error('Logout error:', error);
     }
-    navigate('/admin/login');
+    // ログアウト後、確実にログイン画面にリダイレクト
+    setIsAuthenticated(false);
+    navigate('/admin/login', { replace: true });
   };
 
   if (isLoading) {
