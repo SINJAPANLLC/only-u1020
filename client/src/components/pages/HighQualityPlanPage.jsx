@@ -4,22 +4,14 @@ import {
   ArrowLeft, 
   Check, 
   Star, 
-  Zap, 
-  Shield, 
-  Download,
-  Play,
   Crown,
-  CreditCard,
-  Info,
-  Sparkles
+  CreditCard
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const HighQualityPlanPage = () => {
   const navigate = useNavigate();
-  const [selectedPlan, setSelectedPlan] = useState('monthly');
-  const [selectedQuality, setSelectedQuality] = useState('4k');
   const [showPaymentDetails, setShowPaymentDetails] = useState(false);
   
   const basePrice = 980;
@@ -36,38 +28,9 @@ const HighQualityPlanPage = () => {
       originalPrice: null,
       discount: null,
       features: [
-        '4K画質動画視聴',
-        '広告なし視聴',
-        'オフライン視聴',
-        '優先サポート',
-        '限定コンテンツアクセス'
+        '4K画質動画視聴'
       ],
       popular: true
-    }
-  ];
-
-  const qualityOptions = [
-    {
-      id: 'standard',
-      name: '標準画質',
-      description: '720p - 基本画質',
-      resolution: '720p',
-      icon: '📱'
-    },
-    {
-      id: 'hd',
-      name: 'HD画質',
-      description: '1080p - 高画質',
-      resolution: '1080p',
-      icon: '💻'
-    },
-    {
-      id: '4k',
-      name: '4K画質',
-      description: '4K - 最高画質（プラン加入者限定）',
-      resolution: '4K',
-      icon: '📺',
-      premium: true
     }
   ];
 
@@ -102,30 +65,6 @@ const HighQualityPlanPage = () => {
           <p className="text-gray-600 font-medium">最高品質の動画を広告なしでお楽しみください</p>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-6 relative overflow-hidden border-2 border-pink-200 shadow-xl">
-          <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute -top-10 -right-10 w-32 h-32 bg-white/30 rounded-full blur-2xl" />
-          <div className="relative z-10">
-            <div className="flex items-center space-x-3 mb-4">
-              <Sparkles className="w-6 h-6 text-pink-600" />
-              <h3 className="text-xl font-bold text-pink-900">画質比較</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {qualityOptions.map((quality, index) => (
-                <motion.button key={quality.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: index * 0.1 }} whileHover={{ scale: 1.05, y: -3 }} whileTap={{ scale: 0.95 }} onClick={() => setSelectedQuality(quality.id)} className={`p-4 rounded-xl border-2 transition-all shadow-md ${selectedQuality === quality.id ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white border-pink-400' : 'bg-white text-gray-700 border-pink-100'}`} data-testid={`button-quality-${quality.id}`}>
-                  <div className="text-3xl mb-2">{quality.icon}</div>
-                  <h4 className="font-bold text-sm mb-1">{quality.name}</h4>
-                  <p className={`text-xs ${selectedQuality === quality.id ? 'text-pink-100' : 'text-gray-500'}`}>{quality.resolution}</p>
-                  {quality.premium && selectedQuality === quality.id && (
-                    <div className="mt-2 flex items-center justify-center">
-                      <Crown className="w-4 h-4" />
-                    </div>
-                  )}
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
         {plans.map((plan, index) => (
           <motion.div key={plan.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + index * 0.1 }} className="bg-white border-2 border-pink-100 rounded-2xl p-6 shadow-xl">
             {plan.popular && (
@@ -157,20 +96,6 @@ const HighQualityPlanPage = () => {
             </motion.button>
           </motion.div>
         ))}
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-6">
-          <div className="flex items-start space-x-4">
-            <Info className="w-6 h-6 text-blue-600 mt-1" />
-            <div>
-              <h4 className="font-bold text-blue-900 mb-2 text-lg">プランについて</h4>
-              <ul className="text-base text-blue-800 space-y-2">
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />いつでもキャンセル可能</li>
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />最初の1ヶ月は無料体験</li>
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />すべてのデバイスで視聴可能</li>
-              </ul>
-            </div>
-          </div>
-        </motion.div>
       </div>
 
       {showPaymentDetails && (

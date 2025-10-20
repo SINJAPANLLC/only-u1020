@@ -163,20 +163,6 @@ const CurrentPlanPage = () => {
             </motion.div>
           ))}
         </div>
-
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-pink-200 rounded-2xl p-6">
-          <div className="flex items-start space-x-4">
-            <Sparkles className="w-6 h-6 text-pink-600 mt-1" />
-            <div>
-              <h4 className="font-bold text-pink-900 mb-2 text-lg">プランについて</h4>
-              <ul className="text-base text-pink-800 space-y-2">
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />いつでも解約可能（違約金なし）</li>
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />次回更新日まで特典を利用可能</li>
-                <li className="flex items-center"><Check className="w-4 h-4 mr-2" />再加入もいつでも可能です</li>
-              </ul>
-            </div>
-          </div>
-        </motion.div>
       </div>
 
       <AnimatePresence>
