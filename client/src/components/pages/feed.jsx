@@ -559,14 +559,14 @@ const SocialFeedScreen = () => {
     if (!touchStartY || !touchEndY) return;
     
     const distance = touchStartY - touchEndY;
-    const isUpSwipe = distance > 50;
-    const isDownSwipe = distance < -50;
+    const isUpSwipe = distance > 50;  // 指を上に動かす
+    const isDownSwipe = distance < -50; // 指を下に動かす
 
-    // 下スワイプ（下方向）→ 次の投稿（下にスクロール）
-    // 上スワイプ（上方向）→ 前の投稿（上にスクロール）
-    if (isDownSwipe) {
+    // 上スワイプ（指を上に動かす）→ 画面が下にスクロール → 次の投稿
+    // 下スワイプ（指を下に動かす）→ 画面が上にスクロール → 前の投稿
+    if (isUpSwipe) {
       goToNextPost();
-    } else if (isUpSwipe) {
+    } else if (isDownSwipe) {
       goToPreviousPost();
     }
     
