@@ -8,10 +8,20 @@ import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { t } from 'i18next';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
+import { useAuth } from '../../context/AuthContext';
+import { 
+    getUserLikedPosts, 
+    getUserSavedPosts, 
+    getUserPurchasedPosts, 
+    getUserViewingHistory 
+} from '../../utils/userInteractions';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../../firebase';
 
 const UserContentPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { currentUser } = useAuth();
     const { likedPosts, savedPosts, toggleLike, toggleSave, isLiked, isSaved } = useUserInteractions();
     const { stats, updateLikedCount, updateSavedCount } = useUserStats();
     
@@ -27,6 +37,13 @@ const UserContentPage = () => {
     const [activeTab, setActiveTab] = useState('purchased');
     const [localLikedPosts, setLocalLikedPosts] = useState(new Set());
     const [localSavedPosts, setLocalSavedPosts] = useState(new Set());
+    const [contentData, setContentData] = useState({
+        purchased: [],
+        liked: [],
+        saved: [],
+        viewingHistory: []
+    });
+    const [loading, setLoading] = useState(true);
 
     // const [dropdownFilter, setDropdownFilter] = useState('All');
 
@@ -36,96 +53,83 @@ const UserContentPage = () => {
             setActiveTab(location.state.activeTab);
         }
     }, [location.state]);
-    // Sample data for different content types
-    const contentData = {
-        purchased: [], // Empty as shown in your first image
-        liked: [
-            {
-                id: 1,
-                title: '【社会人彼氏持ち専門学生ちゃんどぉしがま潮吹きえっち（前編）】（1時...',
-                author: '雄 -YUU- 彼氏持ち、人妻、ママをNTR',
-                likes: '1.4K',
-                bookmarks: '1.3K',
-                timeAgo: '1 year ago',
-                type: 'video',
-                thumbnail: 'https://picsum.photos/300/200?random=1',
-                userId: 'creator_1',
-                user: {
-                    id: 'creator_1',
-                    name: '雄 -YUU- 彼氏持ち、人妻、ママをNTR',
-                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
-                }
-            },
-            {
-                id: 2,
-                title: '【人生を狂わせるほどの感度を持った6歳と4歳の2児のママ。浮気バレの家族...',
-                author: '雄 -YUU- 彼氏持ち、人妻、ママをNTR',
-                likes: '29',
-                bookmarks: '8',
-                timeAgo: '2 days ago',
-                type: 'video',
-                thumbnail: 'https://picsum.photos/300/200?random=2',
-                userId: 'creator_1',
-                user: {
-                    id: 'creator_1',
-                    name: '雄 -YUU- 彼氏持ち、人妻、ママをNTR',
-                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
-                }
-            },
-            {
-                id: 3,
-                title: '【奇跡の80%OFF】バズり過ぎで消えた超人気作が完全版として降臨! ⚡ こ...',
-                author: 'Creator Name',
-                likes: '540',
-                bookmarks: '490',
-                timeAgo: 'a month ago',
-                type: 'image',
-                thumbnail: 'https://picsum.photos/300/200?random=3',
-                userId: 'creator_2',
-                user: {
-                    id: 'creator_2',
-                    name: 'Creator Name',
-                    avatar: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face'
-                }
+    
+    // Firestoreから投稿データを取得
+    useEffect(() => {
+        const fetchUserPosts = async () => {
+            if (!currentUser) {
+                setLoading(false);
+                return;
             }
-        ],
-        saved: [
-            {
-                id: 4,
-                title: 'Saved content example',
-                author: 'Another Creator',
-                likes: '150',
-                bookmarks: '80',
-                timeAgo: '3 days ago',
-                type: 'video',
-                thumbnail: 'https://picsum.photos/300/200?random=4',
-                userId: 'creator_3',
-                user: {
-                    id: 'creator_3',
-                    name: 'Another Creator',
-                    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
+
+            try {
+                setLoading(true);
+                console.log('🔍 Fetching user posts for tab:', activeTab);
+
+                let postIds = [];
+                
+                // activeTabに応じて投稿IDを取得
+                switch (activeTab) {
+                    case 'liked':
+                        postIds = await getUserLikedPosts(currentUser.uid);
+                        console.log('📝 Liked post IDs:', postIds);
+                        break;
+                    case 'saved':
+                        postIds = await getUserSavedPosts(currentUser.uid);
+                        console.log('📝 Saved post IDs:', postIds);
+                        break;
+                    case 'purchased':
+                        postIds = await getUserPurchasedPosts(currentUser.uid);
+                        console.log('📝 Purchased post IDs:', postIds);
+                        break;
+                    case 'viewingHistory':
+                        postIds = await getUserViewingHistory(currentUser.uid);
+                        console.log('📝 Viewing history post IDs:', postIds);
+                        break;
+                    default:
+                        postIds = [];
                 }
-            }
-        ],
-        viewingHistory: [
-            {
-                id: 5,
-                title: 'Recently viewed content',
-                author: 'Popular Creator',
-                likes: '200',
-                bookmarks: '100',
-                timeAgo: 'Today',
-                type: 'image',
-                thumbnail: 'https://picsum.photos/300/200?random=5',
-                userId: 'creator_4',
-                user: {
-                    id: 'creator_4',
-                    name: 'Popular Creator',
-                    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face'
+
+                // 投稿IDが空の場合
+                if (postIds.length === 0) {
+                    setContentData(prev => ({
+                        ...prev,
+                        [activeTab]: []
+                    }));
+                    setLoading(false);
+                    return;
                 }
+
+                // Firestoreから投稿データを取得
+                const postsRef = collection(db, 'posts');
+                const q = query(postsRef, where('__name__', 'in', postIds.slice(0, 10))); // 最大10件
+                const querySnapshot = await getDocs(q);
+                
+                const posts = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    posts.push({
+                        id: doc.id,
+                        ...data
+                    });
+                });
+
+                console.log(`✅ Fetched ${posts.length} posts for ${activeTab}`);
+                
+                setContentData(prev => ({
+                    ...prev,
+                    [activeTab]: posts
+                }));
+                
+            } catch (error) {
+                console.error('Error fetching user posts:', error);
+            } finally {
+                setLoading(false);
             }
-        ]
-    };
+        };
+
+        fetchUserPosts();
+    }, [activeTab, currentUser]);
 
     const currentData = contentData[activeTab] || [];
 
