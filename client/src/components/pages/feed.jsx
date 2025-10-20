@@ -202,8 +202,9 @@ const SocialFeedScreen = () => {
         
         console.log('Posts snapshot size:', postsSnapshot.size);
         
-        // 投稿データを処理（ユーザー情報も取得）
-        const fetchedPosts = [];
+        // 投稿データを処理
+        const postsData = [];
+        const userIds = new Set();
         
         for (const docSnapshot of postsSnapshot.docs) {
           const postData = docSnapshot.data();
@@ -227,31 +228,7 @@ const SocialFeedScreen = () => {
             if (fileUrl) {
               const isVideo = firstFile.type && firstFile.type.startsWith('video/');
               
-              // ユーザー情報をusersコレクションから取得（VideoPageと同じ方法）
-              let userAvatar = null;
-              let userName = postData.userName || 'Anonymous';
-              let userFollowers = 0;
-              
-              if (postData.userId) {
-                try {
-                  const userDocRef = doc(db, 'users', postData.userId);
-                  const userDocSnap = await getDoc(userDocRef);
-                  
-                  if (userDocSnap.exists()) {
-                    const userData = userDocSnap.data();
-                    userAvatar = userData.photoURL || null;
-                    userName = userData.displayName || userData.username || userName;
-                    userFollowers = userData.followers || 0;
-                    console.log('✅ User data fetched for', postData.userId, ':', { userAvatar, userName });
-                  } else {
-                    console.log('⚠️ User document not found for', postData.userId);
-                  }
-                } catch (userError) {
-                  console.error('Error fetching user data:', userError);
-                }
-              }
-              
-              const processedPost = {
+              postsData.push({
                 id: docSnapshot.id,
                 ...postData,
                 imageUrl: fileUrl,
@@ -269,17 +246,64 @@ const SocialFeedScreen = () => {
                 bookmarks: postData.bookmarks || 0,
                 comments: postData.comments || 0,
                 userId: postData.userId || 'anonymous',
-                userName: userName,
-                userAvatar: userAvatar,
-                userFollowers: userFollowers,
+                userName: postData.userName || 'Anonymous',
+                userAvatar: null,
+                userFollowers: 0,
                 genres: postData.genres || [],
                 tags: postData.tags || []
-              };
+              });
               
-              fetchedPosts.push(processedPost);
+              if (postData.userId) {
+                userIds.add(postData.userId);
+              }
             }
           }
         }
+        
+        // バッチでユーザー情報を取得（N+1問題を回避）
+        const userDataMap = new Map();
+        if (userIds.size > 0) {
+          const uniqueUserIds = Array.from(userIds);
+          
+          // Firestoreのwhere('__name__', 'in', ...)は最大10個まで
+          for (let i = 0; i < uniqueUserIds.length; i += 10) {
+            const chunk = uniqueUserIds.slice(i, i + 10);
+            try {
+              const usersQuery = query(
+                collection(db, 'users'),
+                where('__name__', 'in', chunk)
+              );
+              const usersSnapshot = await getDocs(usersQuery);
+              
+              usersSnapshot.forEach(userDoc => {
+                const userData = userDoc.data();
+                userDataMap.set(userDoc.id, {
+                  userAvatar: userData.photoURL || null,
+                  userName: userData.displayName || userData.username || 'Anonymous',
+                  userFollowers: userData.followers || 0
+                });
+              });
+            } catch (userError) {
+              console.error('Error fetching user batch:', userError);
+            }
+          }
+          
+          console.log(`✅ Fetched ${userDataMap.size} users in ${Math.ceil(uniqueUserIds.length / 10)} batch queries`);
+        }
+        
+        // ユーザー情報を投稿に統合
+        const fetchedPosts = postsData.map(post => {
+          const userData = userDataMap.get(post.userId);
+          if (userData) {
+            return {
+              ...post,
+              userName: userData.userName,
+              userAvatar: userData.userAvatar,
+              userFollowers: userData.userFollowers
+            };
+          }
+          return post;
+        });
         
         console.log('Processed feed posts:', fetchedPosts);
         
