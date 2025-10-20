@@ -78,3 +78,21 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
     - Feed now filters to show only `visibility == 'public'` posts
     - Profile pages display all posts with `visibility` field for future UI indicators
     - Backend `/api/content/upload-complete` accepts optional `aclRules` for subscriber-only ACL policies
+*   **Admin Dashboard Redesign**: Completely redesigned admin dashboard with pink gradient design and real-time Firestore integration:
+    - Implemented full pink gradient color scheme (removed all blue, purple, green, yellow colors)
+    - Added Framer Motion animations: count-up numbers, fade-in effects, hover animations, rotating decorative elements
+    - Integrated real-time Firestore listeners using `onSnapshot` for live statistics updates
+    - Real-time monitoring of users, posts, views, likes, and comments
+    - Fixed Firestore Timestamp handling with `convertTimestamp()` helper using `.toDate()` method
+    - Display recent activities (user registrations, post creations) with proper timestamp formatting
+    - Animated statistics cards with gradient backgrounds and pulsing effects
+    - Automatic data refresh with visual loading states
+    - Added `data-testid` attributes for all interactive elements
+*   **AdminLoginPage Enhancement**: Upgraded admin login page with pink gradient design and animations:
+    - Full pink gradient redesign matching platform design language
+    - Framer Motion animations for logo, form elements, and background
+    - Animated decorative elements (sparkles, crown) with rotation and floating effects
+    - Smooth hover and focus animations on input fields
+    - Loading state animation during authentication
+    - Admin credentials: info@sinjapan.jp / Kazuya8008
+    - Added `data-testid` attributes for testing
