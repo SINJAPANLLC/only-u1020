@@ -37,6 +37,7 @@ const CreatePostPage = () => {
     const [publicationPeriod, setPublicationPeriod] = useState(false);
     const [addPlan, setAddPlan] = useState(false);
     const [singlePostSales, setSinglePostSales] = useState(false);
+    const [isExclusiveContent, setIsExclusiveContent] = useState(false);
     const [agreements, setAgreements] = useState({
         copyright: false,
         minors: false,
@@ -119,10 +120,19 @@ const CreatePostPage = () => {
                     },
                     body: JSON.stringify({
                         contentURL: uploadURL,
-                        visibility: 'public', // or 'private' for subscriber-only content
+                        visibility: isExclusiveContent ? 'private' : 'public',
                         contentType: file.type,
                         title: file.name,
                         postId: postId,
+                        aclRules: isExclusiveContent ? [
+                            {
+                                group: {
+                                    type: 'subscriber',
+                                    id: currentUser.uid
+                                },
+                                permission: 'read'
+                            }
+                        ] : undefined,
                     }),
                 });
 
@@ -281,6 +291,8 @@ const CreatePostPage = () => {
                 publicationPeriod,
                 addPlan,
                 singlePostSales,
+                isExclusiveContent,
+                visibility: isExclusiveContent ? 'private' : 'public',
                 agreements,
                 fileCount: uploadedFiles.length,
                 files: [],
@@ -340,6 +352,7 @@ const CreatePostPage = () => {
             setPublicationPeriod(false);
             setAddPlan(false);
             setSinglePostSales(false);
+            setIsExclusiveContent(false);
             setAgreements({
                 copyright: false,
                 minors: false,
@@ -876,6 +889,29 @@ const CreatePostPage = () => {
                         <span
                             className={classNames(
                                 singlePostSales ? 'translate-x-6' : 'translate-x-1',
+                                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
+                            )}
+                        />
+                    </Switch>
+                </div>
+
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                        <span className="font-semibold text-pink-600">限定コンテンツ（サブスク限定）</span>
+                        <QuestionMarkCircleIcon className="w-4 h-4 text-pink-400" />
+                    </div>
+                    <Switch
+                        checked={isExclusiveContent}
+                        onChange={setIsExclusiveContent}
+                        className={classNames(
+                            isExclusiveContent ? 'bg-pink-600' : 'bg-gray-200',
+                            'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2'
+                        )}
+                        data-testid="toggle-exclusive-content"
+                    >
+                        <span
+                            className={classNames(
+                                isExclusiveContent ? 'translate-x-6' : 'translate-x-1',
                                 'inline-block h-4 w-4 transform rounded-full bg-white transition-transform'
                             )}
                         />
