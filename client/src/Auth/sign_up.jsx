@@ -164,7 +164,7 @@ export default function MyFansSignUp() {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            onClick={() => navigate("/")} 
+            onClick={() => navigate("/login")} 
             className="w-full border-2 border-pink-500 text-pink-500 py-4 rounded-lg font-medium hover:bg-pink-50 transition-all"
           >
             ログイン
