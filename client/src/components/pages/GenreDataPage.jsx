@@ -124,7 +124,7 @@ const GenrePage = () => {
             bookmarks: 788,
             timeAgo: '1 day ago',
             type: 'video',
-            thumbnail: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=300&fit=crop',
+            thumbnail: '/sample-1.png',
             user: {
                 id: 'creator_1',
                 name: '姫木(ナン)/TOKYO',
@@ -139,7 +139,7 @@ const GenrePage = () => {
             bookmarks: 633,
             timeAgo: '1 day ago',
             type: 'video',
-            thumbnail: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400&h=300&fit=crop',
+            thumbnail: '/sample-2.png',
             user: {
                 id: 'creator_2',
                 name: 'じじのハメ撮り...',
@@ -154,7 +154,7 @@ const GenrePage = () => {
             bookmarks: 498,
             timeAgo: '2 days ago',
             type: 'video',
-            thumbnail: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&h=300&fit=crop',
+            thumbnail: '/sample-3.jpg',
             user: {
                 id: 'creator_3',
                 name: '人気クリエイター A',
@@ -169,7 +169,7 @@ const GenrePage = () => {
             bookmarks: 387,
             timeAgo: '3 days ago',
             type: 'video',
-            thumbnail: 'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=400&h=300&fit=crop',
+            thumbnail: '/sample-1.png',
             user: {
                 id: 'creator_4',
                 name: '人気クリエイター B',
