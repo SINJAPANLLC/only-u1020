@@ -47,3 +47,30 @@ The platform is built with a React frontend using Vite, Tailwind CSS for styling
 *   **Headless UI**: Unstyled, accessible UI components.
 *   **Express.js**: Backend web application framework.
 *   **Mongoose**: MongoDB object data modeling (ODM).
+
+## Recent Changes (2025-10-20)
+
+### Ranking Page - Creator Tab Enhancements
+**Design Improvements:**
+*   Removed yellow gradient header background from creator cards
+*   Simplified profile image display with pink border accent
+*   Redesigned subscription plan box with:
+    *   Luxury pink gradient background (`from-pink-500 via-pink-600 to-pink-700`)
+    *   Decorative background patterns (blurred white circles for depth)
+    *   Pulsing animation on "recommended" badge
+    *   Enlarged price display (text-4xl) for better visibility
+    *   Eye icon for post count
+    *   Hover animation (scale: 1.03, y: -3)
+
+**Functional Improvements:**
+*   Added "See More" button (もっと見る):
+    *   Translation keys added to ja/en translation files (`seeAll`)
+    *   Navigates to GenreNavigationSystem page
+*   Implemented follow/unfollow functionality:
+    *   State management with `followedCreators` Set
+    *   Firestore integration (users/{uid}/following array)
+    *   Dynamic button styling based on follow state:
+        *   Following: Gray background + UserCheck icon + "フォロー中"
+        *   Not following: Pink gradient + UserPlus icon + "フォロー"
+    *   Applied to both TopCreatorCard and CreatorListItem
+    *   data-testid: `button-follow-${creator.id}`

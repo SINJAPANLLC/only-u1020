@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Crown, Plus, Eye, Heart, Users } from 'lucide-react';
+import { Crown, Plus, Eye, Heart, Users, UserPlus, UserCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from 'i18next';
+import { useAuth } from '../../../context/AuthContext';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import creatorImg1 from '@assets/スクリーンショット 2025-10-08 22.17.14_1760917144953.png';
 import creatorImg2 from '@assets/00035-3167998813_1760917144953.png';
 import creatorImg3 from '@assets/スクリーンショット 2025-10-08 22.23.36_1760917144953.png';
@@ -12,9 +14,72 @@ import creatorImg6 from '@assets/00465-2336099699_0_1760917144954.jpg';
 
 const Creator = ({ activeTimeFilter }) => {
     const navigate = useNavigate();
+    const { currentUser } = useAuth();
+    const db = getFirestore();
+    const [followedCreators, setFollowedCreators] = useState(new Set());
 
     const handleClick = () => {
         navigate('/GenreNavigationSystem');
+    };
+
+    // Load followed creators from Firestore
+    useEffect(() => {
+        const loadFollowedCreators = async () => {
+            if (!currentUser) return;
+            
+            try {
+                const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+                if (userDoc.exists()) {
+                    const following = userDoc.data().following || [];
+                    setFollowedCreators(new Set(following));
+                }
+            } catch (error) {
+                console.error('Error loading followed creators:', error);
+            }
+        };
+
+        loadFollowedCreators();
+    }, [currentUser, db]);
+
+    // Toggle follow/unfollow
+    const toggleFollow = async (creatorId) => {
+        if (!currentUser) {
+            alert(t('pleaseLogin'));
+            return;
+        }
+
+        const isFollowing = followedCreators.has(creatorId);
+        const userRef = doc(db, 'users', currentUser.uid);
+
+        try {
+            if (isFollowing) {
+                // Unfollow
+                await updateDoc(userRef, {
+                    following: arrayRemove(creatorId)
+                });
+                setFollowedCreators(prev => {
+                    const newSet = new Set(prev);
+                    newSet.delete(creatorId);
+                    return newSet;
+                });
+            } else {
+                // Follow
+                const userDoc = await getDoc(userRef);
+                if (userDoc.exists()) {
+                    await updateDoc(userRef, {
+                        following: arrayUnion(creatorId)
+                    });
+                } else {
+                    await setDoc(userRef, {
+                        following: [creatorId]
+                    }, { merge: true });
+                }
+                setFollowedCreators(prev => new Set([...prev, creatorId]));
+            }
+        } catch (error) {
+            console.error('Error toggling follow:', error);
+            alert('フォロー操作に失敗しました');
+        }
     };
 
     // Raw creator data by time period (unsorted)
@@ -338,7 +403,10 @@ const Creator = ({ activeTimeFilter }) => {
     const topCreator = sortedCreators[0];
     const otherCreators = sortedCreators.slice(1);
 
-    const TopCreatorCard = ({ creator, categoryTitle }) => (
+    const TopCreatorCard = ({ creator, categoryTitle }) => {
+        const isFollowing = followedCreators.has(creator.id);
+        
+        return (
         <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -478,21 +546,42 @@ const Creator = ({ activeTimeFilter }) => {
                     </div>
                 </motion.div>
 
-                {/* Subscribe Button */}
+                {/* Follow Button */}
                 <motion.button
                     whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3 rounded-xl text-base font-bold hover:from-pink-600 hover:to-pink-700 transition-all shadow-lg shadow-pink-200 flex items-center justify-center space-x-2"
-                    data-testid={`button-subscribe-${creator.id}`}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFollow(creator.id);
+                    }}
+                    className={`w-full py-3 rounded-xl text-base font-bold transition-all shadow-lg flex items-center justify-center space-x-2 ${
+                        isFollowing
+                            ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                            : 'bg-gradient-to-r from-pink-500 to-pink-600 text-white hover:from-pink-600 hover:to-pink-700 shadow-pink-200'
+                    }`}
+                    data-testid={`button-follow-${creator.id}`}
                 >
-                    <Plus className="w-5 h-5" />
-                    <span>{t('creatorPage.subscribe')}</span>
+                    {isFollowing ? (
+                        <>
+                            <UserCheck className="w-5 h-5" />
+                            <span>フォロー中</span>
+                        </>
+                    ) : (
+                        <>
+                            <UserPlus className="w-5 h-5" />
+                            <span>{t('creatorPage.subscribe')}</span>
+                        </>
+                    )}
                 </motion.button>
             </div>
         </motion.div>
-    );
+        );
+    };
 
-    const CreatorListItem = ({ creator, rank }) => (
+    const CreatorListItem = ({ creator, rank }) => {
+        const isFollowing = followedCreators.has(creator.id);
+        
+        return (
         <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -552,13 +641,32 @@ const Creator = ({ activeTimeFilter }) => {
             <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex-shrink-0 bg-gradient-to-r from-pink-500 to-pink-600 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold hover:from-pink-600 hover:to-pink-700 transition-all shadow-md shadow-pink-200"
-                data-testid={`button-subscribe-${creator.id}`}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFollow(creator.id);
+                }}
+                className={`flex-shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all shadow-md flex items-center space-x-1 ${
+                    isFollowing
+                        ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        : 'bg-gradient-to-r from-pink-500 to-pink-600 text-white hover:from-pink-600 hover:to-pink-700 shadow-pink-200'
+                }`}
+                data-testid={`button-follow-${creator.id}`}
             >
-                {t('creatorPage.subscribe')}
+                {isFollowing ? (
+                    <>
+                        <UserCheck className="w-4 h-4" />
+                        <span>フォロー中</span>
+                    </>
+                ) : (
+                    <>
+                        <UserPlus className="w-4 h-4" />
+                        <span>{t('creatorPage.subscribe')}</span>
+                    </>
+                )}
             </motion.button>
         </motion.div>
-    );
+        );
+    };
 
     return (
         <div className="space-y-6 pb-6">
