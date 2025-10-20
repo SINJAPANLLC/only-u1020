@@ -20,8 +20,16 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
+// デバッグ：Firebase設定を確認
+console.log('🔥 Firebase Config:', {
+  projectId: firebaseConfig.projectId,
+  authDomain: firebaseConfig.authDomain,
+  apiKeyLength: firebaseConfig.apiKey?.length
+});
+
 // Initialize Firebase Authentication and get a reference to the service
 export const auth = getAuth(app);
+console.log('✅ Firebase Auth initialized');
 
 // Initialize Cloud Firestore and get a reference to the service
 export const db = getFirestore(app);
