@@ -1,6 +1,16 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import express from "express";
+import Stripe from "stripe";
+
+// Initialize Stripe with secret key from environment variables
+// Reference: blueprint:javascript_stripe integration
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-09-30.clover",
+});
 
 // In-memory notifications storage (replace with database later)
 const notifications: any[] = [];
@@ -308,7 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Delete a featured pickup
   app.delete("/api/featured-pickup/:id", (req, res) => {
-    const { id } = req.params;
+    const { id} = req.params;
     const index = featuredPickups.findIndex(p => p.id === id);
     
     if (index === -1) {
@@ -322,6 +332,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       .forEach((p, i) => p.position = i + 1);
     
     res.json({ message: "Featured pickup deleted successfully" });
+  });
+
+  // Stripe payment route for one-time payments (subscription plan purchases)
+  // Reference: blueprint:javascript_stripe integration
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { amount, currency = "jpy", planId, planName } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount), // Amount in yen (no need to multiply by 100 for JPY)
+        currency: currency,
+        metadata: {
+          planId: planId || '',
+          planName: planName || '',
+        },
+        automatic_payment_methods: {
+          enabled: true,
+        },
+      });
+      
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Error creating payment intent:", error);
+      res
+        .status(500)
+        .json({ error: "Error creating payment intent: " + error.message });
+    }
   });
 
   const httpServer = createServer(app);
