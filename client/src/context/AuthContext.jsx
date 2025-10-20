@@ -26,9 +26,9 @@ export const AuthProvider = ({ children }) => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       console.log('Auth state changed:', user);
       
-      if (user) {
-        // ユーザーがログインしている場合、Firestoreドキュメントを確認/作成
-        try {
+      try {
+        if (user) {
+          // ユーザーがログインしている場合、Firestoreドキュメントを確認/作成
           const userDocRef = doc(db, 'users', user.uid);
           const userDoc = await getDoc(userDocRef);
 
@@ -56,14 +56,15 @@ export const AuthProvider = ({ children }) => {
               isOnline: true
             }, { merge: true });
           }
-        } catch (error) {
-          console.error('Error creating/updating user document:', error);
         }
+      } catch (error) {
+        console.error('Error creating/updating user document:', error);
+      } finally {
+        // エラーが発生してもユーザー状態を更新
+        setCurrentUser(user);
+        setIsAuthenticated(!!user);
+        setLoading(false);
       }
-
-      setCurrentUser(user);
-      setIsAuthenticated(!!user);
-      setLoading(false);
     });
 
     // Cleanup subscription on unmount
