@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Settings, FileText, MoreHorizontal, CreditCard, UserCheck, Lock, BarChart, PenTool, Video, ChevronRight, Sparkles, Crown, Star, TrendingUp, DollarSign, Users, Bell } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
@@ -7,7 +7,8 @@ import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { signOut } from 'firebase/auth';
-import { auth } from '../../firebase';
+import { auth, db } from '../../firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 
 const LoggedInAccountPage = () => {
@@ -15,13 +16,33 @@ const LoggedInAccountPage = () => {
     const navigate = useNavigate();
     const { currentUser } = useAuth();
     const [showLogoutModal, setShowLogoutModal] = React.useState(false);
+    const [userData, setUserData] = useState(null);
 
+    // Firestoreからユーザーデータを取得
+    useEffect(() => {
+        const fetchUserData = async () => {
+            if (!currentUser) return;
+            
+            try {
+                const userDocRef = doc(db, 'users', currentUser.uid);
+                const userDoc = await getDoc(userDocRef);
+                
+                if (userDoc.exists()) {
+                    setUserData(userDoc.data());
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        };
+        
+        fetchUserData();
+    }, [currentUser]);
 
     // You can replace these with actual user data
     const user = {
-        name: currentUser?.displayName || 'User Name',
+        name: userData?.displayName || currentUser?.displayName || 'User Name',
         profileUrl: `/profile/${currentUser?.uid || 'default'}`,
-        avatar: currentUser?.photoURL || '/logo.webp',
+        avatar: userData?.photoURL || userData?.avatar || currentUser?.photoURL || '/logo.webp',
         subscriptionStatus: t('account.purchaseSave.notSubscribed'),
     };
 
