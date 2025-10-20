@@ -84,13 +84,19 @@ export const calculateCreatorPayout = (salesAmount) => {
 
 /**
  * 早払い申請時の手数料を計算
- * 申請金額の8% + 消費税10%
+ * プラットフォーム手数料15% + 手数料消費税10% + 早払い手数料8% + 早払い手数料消費税10% + 振込手数料330円
  * 
  * @param {number} requestAmount - 早払い申請金額
  * @returns {object} 早払い詳細
  */
 export const calculateEarlyPayment = (requestAmount) => {
   const baseAmount = Number(requestAmount) || 0;
+  
+  // プラットフォーム手数料15%
+  const platformFee = Math.floor(baseAmount * CONSTANTS.PLATFORM_FEE_RATE);
+  
+  // プラットフォーム手数料の消費税10%
+  const platformFeeTax = Math.floor(platformFee * CONSTANTS.TAX_RATE);
   
   // 早払い手数料8%
   const earlyPaymentFee = Math.floor(baseAmount * CONSTANTS.EARLY_PAYMENT_FEE_RATE);
@@ -102,13 +108,15 @@ export const calculateEarlyPayment = (requestAmount) => {
   const transferFee = CONSTANTS.TRANSFER_FEE;
   
   // 総手数料
-  const totalFees = earlyPaymentFee + earlyPaymentFeeTax + transferFee;
+  const totalFees = platformFee + platformFeeTax + earlyPaymentFee + earlyPaymentFeeTax + transferFee;
   
   // 実際の振込金額
   const netAmount = baseAmount - totalFees;
   
   return {
     requestAmount: baseAmount,        // 申請金額
+    platformFee,                      // プラットフォーム手数料15%
+    platformFeeTax,                   // プラットフォーム手数料の消費税10%
     earlyPaymentFee,                  // 早払い手数料8%
     earlyPaymentFeeTax,               // 早払い手数料の消費税10%
     transferFee,                      // 振込手数料330円
@@ -117,8 +125,10 @@ export const calculateEarlyPayment = (requestAmount) => {
     paymentDays: CONSTANTS.EARLY_PAYMENT_DAYS,  // 支払サイト
     breakdown: {
       requestAmountLabel: '早払い申請金額',
+      platformFeeLabel: 'プラットフォーム手数料（15%）',
+      platformFeeTaxLabel: '手数料消費税（10%）',
       earlyPaymentFeeLabel: '早払い手数料（8%）',
-      earlyPaymentFeeTaxLabel: '手数料消費税（10%）',
+      earlyPaymentFeeTaxLabel: '早払い手数料の消費税（10%）',
       transferFeeLabel: '振込手数料',
       totalFeesLabel: '総手数料',
       netAmountLabel: '実際の振込金額',
@@ -129,7 +139,7 @@ export const calculateEarlyPayment = (requestAmount) => {
 
 /**
  * 通常振込時の手数料を計算
- * 振込手数料のみ（末締め翌々5日払い）
+ * プラットフォーム手数料15% + 手数料消費税10% + 振込手数料330円（末締め翌々5日払い）
  * 
  * @param {number} requestAmount - 振込申請金額
  * @returns {object} 通常振込詳細
@@ -137,23 +147,38 @@ export const calculateEarlyPayment = (requestAmount) => {
 export const calculateNormalTransfer = (requestAmount) => {
   const baseAmount = Number(requestAmount) || 0;
   
+  // プラットフォーム手数料15%
+  const platformFee = Math.floor(baseAmount * CONSTANTS.PLATFORM_FEE_RATE);
+  
+  // プラットフォーム手数料の消費税10%
+  const platformFeeTax = Math.floor(platformFee * CONSTANTS.TAX_RATE);
+  
   // 振込手数料
   const transferFee = CONSTANTS.TRANSFER_FEE;
   
+  // 総手数料
+  const totalFees = platformFee + platformFeeTax + transferFee;
+  
   // 実際の振込金額
-  const netAmount = baseAmount - transferFee;
+  const netAmount = baseAmount - totalFees;
   
   // 次回支払日を計算（末締め翌々5日払い）
   const paymentDate = calculateNextPaymentDate();
   
   return {
     requestAmount: baseAmount,        // 申請金額
+    platformFee,                      // プラットフォーム手数料15%
+    platformFeeTax,                   // プラットフォーム手数料の消費税10%
     transferFee,                      // 振込手数料330円
+    totalFees,                        // 総手数料
     netAmount,                        // 実際の振込金額
     paymentDate,                      // 支払予定日
     breakdown: {
       requestAmountLabel: '振込申請金額',
+      platformFeeLabel: 'プラットフォーム手数料（15%）',
+      platformFeeTaxLabel: '手数料消費税（10%）',
       transferFeeLabel: '振込手数料',
+      totalFeesLabel: '総手数料',
       netAmountLabel: '実際の振込金額',
       paymentDateLabel: '支払予定日'
     }
