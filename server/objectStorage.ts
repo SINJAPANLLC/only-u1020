@@ -179,6 +179,7 @@ export class ObjectStorageService {
     }
 
     const entityId = parts.slice(1).join("/");
+    console.log('[getObjectEntityFile] entityId:', entityId);
     
     // Try public directories first
     const publicPaths = this.getPublicObjectSearchPaths();
@@ -189,9 +190,11 @@ export class ObjectStorageService {
       }
       const objectEntityPath = `${entityDir}${entityId}`;
       const { bucketName, objectName } = parseObjectPath(objectEntityPath);
+      console.log('[getObjectEntityFile] Checking bucket:', bucketName, 'object:', objectName);
       const bucket = objectStorageClient.bucket(bucketName);
       const objectFile = bucket.file(objectName);
       const [exists] = await objectFile.exists();
+      console.log('[getObjectEntityFile] Exists?', exists);
       if (exists) {
         return objectFile;
       }
