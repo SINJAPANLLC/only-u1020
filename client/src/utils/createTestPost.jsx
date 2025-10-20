@@ -23,6 +23,7 @@ export const createTestPost = async () => {
       tags: 'test demo sample',
       likes: 0,
       comments: 0,
+      visibility: 'public',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
