@@ -94,33 +94,6 @@ const LoggedInAccountPage = () => {
                 {/* User profile section with gradient */}
                 <div className="bg-gradient-to-r from-pink-500 to-pink-600 pt-6 pb-20 px-6 relative overflow-hidden">
                     <motion.div
-                        animate={{ 
-                            scale: [1, 1.2, 1],
-                            opacity: [0.3, 0.5, 0.3]
-                        }}
-                        transition={{ 
-                            duration: 4,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                        }}
-                        className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl"
-                    />
-                    <motion.div
-                        animate={{ 
-                            y: [0, -20, 0],
-                            rotate: [0, 180, 360]
-                        }}
-                        transition={{ 
-                            duration: 6,
-                            repeat: Infinity,
-                            ease: "easeInOut"
-                        }}
-                        className="absolute top-10 right-10 text-white/30"
-                    >
-                        <Sparkles className="w-8 h-8" />
-                    </motion.div>
-                    
-                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="flex items-center space-x-4 relative z-10"

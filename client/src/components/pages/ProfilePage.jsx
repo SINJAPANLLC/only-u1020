@@ -415,8 +415,6 @@ const ProfilePage = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="h-56 bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600 relative overflow-hidden">
                 <img src={profileData.coverImage} alt="Cover" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-pink-500/10 to-pink-600/30" />
-                <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} className="absolute -top-20 -right-20 w-64 h-64 bg-white/20 rounded-full blur-3xl" />
-                <motion.div animate={{ rotate: [0, 360] }} transition={{ duration: 40, repeat: Infinity, ease: "linear", delay: 2 }} className="absolute -bottom-20 -left-20 w-64 h-64 bg-pink-300/20 rounded-full blur-3xl" />
             </motion.div>
 
             {/* Profile Info */}
