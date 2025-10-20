@@ -133,9 +133,12 @@ const LoggedInAccountPage = () => {
                     >
                         <div className="flex items-center justify-between relative z-10">
                             <div className="flex items-center space-x-4">
-                                <div className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+                                <motion.div
+                                    whileHover={{ scale: 1.1 }}
+                                    className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                                >
                                     <BarChart className="w-7 h-7 text-white" />
-                                </div>
+                                </motion.div>
                                 <div>
                                     <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
                                         {t('account.creatorDashboard.title')}

@@ -403,12 +403,12 @@ const ProfilePage = () => {
         <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 pb-20">
             {/* Header */}
             <div className="flex items-center justify-between p-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white sticky top-0 z-20 shadow-lg">
-                <button onClick={() => navigate(-1)} className="p-2 hover:bg-white/20 rounded-full transition-colors" data-testid="button-back">
+                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
                     <ArrowLeft size={20} />
-                </button>
-                <button onClick={handleShare} className="p-2 hover:bg-white/20 rounded-full transition-colors" data-testid="button-share">
+                </motion.button>
+                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={handleShare} className="p-2 hover:bg-white/20 rounded-full" data-testid="button-share">
                     <Share2 size={20} />
-                </button>
+                </motion.button>
             </div>
 
             {/* Cover Image */}
