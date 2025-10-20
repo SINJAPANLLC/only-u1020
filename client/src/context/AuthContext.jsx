@@ -60,17 +60,17 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Listen for authentication state changes
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       console.log('Auth state changed:', user);
+      
+      if (user) {
+        // ユーザーがログインしている場合、ドキュメントを作成/更新してから状態を更新
+        await ensureUserDocument(user);
+      }
       
       setCurrentUser(user);
       setIsAuthenticated(!!user);
       setLoading(false);
-      
-      // バックグラウンドでユーザードキュメントを作成/更新（非ブロッキング）
-      if (user) {
-        ensureUserDocument(user);
-      }
     });
 
     // Cleanup subscription on unmount

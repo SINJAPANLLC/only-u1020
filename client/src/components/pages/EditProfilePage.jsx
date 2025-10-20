@@ -27,7 +27,7 @@ import {
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
-import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const EditProfilePage = () => {
     const navigate = useNavigate();
@@ -167,7 +167,8 @@ const EditProfilePage = () => {
         try {
             const userDocRef = doc(db, 'users', currentUser.uid);
             
-            await updateDoc(userDocRef, {
+            // setDocとmerge: trueを使用して、ドキュメントが存在しない場合でも作成できるようにする
+            await setDoc(userDocRef, {
                 displayName: formData.name,
                 name: formData.name,
                 emoji: formData.emoji,
@@ -186,7 +187,7 @@ const EditProfilePage = () => {
                 coverImage: coverImage,
                 subscriptionPlans: subscriptionPlans,
                 updatedAt: serverTimestamp()
-            });
+            }, { merge: true });
             
             setShowSuccess(true);
             setTimeout(() => {
