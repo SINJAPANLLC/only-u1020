@@ -383,6 +383,19 @@ const ProfilePage = () => {
         }
     };
 
+    // Calculate total price with tax and platform fee
+    const calculateTotalPrice = (basePrice) => {
+        const priceMatch = basePrice.match(/\d+/);
+        if (!priceMatch) return basePrice;
+        
+        const price = parseInt(priceMatch[0]);
+        const tax = Math.floor(price * 0.10); // 10% tax
+        const platformFee = Math.floor(price * 0.10); // 10% platform fee
+        const total = price + tax + platformFee;
+        
+        return `${total.toLocaleString()}円`;
+    };
+
     const displayedPlans = showAllPlans ? subscriptionPlans : subscriptionPlans.slice(0, 3);
 
     const isOwnProfile = currentUser && profileData && currentUser.uid === profileData.id;
@@ -584,7 +597,9 @@ const ProfilePage = () => {
                                         <p className="text-sm text-pink-700 mt-1">{plan.posts}投稿</p>
                                     </div>
                                     <div className="text-right">
-                                        <div className="font-bold text-pink-600 text-xl">{plan.price}</div>
+                                        <div className="text-xs text-pink-500 mb-1">基本: {plan.price}</div>
+                                        <div className="font-bold text-pink-600 text-xl">{calculateTotalPrice(plan.price)}</div>
+                                        <div className="text-xs text-pink-400 mt-1">税・手数料込</div>
                                     </div>
                                 </div>
                                 <p className="text-sm text-pink-800 mt-2">{plan.description}</p>
@@ -782,7 +797,11 @@ const ProfilePage = () => {
                                     <>
                                         <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-6">
                                             <h3 className="text-xl font-bold">{plan.title}</h3>
-                                            <p className="text-2xl font-bold mt-2">{plan.price}</p>
+                                            <div className="mt-3">
+                                                <p className="text-sm opacity-90">基本価格: {plan.price}</p>
+                                                <p className="text-3xl font-bold mt-1">{calculateTotalPrice(plan.price)}</p>
+                                                <p className="text-xs opacity-80 mt-1">（消費税10% + 購入手数料10% 込み）</p>
+                                            </div>
                                         </div>
                                         <div className="p-6">
                                             <p className="text-gray-700 mb-6">{plan.description}</p>
