@@ -402,24 +402,24 @@ const ProfilePage = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 pb-20">
             {/* Header */}
-            <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between p-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white sticky top-0 z-20 shadow-lg">
-                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => navigate(-1)} className="p-2 hover:bg-white/20 rounded-full" data-testid="button-back">
+            <div className="flex items-center justify-between p-4 bg-gradient-to-r from-pink-500 to-pink-600 text-white sticky top-0 z-20 shadow-lg">
+                <button onClick={() => navigate(-1)} className="p-2 hover:bg-white/20 rounded-full transition-colors" data-testid="button-back">
                     <ArrowLeft size={20} />
-                </motion.button>
-                <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={handleShare} className="p-2 hover:bg-white/20 rounded-full" data-testid="button-share">
+                </button>
+                <button onClick={handleShare} className="p-2 hover:bg-white/20 rounded-full transition-colors" data-testid="button-share">
                     <Share2 size={20} />
-                </motion.button>
-            </motion.div>
+                </button>
+            </div>
 
             {/* Cover Image */}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="h-56 bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600 relative overflow-hidden">
+            <div className="h-56 bg-gradient-to-br from-pink-400 via-pink-500 to-pink-600 relative overflow-hidden">
                 <img src={profileData.coverImage} alt="Cover" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-pink-500/10 to-pink-600/30" />
-            </motion.div>
+            </div>
 
             {/* Profile Info */}
             <div className="px-4 pb-4 -mt-20 relative">
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex items-start justify-between mb-4">
+                <div className="flex items-start justify-between mb-4">
                     {/* Avatar with verification */}
                     <div className="relative">
                         <img 
@@ -475,7 +475,7 @@ const ProfilePage = () => {
                             </motion.button>
                         </div>
                     )}
-                </motion.div>
+                </div>
 
                 {/* Name and username Card */}
                 <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }} className="mb-4 bg-gradient-to-br from-pink-50 to-white rounded-2xl p-4 shadow-lg border-2 border-pink-100">
