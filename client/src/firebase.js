@@ -7,7 +7,7 @@ import { getDatabase } from "firebase/database";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "PLEASE_PROVIDE_ACTUAL_API_KEY", // TODO: 実際のAPIキーに置き換えてください
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCvUJiZlQMztRs61qTZD7UnY5AYQQ3N1TM",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "onlyu1020-c6696.firebaseapp.com",
   databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://onlyu1020-c6696-default-rtdb.firebaseio.com", // TODO: Realtime Database URLを設定
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "onlyu1020-c6696",
