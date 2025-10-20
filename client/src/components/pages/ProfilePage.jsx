@@ -814,7 +814,7 @@ const ProfilePage = () => {
                             exit={{ y: "100%" }}
                             transition={{ type: "spring", damping: 30, stiffness: 300 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-t-3xl shadow-2xl w-full overflow-hidden"
+                            className="bg-white rounded-t-3xl shadow-2xl w-full overflow-y-auto max-h-[85vh] pb-24"
                         >
                             {(() => {
                                 const plan = subscriptionPlans.find(p => p.id === showPlanModal);
