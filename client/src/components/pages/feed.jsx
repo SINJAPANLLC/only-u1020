@@ -176,10 +176,20 @@ const SocialFeedScreen = () => {
         postsSnapshot.forEach((doc) => {
           const postData = doc.data();
           
+          console.log('📄 Post data:', {
+            id: doc.id,
+            hasFiles: !!(postData.files),
+            filesLength: postData.files?.length,
+            visibility: postData.visibility,
+            files: postData.files
+          });
+          
           // Only include posts with images
           if (postData.files && Array.isArray(postData.files) && postData.files.length > 0) {
             const firstFile = postData.files[0];
             const fileUrl = firstFile.url || firstFile.secure_url;
+            
+            console.log('🖼️ First file:', firstFile, 'URL:', fileUrl);
             
             if (fileUrl) {
               const isVideo = firstFile.type && firstFile.type.startsWith('video/');
