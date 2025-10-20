@@ -53,16 +53,29 @@ The platform is built with a React frontend using Vite, Tailwind CSS for styling
 ### Payment System Implementation - Transfer Request & Fee Calculations
 **Core Features:**
 *   Complete payment calculation system with accurate fee calculations
-*   Early payment option (8% + tax, processed within 3 business days)
-*   Normal payment option (monthly closing, payment on 5th of next-next month)
+*   Early payment option (25.3% + ¥330, processed within 3 business days)
+*   Normal payment option (16.5% + ¥330, monthly closing, payment on 5th of next-next month)
 *   Transfer fee: ¥330, minimum transfer: ¥10,000
 *   Company: 合同会社SIN JAPAN KANAGAWA
+*   Available balance = Creator's sales revenue (total from fans)
 
 **Payment Calculations (paymentCalculations.js):**
 *   **User Payment**: Base amount + 10% consumption tax + 10% purchase fee
-*   **Creator Payout**: Revenue - 15% platform fee - platform fee tax (10%)
-*   **Early Payment Fee**: 8% + consumption tax (10%) + ¥330 transfer fee
-*   **Normal Transfer Fee**: ¥330 transfer fee only
+*   **Creator Available Balance**: Total sales revenue from fans (no deductions yet)
+*   **Normal Transfer**: 
+    *   Platform fee: 15% of request amount
+    *   Platform fee tax: 10% of platform fee (1.5% of request amount)
+    *   Transfer fee: ¥330
+    *   Total deduction: 16.5% + ¥330
+    *   Example (¥10,000): ¥1,500 + ¥150 + ¥330 = ¥1,980 → Net: ¥8,020
+*   **Early Payment**: 
+    *   Platform fee: 15% of request amount
+    *   Platform fee tax: 10% of platform fee (1.5% of request amount)
+    *   Early payment fee: 8% of request amount
+    *   Early payment fee tax: 10% of early payment fee (0.8% of request amount)
+    *   Transfer fee: ¥330
+    *   Total deduction: 25.3% + ¥330
+    *   Example (¥10,000): ¥1,500 + ¥150 + ¥800 + ¥80 + ¥330 = ¥2,860 → Net: ¥7,140
 *   **Payment Date Calculation**: 
     *   Normal: Monthly closing, payment on 5th of month after next (adjusts for weekends)
     *   Early: Within 3 business days from request (excludes weekends)
