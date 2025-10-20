@@ -477,6 +477,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Get the actual storage path for reference
         const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
         storagePath = `gs://${objectFile.bucket.name}/${objectFile.name}`;
+        
+        // Make file publicly accessible if visibility is public
+        if (visibility === 'public') {
+          try {
+            await objectFile.makePublic();
+            console.log('File made public:', objectPath);
+          } catch (publicError) {
+            console.error('Warning: Failed to make file public:', publicError);
+          }
+        }
       } catch (aclError) {
         console.error("Warning: ACL setting failed, using URL as-is:", aclError);
         // Fallback: use the normalized path from URL
