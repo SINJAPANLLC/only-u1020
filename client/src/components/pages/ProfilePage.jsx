@@ -250,6 +250,30 @@ const ProfilePage = () => {
         fetchUserData();
     }, [id, currentUser]);
 
+    // Convert Object Storage URL to proxy URL
+    const convertToProxyUrl = (url) => {
+        if (!url) return url;
+        
+        // Skip conversion if already a proxy URL
+        if (url.startsWith('/api/proxy/')) {
+            return url;
+        }
+        
+        // Handle Object Storage URLs
+        if (url.includes('storage.googleapis.com') && url.includes('replit-objstore')) {
+            // Extract the path after the bucket name
+            // Format: https://storage.googleapis.com/bucket-name/folder/filename
+            const match = url.match(/replit-objstore-[^/]+\/(.+)$/);
+            if (match) {
+                const path = match[1]; // e.g., "public/xxx.mp4" or ".private/xxx.mp4"
+                return `/api/proxy/${path}`;
+            }
+        }
+        
+        // Return original URL if not Object Storage
+        return url;
+    };
+
     // ユーザーの投稿を取得
     const fetchUserPosts = async (userId) => {
         try {
@@ -261,10 +285,13 @@ const ProfilePage = () => {
             const posts = [];
             querySnapshot.forEach((doc) => {
                 const data = doc.data();
+                const originalUrl = data.files && data.files[0]?.url;
+                const proxyUrl = convertToProxyUrl(originalUrl);
+                
                 posts.push({
                     id: doc.id,
                     type: data.files && data.files[0]?.type?.startsWith('video') ? 'video' : 'image',
-                    thumbnail: data.files && data.files[0]?.url,
+                    thumbnail: proxyUrl,
                     duration: data.duration || '',
                     likes: data.likes || 0,
                     comments: data.comments || 0,
