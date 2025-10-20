@@ -171,11 +171,11 @@ const SocialFeedScreen = () => {
       
       // Firebaseからデータを取得
       try {
-        // 一時的にwhereを削除してインデックス不要にする
         const postsQuery = query(
           collection(db, 'posts'),
+          where('visibility', '==', 'public'),
           orderBy('createdAt', 'desc'),
-          limit(20) // 取得数を削減して速度向上
+          limit(20)
         );
         
         // タイムアウトを設定（2秒）
