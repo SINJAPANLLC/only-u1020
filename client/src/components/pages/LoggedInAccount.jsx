@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
+import { useCreator } from '../../context/CreatorContext';
 import { useTranslation } from 'react-i18next';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../../firebase';
@@ -15,6 +16,7 @@ const LoggedInAccountPage = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { currentUser } = useAuth();
+    const { creatorStatus, canCreatePosts, isPendingApproval, isRejected } = useCreator();
     const [showLogoutModal, setShowLogoutModal] = React.useState(false);
     const [userData, setUserData] = useState(null);
 
@@ -121,37 +123,86 @@ const LoggedInAccountPage = () => {
                 </div>
 
                 <div className="px-6 -mt-12 space-y-6 relative z-10">
-                    {/* Creator Dashboard Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        className="bg-white rounded-2xl shadow-xl p-6 border-2 border-pink-100 cursor-pointer overflow-hidden relative"
-                        onClick={() => handleNavigation('/creator-dashboard')}
-                        data-testid="card-creator-dashboard"
-                    >
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="flex items-center space-x-4">
-                                <motion.div
-                                    whileHover={{ scale: 1.1 }}
-                                    className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
-                                >
-                                    <BarChart className="w-7 h-7 text-white" />
-                                </motion.div>
-                                <div>
-                                    <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
-                                        {t('account.creatorDashboard.title')}
-                                    </h2>
-                                    <p className="text-sm text-gray-500 mt-1">パフォーマンスを確認</p>
+                    {/* Creator Dashboard Section - 承認済みクリエイターのみ表示 */}
+                    {canCreatePosts && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            className="bg-white rounded-2xl shadow-xl p-6 border-2 border-pink-100 cursor-pointer overflow-hidden relative"
+                            onClick={() => handleNavigation('/creator-dashboard')}
+                            data-testid="card-creator-dashboard"
+                        >
+                            <div className="flex items-center justify-between relative z-10">
+                                <div className="flex items-center space-x-4">
+                                    <motion.div
+                                        whileHover={{ scale: 1.1 }}
+                                        className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
+                                    >
+                                        <BarChart className="w-7 h-7 text-white" />
+                                    </motion.div>
+                                    <div>
+                                        <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
+                                            {t('account.creatorDashboard.title')}
+                                        </h2>
+                                        <p className="text-sm text-gray-500 mt-1">パフォーマンスを確認</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <span className="text-sm font-medium text-pink-600">{t('account.creatorDashboard.analysis')}</span>
+                                    <ChevronRight className="w-5 h-5 text-pink-500" />
                                 </div>
                             </div>
-                            <div className="flex items-center space-x-2">
-                                <span className="text-sm font-medium text-pink-600">{t('account.creatorDashboard.analysis')}</span>
-                                <ChevronRight className="w-5 h-5 text-pink-500" />
+                        </motion.div>
+                    )}
+                    
+                    {/* 申請ステータス表示 - 審査中または拒否の場合 */}
+                    {isPendingApproval && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="bg-yellow-50 rounded-2xl shadow-lg p-6 border-2 border-yellow-200"
+                        >
+                            <div className="flex items-center space-x-4">
+                                <div className="w-14 h-14 bg-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <Star className="w-7 h-7 text-white" />
+                                </div>
+                                <div className="flex-1">
+                                    <h2 className="text-xl font-bold text-yellow-800 mb-1">
+                                        クリエイター申請審査中
+                                    </h2>
+                                    <p className="text-sm text-yellow-700">
+                                        申請を受け付けました。審査完了までお待ちください。
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                    </motion.div>
+                        </motion.div>
+                    )}
+                    
+                    {isRejected && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="bg-red-50 rounded-2xl shadow-lg p-6 border-2 border-red-200"
+                        >
+                            <div className="flex items-center space-x-4">
+                                <div className="w-14 h-14 bg-red-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <Star className="w-7 h-7 text-white" />
+                                </div>
+                                <div className="flex-1">
+                                    <h2 className="text-xl font-bold text-red-800 mb-1">
+                                        クリエイター申請が承認されませんでした
+                                    </h2>
+                                    <p className="text-sm text-red-700">
+                                        再度申請する場合は、クリエイター登録からお願いします。
+                                    </p>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
 
                     {/* Purchase/Save Section */}
                     <div>
@@ -262,18 +313,22 @@ const LoggedInAccountPage = () => {
                             transition={{ delay: 0.3 }}
                             className="space-y-3"
                         >
-                            <motion.button 
-                                whileHover={{ scale: 1.02, y: -2 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="block w-full text-left px-5 py-4 bg-white border-2 border-pink-100 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 shadow-md transition-all duration-300 font-semibold"
-                                onClick={() => handleNavigation('/creator-registration')}
-                                data-testid="button-register-creator"
-                            >
-                                {t('account.postsOperations.registerCreator')}
-                            </motion.button>
+                            {/* クリエイター登録ボタン - まだ登録していない場合のみ表示 */}
+                            {creatorStatus === 'none' && (
+                                <motion.button 
+                                    whileHover={{ scale: 1.02, y: -2 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    className="block w-full text-left px-5 py-4 bg-white border-2 border-pink-100 rounded-2xl hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 shadow-md transition-all duration-300 font-semibold"
+                                    onClick={() => handleNavigation('/creator-registration')}
+                                    data-testid="button-register-creator"
+                                >
+                                    {t('account.postsOperations.registerCreator')}
+                                </motion.button>
+                            )}
                             
-                            {/* Creator Management Features */}
-                            <div className="bg-white rounded-2xl shadow-lg border border-pink-100 overflow-hidden divide-y divide-pink-50">
+                            {/* Creator Management Features - 承認済みクリエイターのみ表示 */}
+                            {canCreatePosts && (
+                                <div className="bg-white rounded-2xl shadow-lg border border-pink-100 overflow-hidden divide-y divide-pink-50">
                                 <motion.button 
                                     whileHover={{ scale: 1.01, x: 5 }}
                                     whileTap={{ scale: 0.98 }}
@@ -356,6 +411,7 @@ const LoggedInAccountPage = () => {
                                     クーポン管理
                                 </motion.button>
                             </div>
+                            )}
                         </motion.div>
                     </div>
 
