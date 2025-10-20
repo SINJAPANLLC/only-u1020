@@ -450,7 +450,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { ObjectStorageService } = await import("./objectStorage");
       const objectStorageService = new ObjectStorageService();
-      const { visibility = 'public', contentType, title, postId } = req.body;
+      const { visibility = 'public', contentType, title, postId, aclRules } = req.body;
 
       // Set ACL policy on the uploaded file
       const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
@@ -458,6 +458,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         {
           owner: userId,
           visibility: visibility,
+          aclRules: aclRules || undefined,
         },
       );
 
