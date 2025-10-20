@@ -87,3 +87,10 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Firestore save failures don't prevent file uploads
     - All error messages in CreatePostPage localized to Japanese
     - File type display changed from "Image/Video" to "画像/動画"
+*   **Creator Dashboard - Weekly Performance Chart Enhancement**:
+    - Added real-time data values display above each bar in weekly performance chart
+    - Views displayed in dark pink (text-pink-600), likes in light pink (text-pink-400)
+    - Implemented formatNumber function for readable values (e.g., 1.2K, 2.5K)
+    - Added Framer Motion animations: staggered fade-in/slide-up on load, hover scale effect
+    - Increased chart height from h-36 to h-48 for better value visibility
+    - Added data-testid attributes for each bar (bar-views-月, bar-likes-月, etc.)
