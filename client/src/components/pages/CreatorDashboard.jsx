@@ -288,11 +288,7 @@ const CreatorDashboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-pink-100 pb-20">
       {/* Header - ピンクグラデーション */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 px-4 py-4 sticky top-0 z-10 shadow-lg"
-      >
+      <div className="bg-gradient-to-r from-pink-500 to-pink-600 border-b border-pink-300 px-4 py-4 sticky top-0 z-10 shadow-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <motion.button
@@ -304,7 +300,7 @@ const CreatorDashboard = () => {
             >
               <ArrowLeft className="w-5 h-5 text-white" />
             </motion.button>
-            <h1 className="text-lg font-bold text-white">クリエイターダッシュボード</h1>
+            <h1 className="text-base font-bold text-white">クリエイターダッシュボード</h1>
           </div>
           <div className="flex items-center space-x-1">
             <motion.button
@@ -333,7 +329,7 @@ const CreatorDashboard = () => {
             </motion.button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <div className="p-3 space-y-4">
         {/* Tab Navigation - ピンクグラデーション */}
