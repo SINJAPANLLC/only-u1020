@@ -18,6 +18,8 @@ import {
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
+import { db } from '../../firebase';
+import { doc, getDoc } from 'firebase/firestore';
 
 const VideoPage = () => {
     const { id } = useParams();
@@ -42,32 +44,114 @@ const VideoPage = () => {
     const [localLikedPosts, setLocalLikedPosts] = useState(new Set());
     const [localSavedPosts, setLocalSavedPosts] = useState(new Set());
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const [videoData, setVideoData] = useState(null);
+    const [loading, setLoading] = useState(true);
     const containerRef = useRef(null);
 
-    // サンプル動画データ
-    const videoData = {
-        id: id,
-        title: 'Sweet Dreams Video',
-        description: 'Giveaway Event - 限定コンテンツもっと長く',
-        creator: {
-            name: 'クリエイター名',
-            username: '@creator',
-            avatar: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=150&h=150&fit=crop&crop=face',
-            isVerified: true,
-            followers: 12500
-        },
-        type: 'video',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        thumbnail: '/sample-1.png',
-        imageUrl: '/sample-1.png',
-        likes: 308,
-        comments: 156,
-        bookmarks: 293,
-        views: 15420,
-        uploadDate: '18日前',
-        tags: ['可愛い', 'ギャル', '個人撮影'],
-        userId: 'creator_1'
+    // URL変換ヘルパー関数
+    const convertToProxyUrl = (url) => {
+        if (!url) return null;
+        
+        console.log('VideoPage - Original URL:', url);
+        
+        // 既にプロキシURLの場合はそのまま返す
+        if (url.startsWith('/api/proxy/')) {
+            console.log('VideoPage - Already proxy URL:', url);
+            return url;
+        }
+        
+        // Google Storage URLの場合
+        if (url.includes('storage.googleapis.com')) {
+            const match = url.match(/\/(public|\.private)\/([^?]+)/);
+            if (match) {
+                const [, folder, filename] = match;
+                const proxyUrl = `/api/proxy/${folder}/${filename}`;
+                console.log('VideoPage - Converted to proxy URL:', proxyUrl);
+                return proxyUrl;
+            }
+        }
+        
+        // /objects/ 形式の場合
+        if (url.startsWith('/objects/')) {
+            const filename = url.replace('/objects/', '');
+            const proxyUrl = `/api/proxy/public/${filename}`;
+            console.log('VideoPage - Converted legacy URL to proxy:', proxyUrl);
+            return proxyUrl;
+        }
+        
+        console.log('VideoPage - Using original URL:', url);
+        return url;
     };
+
+    // Firestoreから投稿データを取得
+    useEffect(() => {
+        const fetchPostData = async () => {
+            try {
+                setLoading(true);
+                const postDoc = await getDoc(doc(db, 'posts', id));
+                
+                if (postDoc.exists()) {
+                    const postData = postDoc.data();
+                    console.log('📹 VideoPage - Post data:', postData);
+                    
+                    // 最初のファイルを取得
+                    const firstFile = postData.files && postData.files.length > 0 ? postData.files[0] : null;
+                    
+                    // ビデオURLを変換
+                    const videoUrl = firstFile ? convertToProxyUrl(firstFile.url || firstFile.secure_url) : null;
+                    
+                    console.log('📹 VideoPage - Video URL:', videoUrl);
+                    
+                    // クリエイター情報を取得
+                    let creatorData = {};
+                    if (postData.userId) {
+                        const userDoc = await getDoc(doc(db, 'users', postData.userId));
+                        if (userDoc.exists()) {
+                            const userData = userDoc.data();
+                            creatorData = {
+                                name: userData.displayName || userData.username || 'クリエイター',
+                                username: userData.username ? `@${userData.username}` : '@creator',
+                                avatar: userData.photoURL || 'https://via.placeholder.com/150',
+                                isVerified: userData.isVerified || false,
+                                followers: userData.followers || 0
+                            };
+                        }
+                    }
+                    
+                    setVideoData({
+                        id: postDoc.id,
+                        title: postData.title || 'Video',
+                        description: postData.description || postData.content || '',
+                        creator: creatorData,
+                        type: 'video',
+                        videoUrl: videoUrl,
+                        thumbnail: firstFile ? convertToProxyUrl(firstFile.thumbnailUrl) : null,
+                        imageUrl: firstFile ? convertToProxyUrl(firstFile.thumbnailUrl) : null,
+                        likes: postData.likes || 0,
+                        comments: postData.commentCount || 0,
+                        bookmarks: postData.bookmarks || 0,
+                        views: postData.views || 0,
+                        uploadDate: postData.createdAt ? new Date(postData.createdAt.seconds * 1000).toLocaleDateString('ja-JP') : '最近',
+                        tags: postData.tags || [],
+                        userId: postData.userId
+                    });
+                } else {
+                    console.error('Post not found:', id);
+                    alert('投稿が見つかりません');
+                    navigate('/feed');
+                }
+            } catch (error) {
+                console.error('Error fetching post data:', error);
+                alert('投稿データの取得に失敗しました');
+            } finally {
+                setLoading(false);
+            }
+        };
+        
+        if (id) {
+            fetchPostData();
+        }
+    }, [id, navigate]);
 
     // Handle video playback
     const toggleVideoPlayback = () => {
@@ -239,13 +323,33 @@ const VideoPage = () => {
 
     // Auto-play video on mount
     useEffect(() => {
-        if (videoRef.current && videoData.type === 'video') {
+        if (videoRef.current && videoData && videoData.type === 'video') {
             videoRef.current.play().catch(e => {
                 console.log('Auto-play failed:', e);
                 setIsVideoPlaying(false);
             });
         }
-    }, []);
+    }, [videoData]);
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-black flex items-center justify-center">
+                <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full"
+                />
+            </div>
+        );
+    }
+
+    if (!videoData) {
+        return (
+            <div className="min-h-screen bg-black flex items-center justify-center text-white">
+                <p>動画が見つかりません</p>
+            </div>
+        );
+    }
 
     return (
         <>
