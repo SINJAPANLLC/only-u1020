@@ -1066,10 +1066,10 @@ const CreatePostPage = () => {
                             transition={{ delay: 0.2, duration: 0.4 }}
                         >
                             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                                {t('createPost.success')}
+                                投稿が公開されました！
                             </h2>
                             <p className="text-gray-600 mb-8">
-                                {t('createPost.footerText.linepost')}
+                                投稿は正常に公開され、フォロワーが閲覧できるようになりました。
                             </p>
                         </motion.div>
 
@@ -1083,8 +1083,9 @@ const CreatePostPage = () => {
                             <button
                                 onClick={handleSuccessModalClose}
                                 className="w-full bg-pink-600 text-white py-3 rounded-full font-semibold hover:bg-pink-700 transition-colors"
+                                data-testid="button-continue-home"
                             >
-                                {t('createPost.continuehome')}
+                                ホームへ戻る
                             </button>
                             <button
                                 onClick={() => {
@@ -1092,8 +1093,9 @@ const CreatePostPage = () => {
                                     navigate('/profile');
                                 }}
                                 className="w-full border border-pink-600 text-pink-600 py-3 rounded-full font-semibold hover:bg-pink-50 transition-colors"
+                                data-testid="button-view-profile"
                             >
-                                {t('createPost.viewprofile')}
+                                プロフィールを見る
                             </button>
                         </motion.div>
                     </motion.div>
