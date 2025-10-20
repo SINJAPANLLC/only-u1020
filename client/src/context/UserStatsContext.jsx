@@ -40,10 +40,17 @@ export const UserStatsProvider = ({ children }) => {
       const interactions = await getUserInteractions(currentUser.uid);
       
       setStats({
-        purchased: 0, // 購入済みは別途管理が必要
+        purchased: interactions.purchasedPosts.size,
         saved: interactions.savedPosts.size,
         liked: interactions.likedPosts.size,
-        viewingHistory: 0 // 視聴履歴は別途管理が必要
+        viewingHistory: interactions.viewingHistory.size
+      });
+      
+      console.log('📊 User stats loaded:', {
+        purchased: interactions.purchasedPosts.size,
+        saved: interactions.savedPosts.size,
+        liked: interactions.likedPosts.size,
+        viewingHistory: interactions.viewingHistory.size
       });
     } catch (error) {
       console.error('Error loading user stats:', error);

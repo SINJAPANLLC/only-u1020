@@ -25,6 +25,8 @@ export const getUserInteractions = async (userId) => {
       return {
         likedPosts: new Set(data.likedPosts || []),
         savedPosts: new Set(data.savedPosts || []),
+        purchasedPosts: new Set(data.purchasedPosts || []),
+        viewingHistory: new Set(data.viewingHistory || []),
         lastUpdated: data.lastUpdated
       };
     } else {
@@ -32,6 +34,8 @@ export const getUserInteractions = async (userId) => {
       return {
         likedPosts: new Set(),
         savedPosts: new Set(),
+        purchasedPosts: new Set(),
+        viewingHistory: new Set(),
         lastUpdated: null
       };
     }
@@ -40,6 +44,8 @@ export const getUserInteractions = async (userId) => {
     return {
       likedPosts: new Set(),
       savedPosts: new Set(),
+      purchasedPosts: new Set(),
+      viewingHistory: new Set(),
       lastUpdated: null
     };
   }
@@ -75,6 +81,8 @@ export const toggleUserLike = async (userId, postId) => {
       await setDoc(userDocRef, {
         likedPosts: [postId],
         savedPosts: [],
+        purchasedPosts: [],
+        viewingHistory: [],
         lastUpdated: serverTimestamp()
       });
       return true; // いいねが追加された
@@ -115,6 +123,8 @@ export const toggleUserSave = async (userId, postId) => {
       await setDoc(userDocRef, {
         likedPosts: [],
         savedPosts: [postId],
+        purchasedPosts: [],
+        viewingHistory: [],
         lastUpdated: serverTimestamp()
       });
       return true; // 保存が追加された
@@ -135,6 +145,8 @@ export const initializeUserInteractions = async (userId) => {
       await setDoc(userDocRef, {
         likedPosts: [],
         savedPosts: [],
+        purchasedPosts: [],
+        viewingHistory: [],
         lastUpdated: serverTimestamp()
       });
     }
@@ -162,6 +174,104 @@ export const getUserSavedPosts = async (userId) => {
     return Array.from(interactions.savedPosts);
   } catch (error) {
     console.error('Error getting user saved posts:', error);
+    return [];
+  }
+};
+
+// ユーザーの購入履歴に投稿を追加
+export const addUserPurchase = async (userId, postId) => {
+  try {
+    const userDocRef = doc(db, 'userInteractions', userId);
+    const userDoc = await getDoc(userDocRef);
+    
+    if (userDoc.exists()) {
+      const data = userDoc.data();
+      const purchasedPosts = data.purchasedPosts || [];
+      
+      // 既に購入済みの場合は何もしない
+      if (purchasedPosts.includes(postId)) {
+        return false;
+      }
+      
+      // 購入を追加
+      await updateDoc(userDocRef, {
+        purchasedPosts: arrayUnion(postId),
+        lastUpdated: serverTimestamp()
+      });
+      return true;
+    } else {
+      // ユーザーデータが存在しない場合は新規作成
+      await setDoc(userDocRef, {
+        likedPosts: [],
+        savedPosts: [],
+        purchasedPosts: [postId],
+        viewingHistory: [],
+        lastUpdated: serverTimestamp()
+      });
+      return true;
+    }
+  } catch (error) {
+    console.error('Error adding user purchase:', error);
+    throw error;
+  }
+};
+
+// ユーザーの視聴履歴に投稿を追加
+export const addUserView = async (userId, postId) => {
+  try {
+    const userDocRef = doc(db, 'userInteractions', userId);
+    const userDoc = await getDoc(userDocRef);
+    
+    if (userDoc.exists()) {
+      const data = userDoc.data();
+      const viewingHistory = data.viewingHistory || [];
+      
+      // 既に視聴履歴にある場合は何もしない（重複防止）
+      if (viewingHistory.includes(postId)) {
+        return false;
+      }
+      
+      // 視聴履歴を追加
+      await updateDoc(userDocRef, {
+        viewingHistory: arrayUnion(postId),
+        lastUpdated: serverTimestamp()
+      });
+      return true;
+    } else {
+      // ユーザーデータが存在しない場合は新規作成
+      await setDoc(userDocRef, {
+        likedPosts: [],
+        savedPosts: [],
+        purchasedPosts: [],
+        viewingHistory: [postId],
+        lastUpdated: serverTimestamp()
+      });
+      return true;
+    }
+  } catch (error) {
+    console.error('Error adding user view:', error);
+    throw error;
+  }
+};
+
+// ユーザーの購入した投稿一覧を取得
+export const getUserPurchasedPosts = async (userId) => {
+  try {
+    const interactions = await getUserInteractions(userId);
+    return Array.from(interactions.purchasedPosts);
+  } catch (error) {
+    console.error('Error getting user purchased posts:', error);
+    return [];
+  }
+};
+
+// ユーザーの視聴履歴を取得
+export const getUserViewingHistory = async (userId) => {
+  try {
+    const interactions = await getUserInteractions(userId);
+    return Array.from(interactions.viewingHistory);
+  } catch (error) {
+    console.error('Error getting user viewing history:', error);
     return [];
   }
 };

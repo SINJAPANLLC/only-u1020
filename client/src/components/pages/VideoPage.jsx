@@ -21,6 +21,7 @@ import { useUserStats } from '../../context/UserStatsContext';
 import { db } from '../../firebase';
 import { doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, increment } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
+import { addUserView } from '../../utils/userInteractions';
 
 const VideoPage = () => {
     const { id } = useParams();
@@ -30,15 +31,17 @@ const VideoPage = () => {
     const { likedPosts, savedPosts, toggleLike, toggleSave } = useUserInteractions();
     
     // useUserStatsのエラーハンドリング
-    let updateLikedCount, updateSavedCount;
+    let updateLikedCount, updateSavedCount, updateViewingHistoryCount;
     try {
         const userStats = useUserStats();
         updateLikedCount = userStats.updateLikedCount;
         updateSavedCount = userStats.updateSavedCount;
+        updateViewingHistoryCount = userStats.updateViewingHistoryCount;
     } catch (error) {
         console.warn('UserStats not available:', error);
         updateLikedCount = () => {};
         updateSavedCount = () => {};
+        updateViewingHistoryCount = () => {};
     }
     
     const [isVideoPlaying, setIsVideoPlaying] = useState(true);
@@ -142,6 +145,19 @@ const VideoPage = () => {
                         tags: postData.tags || [],
                         userId: postData.userId
                     });
+                    
+                    // 視聴履歴を保存（ログイン済みユーザーのみ）
+                    if (currentUser) {
+                        try {
+                            const added = await addUserView(currentUser.uid, postDoc.id);
+                            if (added) {
+                                updateViewingHistoryCount(1);
+                                console.log('✅ Viewing history saved for post:', postDoc.id);
+                            }
+                        } catch (error) {
+                            console.error('Error saving viewing history:', error);
+                        }
+                    }
                 } else {
                     console.error('Post not found:', id);
                     alert('投稿が見つかりません');
