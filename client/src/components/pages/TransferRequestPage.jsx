@@ -182,9 +182,6 @@ const TransferRequestPage = () => {
               <p className={`text-xs ${!isEarlyPayment ? 'text-pink-100' : 'text-gray-500'}`}>
                 末締め翌々5日払い
               </p>
-              <p className={`text-xs mt-1 font-semibold ${!isEarlyPayment ? 'text-white' : 'text-pink-600'}`}>
-                手数料: 16.5% + ¥{CONSTANTS.TRANSFER_FEE}
-              </p>
             </motion.button>
 
             {/* 早払い */}
@@ -203,9 +200,6 @@ const TransferRequestPage = () => {
               <h4 className="font-bold text-sm mb-1">早払い</h4>
               <p className={`text-xs ${isEarlyPayment ? 'text-pink-100' : 'text-gray-500'}`}>
                 {CONSTANTS.EARLY_PAYMENT_DAYS}営業日以内
-              </p>
-              <p className={`text-xs mt-1 font-semibold ${isEarlyPayment ? 'text-white' : 'text-pink-600'}`}>
-                手数料: 25.3% + ¥{CONSTANTS.TRANSFER_FEE}
               </p>
             </motion.button>
           </div>
