@@ -123,7 +123,27 @@ export default function MyFansLogin() {
       navigate("/home");
     } catch (err) {
       console.error("Login failed:", err.message);
-      setError(err.message);
+      
+      // エラーメッセージを日本語で表示
+      let errorMessage = "ログインに失敗しました";
+      
+      if (err.code === 'auth/user-not-found') {
+        errorMessage = "このメールアドレスで登録されたアカウントがありません";
+      } else if (err.code === 'auth/wrong-password') {
+        errorMessage = "パスワードが正しくありません";
+      } else if (err.code === 'auth/invalid-email') {
+        errorMessage = "メールアドレスの形式が正しくありません";
+      } else if (err.code === 'auth/user-disabled') {
+        errorMessage = "このアカウントは無効化されています";
+      } else if (err.code === 'auth/network-request-failed') {
+        errorMessage = "ネットワークエラーが発生しました。接続を確認してください";
+      } else if (err.code === 'auth/too-many-requests') {
+        errorMessage = "ログイン試行回数が多すぎます。しばらくしてからお試しください";
+      } else if (err.code === 'auth/invalid-credential') {
+        errorMessage = "メールアドレスまたはパスワードが正しくありません";
+      }
+      
+      setError(errorMessage);
       setIsVerifying(false);
     }
   };

@@ -47,7 +47,23 @@ export default function MyFansSignUp() {
 
     } catch (err) {
       console.error("Signup error:", err.message);
-      setError(err.message);
+      
+      // エラーメッセージを日本語で表示
+      let errorMessage = "登録に失敗しました";
+      
+      if (err.code === 'auth/email-already-in-use') {
+        errorMessage = "このメールアドレスは既に使用されています";
+      } else if (err.code === 'auth/invalid-email') {
+        errorMessage = "メールアドレスの形式が正しくありません";
+      } else if (err.code === 'auth/weak-password') {
+        errorMessage = "パスワードは6文字以上で設定してください";
+      } else if (err.code === 'auth/network-request-failed') {
+        errorMessage = "ネットワークエラーが発生しました。接続を確認してください";
+      } else if (err.code === 'auth/operation-not-allowed') {
+        errorMessage = "メール/パスワードでの登録が無効になっています";
+      }
+      
+      setError(errorMessage);
       setIsVerifying(false);
     }
   };
