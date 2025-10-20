@@ -433,7 +433,10 @@ const Creator = ({ activeTimeFilter }) => {
                     animate={{ y: [0, -5, 0] }}
                     transition={{ duration: 3, repeat: Infinity }}
                 >
-                    <div className="relative">
+                    <div 
+                        className="relative cursor-pointer"
+                        onClick={() => navigate(`/creator-profile/${creator.id}`)}
+                    >
                         <motion.img
                             src={creator.avatar}
                             alt={creator.name}
@@ -503,49 +506,6 @@ const Creator = ({ activeTimeFilter }) => {
                     {creator.description}
                 </motion.p>
 
-                {/* Stylish Subscription Plan Box */}
-                <motion.div 
-                    className="relative bg-gradient-to-br from-pink-500 via-pink-600 to-pink-700 rounded-2xl p-6 mb-4 mx-2 shadow-xl overflow-hidden"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.5 }}
-                    whileHover={{ scale: 1.03, y: -3 }}
-                    data-testid={`plan-box-${creator.id}`}
-                >
-                    {/* Decorative Background Pattern */}
-                    <div className="absolute inset-0 opacity-10">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-full blur-3xl"></div>
-                        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white rounded-full blur-2xl"></div>
-                    </div>
-                    
-                    {/* Content */}
-                    <div className="relative z-10">
-                        <motion.div 
-                            className="flex items-center justify-center mb-2"
-                            animate={{ scale: [1, 1.1, 1] }}
-                            transition={{ duration: 2, repeat: Infinity }}
-                        >
-                            <div className="text-white text-sm font-bold px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full border border-white/30">
-                                {t('creatorPage.recommended')}
-                            </div>
-                        </motion.div>
-                        
-                        <div className="text-base text-white font-semibold mb-3 drop-shadow-lg" data-testid={`text-recommendation-${creator.id}`}>
-                            {creator.recommendation}
-                        </div>
-                        
-                        <div className="text-4xl font-bold text-white mb-2 drop-shadow-xl" data-testid={`text-plan-price-${creator.id}`}>
-                            {creator.planPrice}
-                            <span className="text-sm font-normal text-white/80">/{t('creatorPage.monthly')}</span>
-                        </div>
-                        
-                        <div className="flex items-center justify-center space-x-1 text-xs font-semibold text-white/90" data-testid={`count-posts-${creator.id}`}>
-                            <Eye className="w-4 h-4" />
-                            <span>{t('creatorPage.posts')}: {creator.posts}</span>
-                        </div>
-                    </div>
-                </motion.div>
-
                 {/* Follow Button */}
                 <motion.button
                     whileHover={{ scale: 1.05, y: -2 }}
@@ -601,9 +561,10 @@ const Creator = ({ activeTimeFilter }) => {
             </motion.div>
 
             <motion.div
-                className="relative flex-shrink-0"
+                className="relative flex-shrink-0 cursor-pointer"
                 whileHover={{ scale: 1.1 }}
                 transition={{ duration: 0.2 }}
+                onClick={() => navigate(`/creator-profile/${creator.id}`)}
             >
                 <img
                     src={creator.avatar}
