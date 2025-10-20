@@ -24,10 +24,12 @@ const AdminLoginPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        console.log('Login form submitted', { id: formData.id, hasPassword: !!formData.password });
         setIsLoading(true);
         setError('');
 
         try {
+            console.log('Sending login request to /api/admin/login');
             // Call backend API for authentication
             const response = await fetch('/api/admin/login', {
                 method: 'POST',
@@ -41,18 +43,22 @@ const AdminLoginPage = () => {
                 credentials: 'include', // Important: Include cookies in requests
             });
 
+            console.log('Login response status:', response.status);
             const data = await response.json();
+            console.log('Login response data:', data);
 
             if (response.ok && data.success) {
+                console.log('Login successful, redirecting to /admin');
                 // Session cookie is set automatically by the server (HttpOnly)
                 // No need to manually store anything in sessionStorage
                 setLocation('/admin');
             } else {
+                console.log('Login failed:', data.error);
                 setError(data.error || 'IDまたはパスワードが正しくありません');
             }
         } catch (error) {
             console.error('Login error:', error);
-            setError('ログイン中にエラーが発生しました');
+            setError('ログイン中にエラーが発生しました: ' + error.message);
         } finally {
             setIsLoading(false);
         }
