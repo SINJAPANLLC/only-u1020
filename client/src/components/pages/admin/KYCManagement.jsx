@@ -1,426 +1,294 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Shield, 
-  Search, 
-  Filter, 
-  Eye, 
-  CheckCircle, 
+import { motion } from 'framer-motion';
+import {
+  Shield,
+  Search,
+  CheckCircle,
   XCircle,
   Clock,
   AlertTriangle,
-  User,
-  Camera,
-  FileText,
+  Eye,
   Download,
-  Upload,
   RefreshCw,
-  Calendar,
-  MapPin,
-  Phone,
-  Mail,
-  CreditCard,
-  Image as ImageIcon,
-  Video,
-  FileImage
+  FileText,
+  User
 } from 'lucide-react';
+import {
+  AdminPageContainer,
+  AdminPageHeader,
+  AdminStatsCard,
+  AdminContentCard,
+  AdminTableContainer,
+  AdminEmptyState,
+  AdminLoadingState
+} from './AdminPageContainer';
 
-const KYCManagement = () => {
-  const [kycApplications, setKycApplications] = useState([]);
+const AnimatedNumber = ({ value, duration = 2 }) => {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    let startTime;
+    const animate = (currentTime) => {
+      if (!startTime) startTime = currentTime;
+      const progress = (currentTime - startTime) / (duration * 1000);
+      
+      if (progress < 1) {
+        setDisplayValue(Math.floor(value * progress));
+        requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(value);
+      }
+    };
+    
+    requestAnimationFrame(animate);
+  }, [value, duration]);
+
+  return <span>{displayValue.toLocaleString()}</span>;
+};
+
+export default function KYCManagement() {
+  const [applications, setApplications] = useState([]);
   const [filteredApplications, setFilteredApplications] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [filterType, setFilterType] = useState('all');
-  const [selectedApplications, setSelectedApplications] = useState([]);
-  const [showApplicationDetail, setShowApplicationDetail] = useState(null);
-  const [showVerificationModal, setShowVerificationModal] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const [stats, setStats] = useState({
     total: 0,
     pending: 0,
     approved: 0,
     rejected: 0,
-    expired: 0
+    needsReview: 0
   });
 
-  // フィルターオプション
   const statusOptions = [
     { value: 'all', label: 'すべて' },
-    { value: 'pending', label: '審査中' },
+    { value: 'pending', label: '審査待ち' },
+    { value: 'under_review', label: '審査中' },
     { value: 'approved', label: '承認済み' },
-    { value: 'rejected', label: '拒否' },
-    { value: 'expired', label: '期限切れ' }
+    { value: 'rejected', label: '却下' },
+    { value: 'needs_info', label: '追加情報必要' }
   ];
 
-  const typeOptions = [
-    { value: 'all', label: 'すべて' },
-    { value: 'creator', label: 'クリエイター' },
-    { value: 'premium', label: 'プレミアム' },
-    { value: 'withdrawal', label: '出金' }
-  ];
-
-  // データを読み込み
   useEffect(() => {
-    loadKYCApplications();
+    loadApplications();
   }, []);
 
-  // フィルタリング
-  useEffect(() => {
-    let filtered = [...kycApplications];
+  const loadApplications = () => {
+    const mockApplications = [
+      {
+        id: 1,
+        userId: 'user001',
+        userName: '田中太郎',
+        email: 'tanaka@example.com',
+        status: 'pending',
+        submittedDate: '2024-01-20',
+        documentType: '運転免許証',
+        reviewedBy: null,
+        reviewedDate: null,
+        notes: ''
+      },
+      {
+        id: 2,
+        userId: 'user002',
+        userName: '佐藤花子',
+        email: 'sato@example.com',
+        status: 'approved',
+        submittedDate: '2024-01-18',
+        documentType: 'パスポート',
+        reviewedBy: 'admin001',
+        reviewedDate: '2024-01-19',
+        notes: '全ての書類が確認されました'
+      },
+      {
+        id: 3,
+        userId: 'user003',
+        userName: '鈴木健一',
+        email: 'suzuki@example.com',
+        status: 'under_review',
+        submittedDate: '2024-01-19',
+        documentType: 'マイナンバーカード',
+        reviewedBy: 'admin002',
+        reviewedDate: null,
+        notes: '追加確認中'
+      },
+      {
+        id: 4,
+        userId: 'user004',
+        userName: '高橋美咲',
+        email: 'takahashi@example.com',
+        status: 'rejected',
+        submittedDate: '2024-01-15',
+        documentType: '運転免許証',
+        reviewedBy: 'admin001',
+        reviewedDate: '2024-01-16',
+        notes: '書類が不鮮明のため却下'
+      }
+    ];
 
-    // 検索フィルタ
+    setApplications(mockApplications);
+    setFilteredApplications(mockApplications);
+
+    setStats({
+      total: mockApplications.length,
+      pending: mockApplications.filter(a => a.status === 'pending').length,
+      approved: mockApplications.filter(a => a.status === 'approved').length,
+      rejected: mockApplications.filter(a => a.status === 'rejected').length,
+      needsReview: mockApplications.filter(a => a.status === 'under_review' || a.status === 'needs_info').length
+    });
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    let filtered = [...applications];
+
     if (searchTerm) {
-      filtered = filtered.filter(application =>
-        application.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        application.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        application.id.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(app =>
+        app.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.userId.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
-    // ステータスフィルタ
     if (filterStatus !== 'all') {
-      filtered = filtered.filter(application => application.status === filterStatus);
-    }
-
-    // タイプフィルタ
-    if (filterType !== 'all') {
-      filtered = filtered.filter(application => application.type === filterType);
+      filtered = filtered.filter(app => app.status === filterStatus);
     }
 
     setFilteredApplications(filtered);
-  }, [kycApplications, searchTerm, filterStatus, filterType]);
+  }, [applications, searchTerm, filterStatus]);
 
-  // 統計を更新
-  useEffect(() => {
-    const newStats = {
-      total: kycApplications.length,
-      pending: kycApplications.filter(a => a.status === 'pending').length,
-      approved: kycApplications.filter(a => a.status === 'approved').length,
-      rejected: kycApplications.filter(a => a.status === 'rejected').length,
-      expired: kycApplications.filter(a => a.status === 'expired').length
-    };
-    setStats(newStats);
-  }, [kycApplications]);
-
-  // モックKYC申請データ
-  const loadKYCApplications = () => {
-    const mockApplications = [
-      {
-        id: 'KYC_001',
-        type: 'creator',
-        status: 'pending',
-        userName: '田中花子',
-        email: 'hanako@example.com',
-        phone: '090-1234-5678',
-        dateOfBirth: '1995-05-15',
-        address: '東京都渋谷区恵比寿1-1-1',
-        createdAt: new Date('2025-01-10T10:00:00'),
-        submittedAt: new Date('2025-01-10T10:30:00'),
-        reviewedAt: null,
-        reviewedBy: null,
-        documents: {
-          idFront: '/api/documents/id_front_001.jpg',
-          idBack: '/api/documents/id_back_001.jpg',
-          selfie: '/api/documents/selfie_001.jpg',
-          additional: []
-        },
-        verification: {
-          ageVerified: true,
-          identityVerified: false,
-          addressVerified: false,
-          faceMatch: null,
-          documentQuality: 'good',
-          issues: []
-        },
-        notes: '',
-        rejectionReason: null
-      },
-      {
-        id: 'KYC_002',
-        type: 'premium',
-        status: 'approved',
-        userName: '佐藤次郎',
-        email: 'jiro@example.com',
-        phone: '090-2345-6789',
-        dateOfBirth: '1988-12-03',
-        address: '大阪府大阪市北区梅田2-2-2',
-        createdAt: new Date('2025-01-09T14:20:00'),
-        submittedAt: new Date('2025-01-09T14:45:00'),
-        reviewedAt: new Date('2025-01-09T16:30:00'),
-        reviewedBy: 'admin001',
-        documents: {
-          idFront: '/api/documents/id_front_002.jpg',
-          idBack: '/api/documents/id_back_002.jpg',
-          selfie: '/api/documents/selfie_002.jpg',
-          additional: ['/api/documents/utility_bill_002.pdf']
-        },
-        verification: {
-          ageVerified: true,
-          identityVerified: true,
-          addressVerified: true,
-          faceMatch: 0.95,
-          documentQuality: 'excellent',
-          issues: []
-        },
-        notes: '書類が鮮明で本人確認が容易でした',
-        rejectionReason: null
-      },
-      {
-        id: 'KYC_003',
-        type: 'creator',
-        status: 'rejected',
-        userName: '山田太郎',
-        email: 'taro@example.com',
-        phone: '090-3456-7890',
-        dateOfBirth: '2000-08-20',
-        address: '愛知県名古屋市中区栄3-3-3',
-        createdAt: new Date('2025-01-08T09:15:00'),
-        submittedAt: new Date('2025-01-08T09:30:00'),
-        reviewedAt: new Date('2025-01-08T11:00:00'),
-        reviewedBy: 'admin002',
-        documents: {
-          idFront: '/api/documents/id_front_003.jpg',
-          idBack: '/api/documents/id_back_003.jpg',
-          selfie: '/api/documents/selfie_003.jpg',
-          additional: []
-        },
-        verification: {
-          ageVerified: false,
-          identityVerified: false,
-          addressVerified: false,
-          faceMatch: 0.45,
-          documentQuality: 'poor',
-          issues: ['年齢が18歳未満', '書類が不鮮明', '顔認証が一致しない']
-        },
-        notes: '年齢確認ができませんでした',
-        rejectionReason: '年齢が18歳未満のため申請を拒否しました'
-      },
-      {
-        id: 'KYC_004',
-        type: 'withdrawal',
-        status: 'expired',
-        userName: '鈴木あい',
-        email: 'ai@example.com',
-        phone: '090-4567-8901',
-        dateOfBirth: '1992-03-10',
-        address: '福岡県福岡市博多区博多駅前4-4-4',
-        createdAt: new Date('2025-01-05T16:30:00'),
-        submittedAt: new Date('2025-01-05T16:45:00'),
-        reviewedAt: null,
-        reviewedBy: null,
-        documents: {
-          idFront: '/api/documents/id_front_004.jpg',
-          idBack: '/api/documents/id_back_004.jpg',
-          selfie: '/api/documents/selfie_004.jpg',
-          additional: []
-        },
-        verification: {
-          ageVerified: true,
-          identityVerified: false,
-          addressVerified: false,
-          faceMatch: null,
-          documentQuality: 'good',
-          issues: []
-        },
-        notes: '',
-        rejectionReason: null
-      }
-    ];
-    setKycApplications(mockApplications);
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      loadApplications();
+      setIsRefreshing(false);
+    }, 1000);
   };
 
-  // 申請を承認
-  const approveApplication = (applicationId, reviewerId) => {
-    setKycApplications(prev =>
-      prev.map(application =>
-        application.id === applicationId
-          ? { 
-              ...application, 
-              status: 'approved',
-              reviewedAt: new Date(),
-              reviewedBy: reviewerId
-            }
-          : application
-      )
-    );
-    setShowVerificationModal(null);
-  };
-
-  // 申請を拒否
-  const rejectApplication = (applicationId, reason, reviewerId) => {
-    setKycApplications(prev =>
-      prev.map(application =>
-        application.id === applicationId
-          ? { 
-              ...application, 
-              status: 'rejected',
-              reviewedAt: new Date(),
-              reviewedBy: reviewerId,
-              rejectionReason: reason
-            }
-          : application
-      )
-    );
-    setShowVerificationModal(null);
-  };
-
-  // 複数選択
-  const toggleSelection = (id) => {
-    setSelectedApplications(prev =>
-      prev.includes(id)
-        ? prev.filter(selectedId => selectedId !== id)
-        : [...prev, id]
-    );
-  };
-
-  // 全選択
-  const selectAll = () => {
-    setSelectedApplications(filteredApplications.map(a => a.id));
-  };
-
-  // 選択解除
-  const deselectAll = () => {
-    setSelectedApplications([]);
-  };
-
-  // 一括操作
-  const bulkAction = (action) => {
-    selectedApplications.forEach(applicationId => {
-      switch (action) {
-        case 'approve':
-          approveApplication(applicationId, 'admin_bulk');
-          break;
-        case 'reject':
-          rejectApplication(applicationId, '一括拒否', 'admin_bulk');
-          break;
-      }
-    });
-    setSelectedApplications([]);
-  };
-
-  // ステータスの色を取得
   const getStatusColor = (status) => {
     switch (status) {
-      case 'pending': return 'text-yellow-600 bg-yellow-100';
       case 'approved': return 'text-green-600 bg-green-100';
       case 'rejected': return 'text-red-600 bg-red-100';
-      case 'expired': return 'text-gray-600 bg-gray-100';
+      case 'pending': return 'text-yellow-600 bg-yellow-100';
+      case 'under_review': return 'text-blue-600 bg-blue-100';
+      case 'needs_info': return 'text-orange-600 bg-orange-100';
       default: return 'text-gray-600 bg-gray-100';
     }
   };
 
-  // タイプの色を取得
-  const getTypeColor = (type) => {
-    switch (type) {
-      case 'creator': return 'text-pink-600 bg-pink-100';
-      case 'premium': return 'text-blue-600 bg-blue-100';
-      case 'withdrawal': return 'text-purple-600 bg-purple-100';
-      default: return 'text-gray-600 bg-gray-100';
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'approved': return <CheckCircle className="w-4 h-4" />;
+      case 'rejected': return <XCircle className="w-4 h-4" />;
+      case 'pending': return <Clock className="w-4 h-4" />;
+      case 'under_review': return <Eye className="w-4 h-4" />;
+      case 'needs_info': return <AlertTriangle className="w-4 h-4" />;
+      default: return <FileText className="w-4 h-4" />;
     }
   };
 
-  // 年齢を計算
-  const calculateAge = (dateOfBirth) => {
-    const today = new Date();
-    const birthDate = new Date(dateOfBirth);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
+  const formatDate = (date) => {
+    return new Date(date).toLocaleDateString('ja-JP', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
   };
+
+  if (loading) {
+    return <AdminLoadingState message="KYC申請データを読み込み中..." />;
+  }
 
   return (
-    <div className="space-y-6">
-      {/* ヘッダー */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">KYC管理</h1>
-          <p className="text-gray-600">本人確認・年齢確認機能（身分証＋セルフィー＋年齢チェック）</p>
-        </div>
-        <div className="flex space-x-2">
-          <button className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
-            <Download className="w-5 h-5" />
-            <span>エクスポート</span>
-          </button>
-          <button className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
-            <RefreshCw className="w-5 h-5" />
-            <span>更新</span>
-          </button>
-        </div>
+    <AdminPageContainer>
+      <AdminPageHeader
+        title="KYC管理"
+        description="本人確認書類の審査・承認を管理します"
+        icon={Shield}
+        actions={
+          <>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
+              data-testid="button-refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span className="font-medium">更新</span>
+            </motion.button>
+
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl text-white hover:from-pink-600 hover:to-pink-700 transition-all shadow-md hover:shadow-lg"
+              data-testid="button-export"
+            >
+              <Download className="w-4 h-4" />
+              <span className="font-medium">レポート出力</span>
+            </motion.button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+        <AdminStatsCard
+          title="総申請数"
+          value={<AnimatedNumber value={stats.total} />}
+          icon={FileText}
+          color="blue"
+        />
+        <AdminStatsCard
+          title="審査待ち"
+          value={<AnimatedNumber value={stats.pending} />}
+          icon={Clock}
+          color="orange"
+        />
+        <AdminStatsCard
+          title="承認済み"
+          value={<AnimatedNumber value={stats.approved} />}
+          icon={CheckCircle}
+          color="green"
+        />
+        <AdminStatsCard
+          title="却下"
+          value={<AnimatedNumber value={stats.rejected} />}
+          icon={XCircle}
+          color="red"
+        />
+        <AdminStatsCard
+          title="要確認"
+          value={<AnimatedNumber value={stats.needsReview} />}
+          icon={AlertTriangle}
+          color="pink"
+        />
       </div>
 
-      {/* 統計カード */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <Shield className="w-8 h-8 text-blue-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">総申請数</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <Clock className="w-8 h-8 text-yellow-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">審査中</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.pending}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <CheckCircle className="w-8 h-8 text-green-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">承認済み</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.approved}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <XCircle className="w-8 h-8 text-red-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">拒否</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.rejected}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <AlertTriangle className="w-8 h-8 text-gray-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">期限切れ</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.expired}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* フィルターと検索 */}
-      <div className="bg-white p-6 rounded-lg shadow">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* 検索 */}
-          <div>
+      <AdminContentCard title="検索・フィルター">
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="申請を検索..."
+                placeholder="申請者を検索..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                data-testid="input-search"
               />
             </div>
           </div>
 
-          {/* ステータスフィルター */}
-          <div>
+          <div className="md:w-56">
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+              data-testid="select-status"
             >
               {statusOptions.map(status => (
                 <option key={status.value} value={status.value}>
@@ -429,289 +297,106 @@ const KYCManagement = () => {
               ))}
             </select>
           </div>
+        </div>
+      </AdminContentCard>
 
-          {/* タイプフィルター */}
-          <div>
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-            >
-              {typeOptions.map(type => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
+      <AdminTableContainer>
+        {filteredApplications.length > 0 ? (
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  申請者
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  書類種別
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  ステータス
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  申請日
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  審査日
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  備考
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  操作
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {filteredApplications.map((app, index) => (
+                <motion.tr
+                  key={app.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                  className="hover:bg-pink-50 transition-colors"
+                  data-testid={`row-application-${app.id}`}
+                >
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0 h-10 w-10">
+                        <div className="h-10 w-10 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white font-semibold ring-2 ring-pink-100">
+                          {app.userName.charAt(0)}
+                        </div>
+                      </div>
+                      <div className="ml-4">
+                        <div className="text-sm font-semibold text-gray-900">
+                          {app.userName}
+                        </div>
+                        <div className="text-sm text-gray-500">{app.email}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center text-sm text-gray-900">
+                      <FileText className="w-4 h-4 mr-2 text-gray-400" />
+                      {app.documentType}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-3 py-1 inline-flex items-center space-x-1 text-xs leading-5 font-semibold rounded-full ${getStatusColor(app.status)}`}>
+                      {getStatusIcon(app.status)}
+                      <span>{statusOptions.find(s => s.value === app.status)?.label || app.status}</span>
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {formatDate(app.submittedDate)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {app.reviewedDate ? formatDate(app.reviewedDate) : '-'}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                    {app.notes || '-'}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="text-pink-600 hover:text-pink-900 flex items-center space-x-1"
+                      data-testid={`button-review-${app.id}`}
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span>審査</span>
+                    </motion.button>
+                  </td>
+                </motion.tr>
               ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* 申請一覧 */}
-      <div className="bg-white rounded-lg shadow">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">申請一覧</h2>
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={selectAll}
-                className="text-sm text-pink-600 hover:text-pink-700"
-              >
-                全選択
-              </button>
-              <span className="text-gray-300">|</span>
-              <button
-                onClick={deselectAll}
-                className="text-sm text-gray-600 hover:text-gray-700"
-              >
-                選択解除
-              </button>
-              {selectedApplications.length > 0 && (
-                <div className="flex items-center space-x-2">
-                  <span className="text-gray-300">|</span>
-                  <select
-                    onChange={(e) => bulkAction(e.target.value)}
-                    className="text-sm border border-gray-300 rounded px-2 py-1"
-                  >
-                    <option value="">一括操作</option>
-                    <option value="approve">承認</option>
-                    <option value="reject">拒否</option>
-                  </select>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="divide-y divide-gray-200">
-          {filteredApplications.map(application => (
-            <div key={application.id} className="p-6 hover:bg-gray-50">
-              <div className="flex items-start space-x-4">
-                <input
-                  type="checkbox"
-                  checked={selectedApplications.includes(application.id)}
-                  onChange={() => toggleSelection(application.id)}
-                  className="mt-1 h-4 w-4 text-pink-600 focus:ring-pink-500 border-gray-300 rounded"
-                />
-                
-                {/* 書類プレビュー */}
-                <div className="flex-shrink-0">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="w-16 h-12 bg-gray-200 rounded overflow-hidden">
-                      <img 
-                        src={application.documents.idFront} 
-                        alt="身分証表面"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="w-16 h-12 bg-gray-200 rounded overflow-hidden">
-                      <img 
-                        src={application.documents.selfie} 
-                        alt="セルフィー"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* 申請情報 */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="text-lg font-medium text-gray-900">
-                        {application.userName}
-                      </h3>
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(application.status)}`}>
-                        {application.status}
-                      </span>
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(application.type)}`}>
-                        {application.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={() => setShowApplicationDetail(application)}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      {application.status === 'pending' && (
-                        <button
-                          onClick={() => setShowVerificationModal(application)}
-                          className="text-green-600 hover:text-green-900"
-                        >
-                          <CheckCircle className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600">
-                    <div>
-                      <span className="font-medium">年齢:</span> {calculateAge(application.dateOfBirth)}歳
-                    </div>
-                    <div>
-                      <span className="font-medium">電話:</span> {application.phone}
-                    </div>
-                    <div>
-                      <span className="font-medium">申請日:</span> {application.submittedAt.toLocaleDateString()}
-                    </div>
-                    <div>
-                      <span className="font-medium">顔認証:</span> 
-                      {application.verification.faceMatch ? 
-                        ` ${(application.verification.faceMatch * 100).toFixed(1)}%` : 
-                        ' 未実施'
-                      }
-                    </div>
-                  </div>
-
-                  {/* 検証状況 */}
-                  <div className="mt-3 flex items-center space-x-4">
-                    <div className="flex items-center space-x-1">
-                      {application.verification.ageVerified ? 
-                        <CheckCircle className="w-4 h-4 text-green-500" /> : 
-                        <XCircle className="w-4 h-4 text-red-500" />
-                      }
-                      <span className="text-sm">年齢確認</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      {application.verification.identityVerified ? 
-                        <CheckCircle className="w-4 h-4 text-green-500" /> : 
-                        <XCircle className="w-4 h-4 text-red-500" />
-                      }
-                      <span className="text-sm">身分証確認</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      {application.verification.addressVerified ? 
-                        <CheckCircle className="w-4 h-4 text-green-500" /> : 
-                        <XCircle className="w-4 h-4 text-red-500" />
-                      }
-                      <span className="text-sm">住所確認</span>
-                    </div>
-                  </div>
-
-                  {/* 問題点 */}
-                  {application.verification.issues.length > 0 && (
-                    <div className="mt-2">
-                      <div className="text-sm text-red-600">
-                        問題点: {application.verification.issues.join(', ')}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 拒否理由 */}
-                  {application.rejectionReason && (
-                    <div className="mt-2">
-                      <div className="text-sm text-red-600">
-                        拒否理由: {application.rejectionReason}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 検証モーダル */}
-      {showVerificationModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">KYC検証</h3>
-            
-            {/* 書類表示 */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div>
-                <h4 className="font-medium mb-2">身分証表面</h4>
-                <img 
-                  src={showVerificationModal.documents.idFront} 
-                  alt="身分証表面"
-                  className="w-full h-48 object-cover border rounded"
-                />
-              </div>
-              <div>
-                <h4 className="font-medium mb-2">セルフィー</h4>
-                <img 
-                  src={showVerificationModal.documents.selfie} 
-                  alt="セルフィー"
-                  className="w-full h-48 object-cover border rounded"
-                />
-              </div>
-            </div>
-
-            {/* 申請者情報 */}
-            <div className="mb-6">
-              <h4 className="font-medium mb-2">申請者情報</h4>
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>名前: {showVerificationModal.userName}</div>
-                <div>年齢: {calculateAge(showVerificationModal.dateOfBirth)}歳</div>
-                <div>電話: {showVerificationModal.phone}</div>
-                <div>メール: {showVerificationModal.email}</div>
-                <div className="col-span-2">住所: {showVerificationModal.address}</div>
-              </div>
-            </div>
-
-            {/* 検証結果 */}
-            <div className="mb-6">
-              <h4 className="font-medium mb-2">検証結果</h4>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span>年齢確認:</span>
-                  <span className={showVerificationModal.verification.ageVerified ? 'text-green-600' : 'text-red-600'}>
-                    {showVerificationModal.verification.ageVerified ? 'OK' : 'NG'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>身分証確認:</span>
-                  <span className={showVerificationModal.verification.identityVerified ? 'text-green-600' : 'text-red-600'}>
-                    {showVerificationModal.verification.identityVerified ? 'OK' : 'NG'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>住所確認:</span>
-                  <span className={showVerificationModal.verification.addressVerified ? 'text-green-600' : 'text-red-600'}>
-                    {showVerificationModal.verification.addressVerified ? 'OK' : 'NG'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>顔認証:</span>
-                  <span>
-                    {showVerificationModal.verification.faceMatch ? 
-                      `${(showVerificationModal.verification.faceMatch * 100).toFixed(1)}%` : 
-                      '未実施'
-                    }
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* 操作ボタン */}
-            <div className="flex justify-end space-x-2">
-              <button
-                onClick={() => setShowVerificationModal(null)}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800"
-              >
-                キャンセル
-              </button>
-              <button
-                onClick={() => rejectApplication(showVerificationModal.id, '書類不備', 'admin')}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
-              >
-                拒否
-              </button>
-              <button
-                onClick={() => approveApplication(showVerificationModal.id, 'admin')}
-                className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600"
-              >
-                承認
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            </tbody>
+          </table>
+        ) : (
+          <AdminEmptyState
+            icon={Shield}
+            title="申請が見つかりません"
+            description="検索条件を変更してください"
+          />
+        )}
+      </AdminTableContainer>
+    </AdminPageContainer>
   );
-};
-
-export default KYCManagement;
+}

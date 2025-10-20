@@ -1,42 +1,60 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { 
   FlaskConical, 
-  BarChart3, 
-  TrendingUp, 
-  TrendingDown,
-  Users,
-  Target,
-  Play,
-  Pause,
+  Play, 
   CheckCircle,
-  XCircle,
-  Clock,
-  AlertTriangle,
-  Filter,
-  Search,
+  Target,
+  TrendingUp,
+  Plus,
   Download,
   RefreshCw,
   Eye,
   Edit3,
   Trash2,
-  Plus,
-  Calendar,
-  Percent,
-  Zap,
-  Activity,
-  PieChart,
+  Search,
   ArrowUp,
   ArrowDown,
   Minus
 } from 'lucide-react';
+import { 
+  AdminPageContainer, 
+  AdminPageHeader, 
+  AdminStatsCard, 
+  AdminContentCard, 
+  AdminLoadingState 
+} from './AdminPageContainer';
+
+const AnimatedNumber = ({ value, duration = 2 }) => {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    let startTime;
+    const animate = (currentTime) => {
+      if (!startTime) startTime = currentTime;
+      const progress = (currentTime - startTime) / (duration * 1000);
+      
+      if (progress < 1) {
+        setDisplayValue(Math.floor(value * progress));
+        requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(value);
+      }
+    };
+    
+    requestAnimationFrame(animate);
+  }, [value, duration]);
+
+  return <span>{displayValue}</span>;
+};
 
 const ABTesting = () => {
   const [tests, setTests] = useState([]);
   const [filteredTests, setFilteredTests] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedTest, setSelectedTest] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [stats, setStats] = useState({
     total: 0,
     running: 0,
@@ -45,30 +63,24 @@ const ABTesting = () => {
     avgImprovement: 0
   });
 
-  // テストステータス
   const statusOptions = [
     { value: 'all', label: 'すべて' },
     { value: 'draft', label: '下書き' },
     { value: 'running', label: '実行中' },
-    { value: 'paused', label: '一時停止' },
-    { value: 'completed', label: '完了' },
-    { value: 'cancelled', label: 'キャンセル' }
+    { value: 'completed', label: '完了' }
   ];
 
-  // データを読み込み
   useEffect(() => {
     loadABTests();
   }, []);
 
-  // フィルタリング
   useEffect(() => {
     let filtered = [...tests];
 
     if (searchTerm) {
       filtered = filtered.filter(test =>
         test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        test.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        test.hypothesis.toLowerCase().includes(searchTerm.toLowerCase())
+        test.description.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
@@ -79,7 +91,6 @@ const ABTesting = () => {
     setFilteredTests(filtered);
   }, [tests, searchTerm, filterStatus]);
 
-  // 統計を更新
   useEffect(() => {
     const total = tests.length;
     const running = tests.filter(t => t.status === 'running').length;
@@ -90,7 +101,6 @@ const ABTesting = () => {
     setStats({ total, running, completed, successRate, avgImprovement });
   }, [tests]);
 
-  // モックA/Bテストデータ
   const loadABTests = () => {
     const mockTests = [
       {
@@ -100,42 +110,27 @@ const ABTesting = () => {
         hypothesis: 'ピンク色のCTAボタンは青色よりもクリック率が高い',
         status: 'running',
         type: 'conversion',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-01-31'),
-        trafficSplit: 50,
         variants: [
           {
             id: 'A',
             name: 'コントロール（青）',
-            description: '現在の青色のCTAボタン',
-            traffic: 50,
-            conversions: 1250,
             visitors: 10000,
+            conversions: 1250,
             conversionRate: 12.5,
             revenue: 125000
           },
           {
             id: 'B',
             name: 'テスト（ピンク）',
-            description: 'ピンク色のCTAボタン',
-            traffic: 50,
-            conversions: 1400,
             visitors: 10000,
+            conversions: 1400,
             conversionRate: 14.0,
             revenue: 140000
           }
         ],
-        metrics: [
-          { name: 'コンバージョン率', primary: true },
-          { name: 'クリック率', primary: false },
-          { name: '収益', primary: false }
-        ],
-        significance: 95,
         confidence: 98.5,
         winner: 'B',
-        improvement: 12.0,
-        createdAt: new Date('2024-12-15'),
-        updatedAt: new Date('2025-01-10')
+        improvement: 12.0
       },
       {
         id: 'AB_002',
@@ -144,42 +139,27 @@ const ABTesting = () => {
         hypothesis: '個人的な件名は一般的な件名よりも開封率が高い',
         status: 'completed',
         type: 'email',
-        startDate: new Date('2024-12-01'),
-        endDate: new Date('2024-12-15'),
-        trafficSplit: 50,
         variants: [
           {
             id: 'A',
             name: 'コントロール',
-            description: '「お得な情報をお届けします」',
-            traffic: 50,
-            conversions: 850,
             visitors: 5000,
+            conversions: 850,
             conversionRate: 17.0,
             revenue: 85000
           },
           {
             id: 'B',
             name: 'テスト',
-            description: '「田中さん、特別なご案内です」',
-            traffic: 50,
-            conversions: 1200,
             visitors: 5000,
+            conversions: 1200,
             conversionRate: 24.0,
             revenue: 120000
           }
         ],
-        metrics: [
-          { name: '開封率', primary: true },
-          { name: 'クリック率', primary: false },
-          { name: 'コンバージョン率', primary: false }
-        ],
-        significance: 99,
         confidence: 99.8,
         winner: 'B',
-        improvement: 41.2,
-        createdAt: new Date('2024-11-20'),
-        updatedAt: new Date('2024-12-15')
+        improvement: 41.2
       },
       {
         id: 'AB_003',
@@ -188,476 +168,279 @@ const ABTesting = () => {
         hypothesis: '大きな再生ボタンは小さなボタンよりもクリック率が高い',
         status: 'draft',
         type: 'ui',
-        startDate: new Date('2025-02-01'),
-        endDate: new Date('2025-02-28'),
-        trafficSplit: 50,
         variants: [
           {
             id: 'A',
             name: 'コントロール',
-            description: '現在の小さな再生ボタン',
-            traffic: 50,
-            conversions: 0,
             visitors: 0,
+            conversions: 0,
             conversionRate: 0,
             revenue: 0
           },
           {
             id: 'B',
             name: 'テスト',
-            description: '大きな再生ボタン',
-            traffic: 50,
-            conversions: 0,
             visitors: 0,
+            conversions: 0,
             conversionRate: 0,
             revenue: 0
           }
         ],
-        metrics: [
-          { name: 'クリック率', primary: true },
-          { name: '視聴完了率', primary: false },
-          { name: 'エンゲージメント', primary: false }
-        ],
-        significance: 95,
         confidence: 0,
         winner: null,
-        improvement: 0,
-        createdAt: new Date('2025-01-05'),
-        updatedAt: new Date('2025-01-05')
+        improvement: 0
       }
     ];
     setTests(mockTests);
   };
 
-  // A/Bテストを作成
-  const createTest = (testData) => {
-    const newTest = {
-      id: `AB_${Date.now()}`,
-      ...testData,
-      status: 'draft',
-      variants: [
-        { id: 'A', name: 'コントロール', description: '', traffic: 50, conversions: 0, visitors: 0, conversionRate: 0, revenue: 0 },
-        { id: 'B', name: 'テスト', description: '', traffic: 50, conversions: 0, visitors: 0, conversionRate: 0, revenue: 0 }
-      ],
-      metrics: [{ name: 'コンバージョン率', primary: true }],
-      significance: 95,
-      confidence: 0,
-      winner: null,
-      improvement: 0,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    setTests(prev => [newTest, ...prev]);
-    setShowCreateModal(false);
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => setIsRefreshing(false), 1000);
   };
 
-  // テストを開始
-  const startTest = (testId) => {
-    setTests(prev =>
-      prev.map(test =>
-        test.id === testId
-          ? { ...test, status: 'running', startDate: new Date() }
-          : test
-      )
-    );
-  };
-
-  // テストを停止
-  const stopTest = (testId) => {
-    setTests(prev =>
-      prev.map(test =>
-        test.id === testId
-          ? { ...test, status: 'completed', endDate: new Date() }
-          : test
-      )
-    );
-  };
-
-  // 統計的有意性を計算
-  const calculateSignificance = (variantA, variantB) => {
-    // 簡易的な統計的有意性計算（実際の実装ではより複雑な計算が必要）
-    const diff = Math.abs(variantA.conversionRate - variantB.conversionRate);
-    const avgRate = (variantA.conversionRate + variantB.conversionRate) / 2;
-    const significance = Math.min(99.9, (diff / avgRate) * 100);
-    return significance;
-  };
-
-  // 信頼度を計算
-  const calculateConfidence = (variantA, variantB) => {
-    const significance = calculateSignificance(variantA, variantB);
-    return Math.min(99.9, significance * 0.8);
-  };
-
-  // 勝者を決定
-  const determineWinner = (variants) => {
-    if (variants.length < 2) return null;
-    const variantA = variants[0];
-    const variantB = variants[1];
-    const confidence = calculateConfidence(variantA, variantB);
-    
-    if (confidence < 95) return null;
-    
-    return variantA.conversionRate > variantB.conversionRate ? 'A' : 'B';
-  };
-
-  // 改善率を計算
-  const calculateImprovement = (variantA, variantB, winner) => {
-    if (!winner) return 0;
-    const control = winner === 'A' ? variantA : variantB;
-    const test = winner === 'A' ? variantB : variantA;
-    return ((test.conversionRate - control.conversionRate) / control.conversionRate) * 100;
-  };
-
-  // ステータスの色を取得
   const getStatusColor = (status) => {
     switch (status) {
-      case 'draft': return 'text-gray-600 bg-gray-100';
-      case 'running': return 'text-green-600 bg-green-100';
-      case 'paused': return 'text-yellow-600 bg-yellow-100';
-      case 'completed': return 'text-blue-600 bg-blue-100';
-      case 'cancelled': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 bg-gray-100';
+      case 'draft': return 'bg-gray-100 text-gray-700';
+      case 'running': return 'bg-green-100 text-green-700';
+      case 'completed': return 'bg-blue-100 text-blue-700';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
-  // タイプの色を取得
-  const getTypeColor = (type) => {
-    switch (type) {
-      case 'conversion': return 'text-purple-600 bg-purple-100';
-      case 'email': return 'text-blue-600 bg-blue-100';
-      case 'ui': return 'text-green-600 bg-green-100';
-      case 'content': return 'text-orange-600 bg-orange-100';
-      default: return 'text-gray-600 bg-gray-100';
-    }
-  };
-
-  // 改善率のアイコンを取得
   const getImprovementIcon = (improvement) => {
     if (improvement > 0) return <ArrowUp className="w-4 h-4 text-green-500" />;
     if (improvement < 0) return <ArrowDown className="w-4 h-4 text-red-500" />;
     return <Minus className="w-4 h-4 text-gray-500" />;
   };
 
+  if (loading) {
+    return <AdminLoadingState message="A/Bテストデータを読み込み中..." />;
+  }
+
   return (
-    <div className="space-y-6">
-      {/* ヘッダー */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">A/Bテスト管理</h1>
-          <p className="text-gray-600">データドリブンな意思決定のためのA/Bテスト管理</p>
-        </div>
-        <div className="flex space-x-2">
-          <button className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
-            <Download className="w-5 h-5" />
-            <span>エクスポート</span>
-          </button>
-          <button 
-            onClick={() => setShowCreateModal(true)}
-            className="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg flex items-center space-x-2"
-          >
-            <Plus className="w-5 h-5" />
-            <span>新規テスト</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 統計カード */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <FlaskConical className="w-8 h-8 text-blue-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">総テスト数</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <Play className="w-8 h-8 text-green-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">実行中</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.running}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <CheckCircle className="w-8 h-8 text-blue-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">完了</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.completed}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <Target className="w-8 h-8 text-purple-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">成功率</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.successRate.toFixed(1)}%</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-lg shadow">
-          <div className="flex items-center">
-            <TrendingUp className="w-8 h-8 text-orange-500" />
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">平均改善率</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.avgImprovement.toFixed(1)}%</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* フィルターと検索 */}
-      <div className="bg-white p-6 rounded-lg shadow">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="A/Bテストを検索..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-          <div>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+    <AdminPageContainer>
+      <AdminPageHeader
+        title="A/Bテスト管理"
+        description="データドリブンな意思決定のためのA/Bテスト管理"
+        icon={FlaskConical}
+        actions={
+          <>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
+              data-testid="button-refresh"
             >
-              {statusOptions.map(status => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <button className="w-full bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg flex items-center justify-center space-x-2">
-              <Filter className="w-5 h-5" />
-              <span>詳細フィルター</span>
-            </button>
-          </div>
-        </div>
+              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span className="font-medium">更新</span>
+            </motion.button>
+            
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
+              data-testid="button-export"
+            >
+              <Download className="w-4 h-4" />
+              <span className="font-medium">エクスポート</span>
+            </motion.button>
+            
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-pink-500 to-pink-600 rounded-xl text-white hover:from-pink-600 hover:to-pink-700 transition-all shadow-md hover:shadow-lg"
+              data-testid="button-new-test"
+            >
+              <Plus className="w-4 h-4" />
+              <span className="font-medium">新規テスト</span>
+            </motion.button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+        <AdminStatsCard
+          title="総テスト数"
+          value={<AnimatedNumber value={stats.total} />}
+          icon={FlaskConical}
+          color="blue"
+        />
+        <AdminStatsCard
+          title="実行中"
+          value={<AnimatedNumber value={stats.running} />}
+          icon={Play}
+          color="green"
+        />
+        <AdminStatsCard
+          title="完了"
+          value={<AnimatedNumber value={stats.completed} />}
+          icon={CheckCircle}
+          color="pink"
+        />
+        <AdminStatsCard
+          title="成功率"
+          value={`${stats.successRate.toFixed(1)}%`}
+          icon={Target}
+          color="purple"
+        />
+        <AdminStatsCard
+          title="平均改善率"
+          value={`${stats.avgImprovement.toFixed(1)}%`}
+          icon={TrendingUp}
+          color="orange"
+        />
       </div>
 
-      {/* A/Bテスト一覧 */}
+      <AdminContentCard title="検索とフィルター">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <input
+              type="text"
+              placeholder="A/Bテストを検索..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+              data-testid="input-search"
+            />
+          </div>
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+            data-testid="select-status"
+          >
+            {statusOptions.map(status => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </AdminContentCard>
+
       <div className="space-y-4">
-        {filteredTests.map(test => (
-          <div key={test.id} className="bg-white rounded-lg shadow p-6">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{test.name}</h3>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(test.status)}`}>
-                    {test.status}
-                  </span>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(test.type)}`}>
-                    {test.type}
-                  </span>
-                  {test.winner && (
-                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">
-                      勝者: {test.winner}
-                    </span>
-                  )}
-                </div>
-                
-                <p className="text-gray-600 mb-4">{test.description}</p>
-                
-                <div className="mb-4">
-                  <h4 className="text-sm font-medium text-gray-700 mb-2">仮説</h4>
-                  <p className="text-sm text-gray-600 italic">"{test.hypothesis}"</p>
+        {filteredTests.map((test, index) => (
+          <motion.div
+            key={test.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: index * 0.1 }}
+          >
+            <AdminContentCard>
+              <div className="space-y-6">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900">{test.name}</h3>
+                      <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(test.status)}`}>
+                        {test.status}
+                      </span>
+                      {test.winner && (
+                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">
+                          勝者: {test.winner}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-gray-600 mb-3">{test.description}</p>
+                    <div className="bg-gradient-to-br from-pink-50 to-purple-50 p-4 rounded-xl">
+                      <p className="text-sm font-medium text-gray-700 mb-1">仮説</p>
+                      <p className="text-sm text-gray-600 italic">"{test.hypothesis}"</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2 ml-4">
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      data-testid={`button-view-${test.id}`}
+                    >
+                      <Eye className="w-5 h-5" />
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                      data-testid={`button-edit-${test.id}`}
+                    >
+                      <Edit3 className="w-5 h-5" />
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      data-testid={`button-delete-${test.id}`}
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </motion.button>
+                  </div>
                 </div>
 
-                {/* バリアント結果 */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {test.variants.map(variant => (
-                    <div key={variant.id} className="bg-gray-50 p-4 rounded-lg">
-                      <div className="flex items-center justify-between mb-2">
+                    <motion.div
+                      key={variant.id}
+                      whileHover={{ y: -4 }}
+                      className={`p-4 rounded-xl ${
+                        test.winner === variant.id 
+                          ? 'bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-300' 
+                          : 'bg-gradient-to-br from-gray-50 to-gray-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-3">
                         <h5 className="font-medium text-gray-900">{variant.name}</h5>
                         {test.winner === variant.id && (
                           <CheckCircle className="w-5 h-5 text-green-500" />
                         )}
                       </div>
-                      <p className="text-sm text-gray-600 mb-3">{variant.description}</p>
-                      <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <span className="text-gray-500">訪問者:</span>
-                          <span className="font-medium ml-1">{variant.visitors.toLocaleString()}</span>
+                          <p className="text-gray-500">訪問者</p>
+                          <p className="font-semibold text-gray-900">{variant.visitors.toLocaleString()}</p>
                         </div>
                         <div>
-                          <span className="text-gray-500">コンバージョン:</span>
-                          <span className="font-medium ml-1">{variant.conversions.toLocaleString()}</span>
+                          <p className="text-gray-500">コンバージョン</p>
+                          <p className="font-semibold text-gray-900">{variant.conversions.toLocaleString()}</p>
                         </div>
                         <div>
-                          <span className="text-gray-500">コンバージョン率:</span>
-                          <span className="font-medium ml-1">{variant.conversionRate.toFixed(2)}%</span>
+                          <p className="text-gray-500">コンバージョン率</p>
+                          <p className="font-semibold text-gray-900">{variant.conversionRate.toFixed(2)}%</p>
                         </div>
                         <div>
-                          <span className="text-gray-500">収益:</span>
-                          <span className="font-medium ml-1">¥{variant.revenue.toLocaleString()}</span>
+                          <p className="text-gray-500">収益</p>
+                          <p className="font-semibold text-gray-900">¥{variant.revenue.toLocaleString()}</p>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
 
-                {/* 統計情報 */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                  <div className="text-center">
-                    <p className="text-sm text-gray-500">信頼度</p>
-                    <p className="text-lg font-bold text-gray-900">{test.confidence.toFixed(1)}%</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl">
+                    <p className="text-sm text-gray-600 mb-1">信頼度</p>
+                    <p className="text-2xl font-bold text-gray-900">{test.confidence.toFixed(1)}%</p>
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-500">統計的有意性</p>
-                    <p className="text-lg font-bold text-gray-900">{test.significance}%</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-500">改善率</p>
-                    <div className="flex items-center justify-center space-x-1">
+                  <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl">
+                    <p className="text-sm text-gray-600 mb-1">改善率</p>
+                    <div className="flex items-center justify-center space-x-2">
                       {getImprovementIcon(test.improvement)}
-                      <span className="text-lg font-bold text-gray-900">{test.improvement.toFixed(1)}%</span>
+                      <span className="text-2xl font-bold text-gray-900">{test.improvement.toFixed(1)}%</span>
                     </div>
                   </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-500">期間</p>
-                    <p className="text-lg font-bold text-gray-900">
-                      {test.startDate && test.endDate ? 
-                        Math.ceil((test.endDate - test.startDate) / (1000 * 60 * 60 * 24)) : 0}日
-                    </p>
+                  <div className="text-center p-4 bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl">
+                    <p className="text-sm text-gray-600 mb-1">ステータス</p>
+                    <p className="text-2xl font-bold text-gray-900">{test.status === 'running' ? '実行中' : test.status === 'completed' ? '完了' : '下書き'}</p>
                   </div>
                 </div>
-
-                {/* アクションボタン */}
-                <div className="flex items-center space-x-2">
-                  {test.status === 'draft' && (
-                    <button
-                      onClick={() => startTest(test.id)}
-                      className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm flex items-center space-x-1"
-                    >
-                      <Play className="w-4 h-4" />
-                      <span>開始</span>
-                    </button>
-                  )}
-                  {test.status === 'running' && (
-                    <button
-                      onClick={() => stopTest(test.id)}
-                      className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm flex items-center space-x-1"
-                    >
-                      <Pause className="w-4 h-4" />
-                      <span>停止</span>
-                    </button>
-                  )}
-                  <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm flex items-center space-x-1">
-                    <BarChart3 className="w-4 h-4" />
-                    <span>詳細</span>
-                  </button>
-                </div>
               </div>
-
-              <div className="flex items-center space-x-2 ml-4">
-                <button
-                  onClick={() => setSelectedTest(test)}
-                  className="text-blue-600 hover:text-blue-900"
-                >
-                  <Eye className="w-5 h-5" />
-                </button>
-                <button className="text-green-600 hover:text-green-900">
-                  <Edit3 className="w-5 h-5" />
-                </button>
-                <button className="text-red-600 hover:text-red-900">
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </div>
+            </AdminContentCard>
+          </motion.div>
         ))}
       </div>
-
-      {/* 新規A/Bテスト作成モーダル */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">新規A/Bテスト作成</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  テスト名
-                </label>
-                <input
-                  type="text"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                  placeholder="A/Bテストの名前を入力"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  説明
-                </label>
-                <textarea
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                  rows="3"
-                  placeholder="テストの説明を入力"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  仮説
-                </label>
-                <textarea
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                  rows="2"
-                  placeholder="テストの仮説を入力"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    タイプ
-                  </label>
-                  <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
-                    <option value="conversion">コンバージョン</option>
-                    <option value="email">メール</option>
-                    <option value="ui">UI</option>
-                    <option value="content">コンテンツ</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    期間（日）
-                  </label>
-                  <input
-                    type="number"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                    placeholder="30"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <button
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                >
-                  キャンセル
-                </button>
-                <button
-                  onClick={() => createTest({ name: '新規A/Bテスト', description: '説明', hypothesis: '仮説', type: 'conversion' })}
-                  className="px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600"
-                >
-                  作成
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    </AdminPageContainer>
   );
 };
 
