@@ -1094,54 +1094,6 @@ const SocialFeedScreen = () => {
               >
                 {posts[currentPostIndex]?.description || '説明'}
               </motion.div>
-
-              {/* More Button */}
-              <motion.button 
-                className="text-white text-xs mb-2 flex items-center text-left"
-                whileTap={{ scale: 0.95 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-              >
-                もっと見る
-                <motion.div
-                  animate={{ y: [0, 2, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                >
-                  <ChevronDown size={14} className="ml-0.5" strokeWidth={2} />
-                </motion.div>
-              </motion.button>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 mb-2" data-testid="video-tags">
-                {posts[currentPostIndex]?.tags?.map((tag, index) => (
-                  <motion.span 
-                    key={index} 
-                    className="bg-gray-600/70 text-white text-[11px] px-2.5 py-1 rounded font-medium"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.6 + index * 0.1, duration: 0.3 }}
-                    whileHover={{ scale: 1.05, backgroundColor: "rgba(75, 85, 99, 0.9)" }}
-                    data-testid={`tag-${tag}`}
-                  >
-                    {tag}
-                  </motion.span>
-                ))}
-              </div>
-
-              {/* Progress Info */}
-              <motion.div 
-                className="flex items-center space-x-2 text-white/70 text-[10px] font-medium text-left"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8, duration: 0.4 }}
-                data-testid="video-info"
-              >
-                <span className="bg-gray-600/60 px-1.5 py-0.5 rounded" data-testid="video-type">サンプル</span>
-                <span data-testid="video-duration">0:00 / 0:15</span>
-                <span data-testid="post-time-ago">{getTimeAgo(posts[currentPostIndex]?.createdAt)}</span>
-                <span data-testid="post-expiration">{getExpirationDate(posts[currentPostIndex]?.createdAt)}</span>
-              </motion.div>
             </motion.div>
           </motion.div>
         )}
