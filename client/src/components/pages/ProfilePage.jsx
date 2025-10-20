@@ -23,12 +23,13 @@ import {
     Copy,
     ExternalLink,
     Sparkles,
-    X
+    X,
+    Trash2
 } from 'lucide-react';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
-import { doc, getDoc, collection, query, where, getDocs, updateDoc, increment, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs, updateDoc, increment, arrayUnion, arrayRemove, deleteDoc } from 'firebase/firestore';
 
 // Initialize Stripe
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
@@ -515,6 +516,27 @@ const ProfilePage = () => {
         }
     };
 
+    const handleDeletePost = async (postId, event) => {
+        event.stopPropagation();
+        
+        if (!window.confirm('この投稿を削除してもよろしいですか？')) {
+            return;
+        }
+
+        try {
+            await deleteDoc(doc(db, 'posts', postId));
+            
+            // Update local state
+            setUserPosts(prev => prev.filter(post => post.id !== postId));
+            setContentData(prev => prev.filter(post => post.id !== postId));
+            
+            alert('投稿を削除しました');
+        } catch (error) {
+            console.error('投稿削除エラー:', error);
+            alert('投稿の削除に失敗しました');
+        }
+    };
+
     // Calculate total price with tax and platform fee
     const calculateTotalPrice = (basePrice) => {
         const priceMatch = basePrice.match(/\d+/);
@@ -837,6 +859,17 @@ const ProfilePage = () => {
                                         <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-bold">
                                             {content.duration}
                                         </div>
+                                    )}
+                                    {isOwnProfile && (
+                                        <motion.button
+                                            whileHover={{ scale: 1.1 }}
+                                            whileTap={{ scale: 0.9 }}
+                                            onClick={(e) => handleDeletePost(content.id, e)}
+                                            className="absolute top-2 left-2 bg-red-500/90 hover:bg-red-600 text-white p-2 rounded-full shadow-lg z-10"
+                                            data-testid={`button-delete-${content.id}`}
+                                        >
+                                            <Trash2 className="w-3 h-3" />
+                                        </motion.button>
                                     )}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end p-2">
                                         <div className="flex items-center space-x-3 text-white text-xs">
