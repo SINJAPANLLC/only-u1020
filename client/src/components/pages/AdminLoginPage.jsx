@@ -27,19 +27,38 @@ const AdminLoginPage = () => {
         setIsLoading(true);
         setError('');
 
-        // 認証情報の確認
-        setTimeout(() => {
-            if (formData.id === 'info@sinjapan.jp' && formData.password === 'Kazuya8008') {
-                // 認証成功
-                localStorage.setItem('adminAuth', 'true');
-                localStorage.setItem('adminLoginTime', new Date().toISOString());
+        try {
+            // Call backend API for authentication
+            const response = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: formData.id,
+                    password: formData.password
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // Store session token in sessionStorage (more secure than localStorage)
+                sessionStorage.setItem('adminToken', data.sessionToken);
+                sessionStorage.setItem('adminEmail', data.email);
+                sessionStorage.setItem('adminLoginTime', new Date().toISOString());
+                
+                // Navigate to admin dashboard
                 navigate('/admin');
             } else {
-                // 認証失敗
-                setError('IDまたはパスワードが正しくありません');
-                setIsLoading(false);
+                setError(data.error || 'IDまたはパスワードが正しくありません');
             }
-        }, 1000);
+        } catch (error) {
+            console.error('Login error:', error);
+            setError('ログイン中にエラーが発生しました');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (

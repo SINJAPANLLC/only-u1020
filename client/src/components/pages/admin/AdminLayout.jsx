@@ -11,28 +11,56 @@ export default function AdminLayout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // 認証状態をチェック
-    const checkAuth = () => {
-      const adminAuth = localStorage.getItem('adminAuth');
-      const loginTime = localStorage.getItem('adminLoginTime');
+    // 認証状態をバックエンドAPIで検証
+    const checkAuth = async () => {
+      const adminToken = sessionStorage.getItem('adminToken');
+      const loginTime = sessionStorage.getItem('adminLoginTime');
       
-      if (adminAuth === 'true' && loginTime) {
-        // ログイン時間から24時間以内かチェック
-        const loginDate = new Date(loginTime);
-        const now = new Date();
-        const diffInHours = (now - loginDate) / (1000 * 60 * 60);
-        
-        if (diffInHours < 24) {
+      if (!adminToken || !loginTime) {
+        navigate('/admin/login');
+        setIsLoading(false);
+        return;
+      }
+
+      // セッション期限チェック (24時間)
+      const loginDate = new Date(loginTime);
+      const now = new Date();
+      const diffInHours = (now - loginDate) / (1000 * 60 * 60);
+      
+      if (diffInHours >= 24) {
+        // セッション期限切れ
+        sessionStorage.removeItem('adminToken');
+        sessionStorage.removeItem('adminEmail');
+        sessionStorage.removeItem('adminLoginTime');
+        navigate('/admin/login');
+        setIsLoading(false);
+        return;
+      }
+
+      // バックエンドでトークンを検証
+      try {
+        const response = await fetch('/api/admin/verify', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${adminToken}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response.ok) {
           setIsAuthenticated(true);
         } else {
-          // 24時間経過した場合は認証を無効化
-          localStorage.removeItem('adminAuth');
-          localStorage.removeItem('adminLoginTime');
+          // 認証失敗
+          sessionStorage.removeItem('adminToken');
+          sessionStorage.removeItem('adminEmail');
+          sessionStorage.removeItem('adminLoginTime');
           navigate('/admin/login');
         }
-      } else {
+      } catch (error) {
+        console.error('Authentication verification error:', error);
         navigate('/admin/login');
       }
+      
       setIsLoading(false);
     };
 
@@ -41,17 +69,18 @@ export default function AdminLayout() {
 
   // ログアウト機能
   const handleLogout = () => {
-    localStorage.removeItem('adminAuth');
-    localStorage.removeItem('adminLoginTime');
+    sessionStorage.removeItem('adminToken');
+    sessionStorage.removeItem('adminEmail');
+    sessionStorage.removeItem('adminLoginTime');
     navigate('/admin/login');
   };
 
   if (isLoading) {
     return (
-      <div className="flex h-screen bg-gray-100 items-center justify-center">
+      <div className="flex h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">認証中...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-pink-500 mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">認証中...</p>
         </div>
       </div>
     );

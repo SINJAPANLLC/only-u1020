@@ -528,9 +528,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin authentication endpoint
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password are required" });
+      }
+
+      // Verify admin credentials (environment variables for security)
+      const adminEmail = process.env.ADMIN_EMAIL || "info@sinjapan.jp";
+      const adminPassword = process.env.ADMIN_PASSWORD || "Kazuya8008";
+
+      if (email === adminEmail && password === adminPassword) {
+        // Generate a session token (simple implementation)
+        const sessionToken = Buffer.from(`${email}:${Date.now()}`).toString('base64');
+        
+        res.json({
+          success: true,
+          sessionToken,
+          email,
+          expiresIn: 24 * 60 * 60 * 1000 // 24 hours in milliseconds
+        });
+      } else {
+        res.status(401).json({ error: "Invalid credentials" });
+      }
+    } catch (error: any) {
+      console.error("Error during admin login:", error);
+      res.status(500).json({ error: "Login error: " + error.message });
+    }
+  });
+
+  // Admin authentication middleware
+  async function verifyAdminToken(req: any, res: any, next: any) {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: "Missing authorization header" });
+      }
+
+      const token = authHeader.substring(7);
+      const decoded = Buffer.from(token, 'base64').toString('utf-8');
+      const [email, timestamp] = decoded.split(':');
+      
+      // Verify email matches admin email
+      const adminEmail = process.env.ADMIN_EMAIL || "info@sinjapan.jp";
+      if (email !== adminEmail) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Check if token is still valid (24 hours)
+      const tokenAge = Date.now() - parseInt(timestamp);
+      if (tokenAge > 24 * 60 * 60 * 1000) {
+        return res.status(401).json({ error: "Session expired" });
+      }
+
+      // Attach admin email to request object
+      (req as any).adminEmail = email;
+      next();
+    } catch (error) {
+      return res.status(401).json({ error: "Invalid session token" });
+    }
+  }
+
+  // Verify admin session endpoint
+  app.get("/api/admin/verify", verifyAdminToken, (req: any, res) => {
+    res.json({ success: true, email: req.adminEmail });
+  });
+
   // TEMPORARY: Admin endpoint to create user account
-  // TODO: Remove this endpoint and add proper authentication
-  app.post("/api/admin/create-user", async (req, res) => {
+  // Protected by admin authentication
+  app.post("/api/admin/create-user", verifyAdminToken, async (req, res) => {
     try {
       const { email, password, displayName } = req.body;
       
