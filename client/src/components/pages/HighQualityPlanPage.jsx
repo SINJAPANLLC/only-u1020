@@ -120,17 +120,21 @@ const HighQualityPlanPage = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [isLoadingPayment, setIsLoadingPayment] = useState(false);
   
-  const basePrice = 980;
-  const taxRate = 0.10;
-  const priceExcludingTax = Math.floor(basePrice / (1 + taxRate));
-  const tax = basePrice - priceExcludingTax;
-  const totalAmount = basePrice;
+  // Creator's set price (base amount)
+  const creatorPrice = 1000; // クリエイターが設定した金額
+  const consumptionTaxRate = 0.10; // 消費税10%
+  const purchaseFeeRate = 0.10; // 購入手数料10%
+  
+  // Calculate fees
+  const consumptionTax = Math.floor(creatorPrice * consumptionTaxRate);
+  const purchaseFee = Math.floor(creatorPrice * purchaseFeeRate);
+  const totalAmount = creatorPrice + consumptionTax + purchaseFee;
 
   const plans = [
     {
       id: 'monthly',
       name: '月額プラン',
-      price: 980,
+      price: creatorPrice, // クリエイター設定金額を表示
       originalPrice: null,
       discount: null,
       features: [
@@ -314,9 +318,10 @@ const HighQualityPlanPage = () => {
             <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl p-6 w-full max-w-md" data-testid="container-payment-details">
               <h3 className="text-xl font-bold text-gray-900 mb-4">お支払い詳細</h3>
               <div className="space-y-3 mb-6">
-                <div className="flex justify-between"><span className="text-gray-600">月額料金（税抜）</span><span className="font-bold">{formatCurrency(priceExcludingTax)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-600">消費税（10%）</span><span className="font-bold">{formatCurrency(tax)}</span></div>
-                <div className="border-t-2 border-pink-100 pt-3 flex justify-between"><span className="text-lg font-bold">合計（税込）</span><span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid="text-total-amount">{formatCurrency(totalAmount)}</span></div>
+                <div className="flex justify-between"><span className="text-gray-600">プラン料金</span><span className="font-bold">{formatCurrency(creatorPrice)}</span></div>
+                <div className="flex justify-between"><span className="text-gray-600">消費税（10%）</span><span className="font-bold">{formatCurrency(consumptionTax)}</span></div>
+                <div className="flex justify-between"><span className="text-gray-600">購入手数料（10%）</span><span className="font-bold">{formatCurrency(purchaseFee)}</span></div>
+                <div className="border-t-2 border-pink-100 pt-3 flex justify-between"><span className="text-lg font-bold">お支払い合計</span><span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent" data-testid="text-total-amount">{formatCurrency(totalAmount)}</span></div>
               </div>
               <motion.button 
                 whileHover={{ scale: 1.02 }} 
