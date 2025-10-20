@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Eye, EyeOff, Shield } from 'lucide-react';
+import { Lock, Eye, EyeOff, Shield, Sparkles, Crown } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const AdminLoginPage = () => {
     const navigate = useNavigate();
@@ -18,7 +19,7 @@ const AdminLoginPage = () => {
             ...prev,
             [name]: value
         }));
-        setError(''); // エラーをクリア
+        setError('');
     };
 
     const handleSubmit = async (e) => {
@@ -27,128 +28,236 @@ const AdminLoginPage = () => {
         setError('');
 
         // 認証情報の確認
-        if (formData.id === 'info@sinjapan.jp' && formData.password === 'Kazuya8008') {
-            // 認証成功
-            localStorage.setItem('adminAuth', 'true');
-            localStorage.setItem('adminLoginTime', new Date().toISOString());
-            navigate('/admin');
-        } else {
-            // 認証失敗
-            setError('IDまたはパスワードが正しくありません');
-        }
-        
-        setIsLoading(false);
+        setTimeout(() => {
+            if (formData.id === 'info@sinjapan.jp' && formData.password === 'Kazuya8008') {
+                // 認証成功
+                localStorage.setItem('adminAuth', 'true');
+                localStorage.setItem('adminLoginTime', new Date().toISOString());
+                navigate('/admin');
+            } else {
+                // 認証失敗
+                setError('IDまたはパスワードが正しくありません');
+                setIsLoading(false);
+            }
+        }, 1000);
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-pink-50 to-purple-50 flex items-center justify-center p-4">
-            <div className="max-w-md w-full">
+        <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4 relative overflow-hidden">
+            {/* Decorative background elements */}
+            <motion.div
+                animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.3, 0.5, 0.3]
+                }}
+                transition={{ 
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                }}
+                className="absolute top-0 right-0 w-96 h-96 bg-pink-300/30 rounded-full blur-3xl"
+            />
+            <motion.div
+                animate={{ 
+                    scale: [1, 1.3, 1],
+                    opacity: [0.2, 0.4, 0.2]
+                }}
+                transition={{ 
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 0.5
+                }}
+                className="absolute bottom-0 left-0 w-96 h-96 bg-purple-300/30 rounded-full blur-3xl"
+            />
+
+            {/* Floating sparkles */}
+            <motion.div
+                animate={{ 
+                    y: [0, -20, 0],
+                    rotate: [0, 180, 360]
+                }}
+                transition={{ 
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                }}
+                className="absolute top-20 right-20 text-pink-400/40"
+            >
+                <Sparkles className="w-10 h-10" />
+            </motion.div>
+            <motion.div
+                animate={{ 
+                    y: [0, -15, 0],
+                    rotate: [0, -180, -360]
+                }}
+                transition={{ 
+                    duration: 5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 1
+                }}
+                className="absolute bottom-32 left-10 text-pink-300/40"
+            >
+                <Crown className="w-8 h-8" />
+            </motion.div>
+
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="max-w-md w-full relative z-10"
+            >
                 {/* ロゴとタイトル */}
                 <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-pink-500 rounded-full mb-4">
-                        <Shield className="w-8 h-8 text-white" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-2">管理画面ログイン</h1>
-                    <p className="text-gray-600">Only-U 管理パネル</p>
+                    <motion.div
+                        animate={{ 
+                            rotate: [0, 10, -10, 0],
+                            y: [0, -5, 0]
+                        }}
+                        transition={{ 
+                            duration: 4,
+                            repeat: Infinity,
+                            ease: "easeInOut"
+                        }}
+                        className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-pink-500 to-pink-600 rounded-full mb-4 shadow-2xl"
+                    >
+                        <Shield className="w-10 h-10 text-white" />
+                    </motion.div>
+                    <motion.h1 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.2 }}
+                        className="text-3xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent mb-2"
+                    >
+                        管理画面ログイン
+                    </motion.h1>
+                    <motion.p 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.3 }}
+                        className="text-gray-600"
+                    >
+                        Only-U 管理パネル
+                    </motion.p>
                 </div>
 
                 {/* ログインフォーム */}
-                <div className="bg-white rounded-2xl shadow-xl p-8">
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.4 }}
+                    className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border-2 border-pink-100"
+                >
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* ID入力 */}
                         <div>
-                            <label htmlFor="id" className="block text-sm font-medium text-gray-700 mb-2">
+                            <label htmlFor="id" className="block text-sm font-semibold text-gray-700 mb-2">
                                 管理者ID
                             </label>
                             <div className="relative">
-                                <input
+                                <motion.input
+                                    whileFocus={{ scale: 1.01 }}
                                     type="email"
                                     id="id"
                                     name="id"
                                     value={formData.id}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200"
+                                    className="w-full px-4 py-3.5 pl-12 border-2 border-pink-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white"
                                     placeholder="info@sinjapan.jp"
                                     required
+                                    data-testid="input-admin-id"
                                 />
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Lock className="w-5 h-5 text-gray-400" />
+                                    <Lock className="w-5 h-5 text-pink-400" />
                                 </div>
                             </div>
                         </div>
 
                         {/* パスワード入力 */}
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                            <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
                                 パスワード
                             </label>
                             <div className="relative">
-                                <input
+                                <motion.input
+                                    whileFocus={{ scale: 1.01 }}
                                     type={showPassword ? 'text' : 'password'}
                                     id="password"
                                     name="password"
                                     value={formData.password}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-3 pl-12 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200"
+                                    className="w-full px-4 py-3.5 pl-12 pr-12 border-2 border-pink-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-200 bg-white"
                                     placeholder="パスワードを入力"
                                     required
+                                    data-testid="input-admin-password"
                                 />
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Lock className="w-5 h-5 text-gray-400" />
+                                    <Lock className="w-5 h-5 text-pink-400" />
                                 </div>
-                                <button
+                                <motion.button
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.9 }}
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                                    data-testid="button-toggle-password"
                                 >
                                     {showPassword ? (
-                                        <EyeOff className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                                        <EyeOff className="w-5 h-5 text-gray-400 hover:text-pink-500 transition-colors" />
                                     ) : (
-                                        <Eye className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                                        <Eye className="w-5 h-5 text-gray-400 hover:text-pink-500 transition-colors" />
                                     )}
-                                </button>
+                                </motion.button>
                             </div>
                         </div>
 
                         {/* エラーメッセージ */}
                         {error && (
-                            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                                <p className="text-red-600 text-sm">{error}</p>
-                            </div>
+                            <motion.div
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="bg-red-50 border-2 border-red-200 rounded-xl p-3"
+                            >
+                                <p className="text-red-600 text-sm font-medium">{error}</p>
+                            </motion.div>
                         )}
 
                         {/* ログインボタン */}
-                        <button
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
                             type="submit"
                             disabled={isLoading}
-                            className="w-full bg-pink-500 hover:bg-pink-600 disabled:bg-pink-300 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 flex items-center justify-center"
+                            className="w-full bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 disabled:from-pink-300 disabled:to-pink-400 text-white font-bold py-3.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center shadow-lg hover:shadow-xl"
+                            data-testid="button-admin-login"
                         >
                             {isLoading ? (
                                 <>
-                                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                                    認証中...
+                                    <motion.div
+                                        animate={{ rotate: 360 }}
+                                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                        className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
+                                    />
+                                    ログイン中...
                                 </>
                             ) : (
-                                'ログイン'
+                                <>
+                                    <Shield className="w-5 h-5 mr-2" />
+                                    ログイン
+                                </>
                             )}
-                        </button>
+                        </motion.button>
                     </form>
 
-                    {/* セキュリティ注意事項 */}
-                    <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                        <p className="text-yellow-800 text-xs text-center">
-                            ⚠️ このページは管理者専用です。不正なアクセスは禁止されています。
+                    {/* フッター */}
+                    <div className="mt-6 text-center">
+                        <p className="text-xs text-gray-500">
+                            © 2025 合同会社SIN JAPAN KANAGAWA
                         </p>
                     </div>
-                </div>
-
-                {/* フッター */}
-                <div className="text-center mt-8">
-                    <p className="text-gray-500 text-sm">
-                        © 2025 Lord tech - Only-U Admin Panel
-                    </p>
-                </div>
-            </div>
+                </motion.div>
+            </motion.div>
         </div>
     );
 };
