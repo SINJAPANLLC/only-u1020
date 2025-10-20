@@ -151,3 +151,10 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Calculate total revenue, total subscribers, and new subscribers
     - Loading state and empty state handling
     - Proper cleanup of onSnapshot listener
+*   **Account Settings Pages Firestore Integration**:
+    - **FollowListPage**: Firestore integration with batched queries (where('__name__', 'in', chunk)) to avoid N+1 problem, error handling, confirmation dialogs for unfollow
+    - **BlockedUsersPage**: Firestore integration with blockedUsers collection, onSnapshot for real-time updates, error handling with UI error messages, confirmation dialogs for unblock/remove
+    - **PersonalInfoPage**: Firestore integration with enhanced validation (display name required, date validation, empty string prevention), only updates non-empty fields to prevent data loss
+    - **PhoneVerificationPage & EmailVerificationPage**: Basic UI implemented with step-by-step flow (phone/email input, code verification, success state), Firebase Auth integration pending as future enhancement
+    - All pages include loading states, empty states, and comprehensive error handling with user-friendly Japanese error messages
+    - All pages use pink gradient design consistent with the platform's UI/UX guidelines

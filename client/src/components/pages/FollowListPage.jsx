@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
@@ -11,63 +11,112 @@ import {
   Star
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { doc, getDoc, updateDoc, arrayRemove, collection, query, where, getDocs } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const FollowListPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-  
-  const [followList] = useState([
-    {
-      id: 1,
-      name: 'あやか',
-      username: '@ayaka_creator',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
-      followers: 12500,
-      isVerified: true,
-      isFollowing: true,
-      followedAt: '2024-01-15',
-      lastActive: '2時間前',
-      bio: '毎日楽しい配信をお届けします♪',
-      tags: ['コスプレ', 'ゲーム', 'アニメ']
-    },
-    {
-      id: 2,
-      name: 'みく',
-      username: '@miku_chan',
-      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
-      followers: 8900,
-      isVerified: false,
-      isFollowing: true,
-      followedAt: '2024-01-10',
-      lastActive: '1日前',
-      bio: 'アートと音楽が好きです',
-      tags: ['アート', '音楽', 'ライブ']
-    },
-    {
-      id: 3,
-      name: 'さくら',
-      username: '@sakura_official',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
-      followers: 25600,
-      isVerified: true,
-      isFollowing: true,
-      followedAt: '2024-01-05',
-      lastActive: '30分前',
-      bio: 'ファッションと美容の情報を発信中',
-      tags: ['ファッション', '美容', 'ライフスタイル']
-    }
-  ]);
+  const [followList, setFollowList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleUnfollow = (userId) => {
-    console.log('Unfollow user:', userId);
-    alert('フォローを解除しました');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchFollowingUsers = async () => {
+      try {
+        setError('');
+        const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          const followingIds = userData.following || [];
+
+          if (followingIds.length === 0) {
+            setFollowList([]);
+            setLoading(false);
+            return;
+          }
+
+          const followingUsers = [];
+          const chunkSize = 10;
+          
+          for (let i = 0; i < followingIds.length; i += chunkSize) {
+            const chunk = followingIds.slice(i, i + chunkSize);
+            const usersQuery = query(
+              collection(db, 'users'),
+              where('__name__', 'in', chunk)
+            );
+            const querySnapshot = await getDocs(usersQuery);
+            
+            querySnapshot.forEach(doc => {
+              followingUsers.push({
+                id: doc.id,
+                ...doc.data()
+              });
+            });
+          }
+
+          setFollowList(followingUsers);
+        }
+        setLoading(false);
+      } catch (error) {
+        console.error('フォローリスト取得エラー:', error);
+        setError('フォローリストの取得に失敗しました。もう一度お試しください。');
+        setLoading(false);
+      }
+    };
+
+    fetchFollowingUsers();
+  }, [currentUser]);
+
+  const handleUnfollow = async (userId) => {
+    if (!currentUser) return;
+
+    if (!confirm('このユーザーのフォローを解除しますか？')) {
+      return;
+    }
+
+    try {
+      await updateDoc(doc(db, 'users', currentUser.uid), {
+        following: arrayRemove(userId)
+      });
+
+      await updateDoc(doc(db, 'users', userId), {
+        followers: arrayRemove(currentUser.uid)
+      });
+
+      setFollowList(prev => prev.filter(user => user.id !== userId));
+      alert('フォローを解除しました');
+    } catch (error) {
+      console.error('フォロー解除エラー:', error);
+      alert('フォロー解除に失敗しました。もう一度お試しください。');
+    }
   };
 
-  const filteredList = followList.filter(user => 
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.username.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredList = followList.filter(user => {
+    const displayName = (user.displayName || user.name || '').toLowerCase();
+    const username = (user.username || '').toLowerCase();
+    const query = searchQuery.toLowerCase();
+    return displayName.includes(query) || username.includes(query);
+  });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+        <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
+          <Users className="w-12 h-12 text-pink-500" />
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 pb-20">
@@ -123,6 +172,20 @@ const FollowListPage = () => {
           </div>
         </motion.div>
 
+        {/* Error Message */}
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-red-50 border-2 border-red-200 rounded-2xl p-4 flex items-center space-x-3"
+          >
+            <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 0.5, repeat: 3 }}>
+              <Star className="w-6 h-6 text-red-500" />
+            </motion.div>
+            <p className="text-red-700 font-semibold">{error}</p>
+          </motion.div>
+        )}
+
         {/* Follow List */}
         <AnimatePresence>
           {filteredList.length > 0 ? (
@@ -152,8 +215,8 @@ const FollowListPage = () => {
                         className="relative"
                       >
                         <img
-                          src={user.avatar}
-                          alt={user.name}
+                          src={user.photoURL || user.avatar || 'https://via.placeholder.com/100'}
+                          alt={user.displayName || user.name || 'User'}
                           className="w-16 h-16 rounded-full object-cover border-2 border-pink-200 shadow-md"
                         />
                         {user.isVerified && (
@@ -174,17 +237,16 @@ const FollowListPage = () => {
                       </motion.div>
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
-                          <h3 className="font-bold text-lg text-gray-900">{user.name}</h3>
+                          <h3 className="font-bold text-lg text-gray-900">{user.displayName || user.name || 'ユーザー'}</h3>
                           {user.isVerified && (
                             <Crown className="w-5 h-5 text-yellow-500 fill-yellow-500" />
                           )}
                         </div>
-                        <p className="text-sm text-gray-500 font-medium">{user.username}</p>
+                        <p className="text-sm text-gray-500 font-medium">{user.username || '@user'}</p>
                         <div className="flex items-center space-x-2 mt-1">
                           <span className="text-sm font-semibold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
-                            {user.followers.toLocaleString()}フォロワー
+                            {(user.followers?.length || 0).toLocaleString()}フォロワー
                           </span>
-                          <span className="text-xs text-gray-400">• {user.lastActive}</span>
                         </div>
                       </div>
                     </div>

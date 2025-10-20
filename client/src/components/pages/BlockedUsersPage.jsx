@@ -22,6 +22,7 @@ const BlockedUsersPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [blockedUsers, setBlockedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!currentUser) {
@@ -34,54 +35,77 @@ const BlockedUsersPage = () => {
       where('blockerId', '==', currentUser.uid)
     );
 
-    const unsubscribe = onSnapshot(blockedQuery, async (snapshot) => {
-      const blockedList = await Promise.all(
-        snapshot.docs.map(async (blockDoc) => {
-          const blockData = blockDoc.data();
-          const userDoc = await getDoc(doc(db, 'users', blockData.blockedUserId));
+    const unsubscribe = onSnapshot(
+      blockedQuery, 
+      async (snapshot) => {
+        try {
+          setError('');
+          const blockedList = await Promise.all(
+            snapshot.docs.map(async (blockDoc) => {
+              const blockData = blockDoc.data();
+              const userDoc = await getDoc(doc(db, 'users', blockData.blockedUserId));
+              
+              if (userDoc.exists()) {
+                const userData = userDoc.data();
+                return {
+                  id: blockDoc.id,
+                  userId: blockData.blockedUserId,
+                  name: userData.displayName || userData.username || '名前なし',
+                  username: '@' + (userData.username || 'unknown'),
+                  avatar: userData.photoURL || 'https://via.placeholder.com/150',
+                  blockedAt: blockData.createdAt?.toDate?.().toLocaleDateString('ja-JP') || '不明',
+                  reason: blockData.reason || 'その他',
+                  lastActivity: '不明',
+                  reportCount: blockData.reportCount || 0
+                };
+              }
+              return null;
+            })
+          );
           
-          if (userDoc.exists()) {
-            const userData = userDoc.data();
-            return {
-              id: blockDoc.id,
-              userId: blockData.blockedUserId,
-              name: userData.displayName || userData.username || '名前なし',
-              username: '@' + (userData.username || 'unknown'),
-              avatar: userData.photoURL || 'https://via.placeholder.com/150',
-              blockedAt: blockData.createdAt?.toDate?.().toLocaleDateString('ja-JP') || '不明',
-              reason: blockData.reason || 'その他',
-              lastActivity: '不明',
-              reportCount: blockData.reportCount || 0
-            };
-          }
-          return null;
-        })
-      );
-      
-      setBlockedUsers(blockedList.filter(item => item !== null));
-      setLoading(false);
-    });
+          setBlockedUsers(blockedList.filter(item => item !== null));
+          setLoading(false);
+        } catch (err) {
+          console.error('ブロックユーザー取得エラー:', err);
+          setError('ブロックユーザーの取得に失敗しました。もう一度お試しください。');
+          setLoading(false);
+        }
+      },
+      (err) => {
+        console.error('Firestore監視エラー:', err);
+        setError('データの監視中にエラーが発生しました。');
+        setLoading(false);
+      }
+    );
 
     return () => unsubscribe();
   }, [currentUser]);
 
   const handleUnblock = async (blockId) => {
+    if (!confirm('このユーザーのブロックを解除しますか？')) {
+      return;
+    }
+
     try {
       await deleteDoc(doc(db, 'blockedUsers', blockId));
       alert('ブロックを解除しました');
     } catch (error) {
       console.error('ブロック解除エラー:', error);
-      alert('ブロック解除に失敗しました');
+      alert('ブロック解除に失敗しました。もう一度お試しください。');
     }
   };
 
   const handleRemoveFromList = async (blockId) => {
+    if (!confirm('このユーザーをリストから削除しますか？')) {
+      return;
+    }
+
     try {
       await deleteDoc(doc(db, 'blockedUsers', blockId));
       alert('リストから削除しました');
     } catch (error) {
       console.error('削除エラー:', error);
-      alert('削除に失敗しました');
+      alert('削除に失敗しました。もう一度お試しください。');
     }
   };
 
@@ -156,6 +180,20 @@ const BlockedUsersPage = () => {
             />
           </div>
         </motion.div>
+
+        {/* Error Message */}
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-red-50 border-2 border-red-200 rounded-2xl p-4 flex items-center space-x-3"
+          >
+            <motion.div animate={{ rotate: [0, 10, -10, 0] }} transition={{ duration: 0.5, repeat: 3 }}>
+              <AlertTriangle className="w-6 h-6 text-red-500" />
+            </motion.div>
+            <p className="text-red-700 font-semibold">{error}</p>
+          </motion.div>
+        )}
 
         {/* Blocked Users List */}
         <AnimatePresence>
