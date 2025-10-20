@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
@@ -11,55 +11,78 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, query, where, onSnapshot, doc, deleteDoc, getDoc } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const BlockedUsersPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
-  
-  const [blockedUsers, setBlockedUsers] = useState([
-    {
-      id: 1,
-      name: 'スパムユーザー1',
-      username: '@spam_user1',
-      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
-      blockedAt: '2024-01-20',
-      reason: 'スパム行為',
-      lastActivity: '1週間前',
-      reportCount: 5
-    },
-    {
-      id: 2,
-      name: '不適切なユーザー',
-      username: '@inappropriate_user',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
-      blockedAt: '2024-01-15',
-      reason: '不適切なコンテンツ',
-      lastActivity: '3日前',
-      reportCount: 3
-    },
-    {
-      id: 3,
-      name: '迷惑ユーザー',
-      username: '@annoying_user',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
-      blockedAt: '2024-01-10',
-      reason: '迷惑行為',
-      lastActivity: '2週間前',
-      reportCount: 2
-    }
-  ]);
+  const [blockedUsers, setBlockedUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleUnblock = (userId) => {
-    setBlockedUsers(prev => prev.filter(user => user.id !== userId));
-    console.log('Unblock user:', userId);
-    alert('ブロックを解除しました');
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
+
+    const blockedQuery = query(
+      collection(db, 'blockedUsers'),
+      where('blockerId', '==', currentUser.uid)
+    );
+
+    const unsubscribe = onSnapshot(blockedQuery, async (snapshot) => {
+      const blockedList = await Promise.all(
+        snapshot.docs.map(async (blockDoc) => {
+          const blockData = blockDoc.data();
+          const userDoc = await getDoc(doc(db, 'users', blockData.blockedUserId));
+          
+          if (userDoc.exists()) {
+            const userData = userDoc.data();
+            return {
+              id: blockDoc.id,
+              userId: blockData.blockedUserId,
+              name: userData.displayName || userData.username || '名前なし',
+              username: '@' + (userData.username || 'unknown'),
+              avatar: userData.photoURL || 'https://via.placeholder.com/150',
+              blockedAt: blockData.createdAt?.toDate?.().toLocaleDateString('ja-JP') || '不明',
+              reason: blockData.reason || 'その他',
+              lastActivity: '不明',
+              reportCount: blockData.reportCount || 0
+            };
+          }
+          return null;
+        })
+      );
+      
+      setBlockedUsers(blockedList.filter(item => item !== null));
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [currentUser]);
+
+  const handleUnblock = async (blockId) => {
+    try {
+      await deleteDoc(doc(db, 'blockedUsers', blockId));
+      alert('ブロックを解除しました');
+    } catch (error) {
+      console.error('ブロック解除エラー:', error);
+      alert('ブロック解除に失敗しました');
+    }
   };
 
-  const handleRemoveFromList = (userId) => {
-    setBlockedUsers(prev => prev.filter(user => user.id !== userId));
-    console.log('Remove user from list:', userId);
-    alert('リストから削除しました');
+  const handleRemoveFromList = async (blockId) => {
+    try {
+      await deleteDoc(doc(db, 'blockedUsers', blockId));
+      alert('リストから削除しました');
+    } catch (error) {
+      console.error('削除エラー:', error);
+      alert('削除に失敗しました');
+    }
   };
 
   const getReasonColor = (reason) => {
