@@ -4,11 +4,15 @@ import { Phone, ArrowLeft, ArrowRight, RotateCcw, CheckCircle, AlertCircle, Cloc
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useCreator } from '../../context/CreatorContext';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 const CreatorPhoneVerificationPage = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { applyForCreator } = useCreator();
+    const { currentUser } = useAuth();
     
     const [step, setStep] = useState(1); // 1: 電話番号入力, 2: 認証コード入力, 3: 完了
     const [phoneNumber, setPhoneNumber] = useState('');
@@ -125,23 +129,51 @@ const CreatorPhoneVerificationPage = () => {
     };
 
     const handleComplete = async () => {
+        if (!currentUser) {
+            setError('ログインしてください。');
+            return;
+        }
+
+        setIsLoading(true);
+        setError('');
+
         try {
-            // クリエイター申請を送信
-            const creatorData = {
+            const applicationData = {
+                userId: currentUser.uid,
+                userName: formData.name,
+                furiganaFamily: formData.furiganaFamily,
+                furiganaFirst: formData.furiganaFirst,
+                address: formData.address,
+                dob: formData.dob,
+                contentKind: formData.contentKind,
+                phoneNumber: phoneNumber.replace(/\D/g, ''),
+                status: 'pending',
+                submittedAt: serverTimestamp(),
+                reviewedAt: null,
+                reviewedBy: null,
+                rejectionReason: null
+            };
+            
+            await addDoc(collection(db, 'creatorApplications'), applicationData);
+            
+            await updateDoc(doc(db, 'users', currentUser.uid), {
+                creatorStatus: 'pending',
+                creatorApplicationSubmittedAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            
+            const result = await applyForCreator({
                 ...formData,
                 phoneNumber: phoneNumber.replace(/\D/g, ''),
                 verifiedAt: new Date().toISOString()
-            };
+            });
             
-            const result = await applyForCreator(creatorData);
-            
-            if (result.success) {
-                navigate('/creator-registration-complete');
-            } else {
-                setError(result.error || '申請の送信に失敗しました。');
-            }
+            navigate('/creator-registration-complete');
         } catch (err) {
-            setError('申請の送信に失敗しました。');
+            console.error('クリエイター申請エラー:', err);
+            setError('申請の送信に失敗しました。もう一度お試しください。');
+        } finally {
+            setIsLoading(false);
         }
     };
 

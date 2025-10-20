@@ -89,13 +89,34 @@ export default function KYCManagement() {
   const loadApplications = () => {
     setLoading(true);
     
-    const q = query(collection(db, 'kycApplications'), orderBy('submittedDate', 'desc'));
+    const q = query(collection(db, 'creatorApplications'), orderBy('submittedAt', 'desc'));
     
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const applicationsData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
+      const applicationsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        const submittedDate = data.submittedAt?.toDate?.() || new Date();
+        const reviewedDate = data.reviewedAt?.toDate?.() || null;
+        
+        return {
+          id: doc.id,
+          userId: data.userId,
+          userName: data.userName || '名前なし',
+          email: data.email || '',
+          furiganaFamily: data.furiganaFamily || '',
+          furiganaFirst: data.furiganaFirst || '',
+          address: data.address || '',
+          dob: data.dob || '',
+          contentKind: data.contentKind || '',
+          phoneNumber: data.phoneNumber || '',
+          status: data.status || 'pending',
+          submittedDate: submittedDate.toISOString().split('T')[0],
+          reviewedDate: reviewedDate ? reviewedDate.toISOString().split('T')[0] : null,
+          reviewedBy: data.reviewedBy || null,
+          rejectionReason: data.rejectionReason || '',
+          documentType: 'クリエイター登録申請',
+          notes: data.rejectionReason || ''
+        };
+      });
       
       setApplications(applicationsData);
       setFilteredApplications(applicationsData);
@@ -111,9 +132,13 @@ export default function KYCManagement() {
       setStats(newStats);
       setLoading(false);
     }, (error) => {
-      console.error('Error loading KYC applications:', error);
+      console.error('Error loading creator applications:', error);
       setLoading(false);
-      loadMockApplications();
+      toast({
+        title: 'エラー',
+        description: 'クリエイター申請データの読み込みに失敗しました',
+        variant: 'destructive'
+      });
     });
 
     return unsubscribe;
@@ -186,18 +211,18 @@ export default function KYCManagement() {
   const handleApproveApplication = async (application) => {
     setIsProcessing(true);
     try {
-      const applicationRef = doc(db, 'kycApplications', application.id.toString());
+      const applicationRef = doc(db, 'creatorApplications', application.id);
       await updateDoc(applicationRef, {
         status: 'approved',
-        kycStatus: 'approved',
-        isVerified: true,
-        reviewedDate: serverTimestamp(),
+        reviewedAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
 
       if (application.userId) {
         const userRef = doc(db, 'users', application.userId);
         await updateDoc(userRef, {
+          isCreator: true,
+          creatorStatus: 'approved',
           kycStatus: 'approved',
           isVerified: true,
           updatedAt: serverTimestamp()
@@ -206,13 +231,15 @@ export default function KYCManagement() {
 
       toast({
         title: '成功',
-        description: `${application.userName}のKYC申請を承認しました`,
+        description: `${application.userName}のクリエイター申請を承認しました`,
       });
+      
+      setDetailModalOpen(false);
     } catch (error) {
       console.error('Error approving application:', error);
       toast({
         title: 'エラー',
-        description: 'KYC承認処理に失敗しました',
+        description: 'クリエイター承認処理に失敗しました',
         variant: 'destructive'
       });
     } finally {
@@ -221,20 +248,24 @@ export default function KYCManagement() {
   };
 
   const handleRejectApplication = async (application) => {
+    const reason = prompt('却下理由を入力してください：');
+    if (!reason) return;
+
     setIsProcessing(true);
     try {
-      const applicationRef = doc(db, 'kycApplications', application.id.toString());
+      const applicationRef = doc(db, 'creatorApplications', application.id);
       await updateDoc(applicationRef, {
         status: 'rejected',
-        kycStatus: 'rejected',
-        isVerified: false,
-        reviewedDate: serverTimestamp(),
+        rejectionReason: reason,
+        reviewedAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
 
       if (application.userId) {
         const userRef = doc(db, 'users', application.userId);
         await updateDoc(userRef, {
+          isCreator: false,
+          creatorStatus: 'rejected',
           kycStatus: 'rejected',
           isVerified: false,
           updatedAt: serverTimestamp()
@@ -243,13 +274,15 @@ export default function KYCManagement() {
 
       toast({
         title: '成功',
-        description: `${application.userName}のKYC申請を却下しました`,
+        description: `${application.userName}のクリエイター申請を却下しました`,
       });
+      
+      setDetailModalOpen(false);
     } catch (error) {
       console.error('Error rejecting application:', error);
       toast({
         title: 'エラー',
-        description: 'KYC却下処理に失敗しました',
+        description: 'クリエイター却下処理に失敗しました',
         variant: 'destructive'
       });
     } finally {

@@ -5,11 +5,12 @@ import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
 import { db } from '../../firebase';
-import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, serverTimestamp, getDoc } from 'firebase/firestore';
 import { uploadToCloudinary } from '../../config/cloudinary';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ObjectUploader } from '../ObjectUploader';
+import { Loader2, AlertTriangle } from 'lucide-react';
 
 function classNames(...classes) {
     return classes.filter(Boolean).join(' ');
@@ -20,6 +21,10 @@ const CreatePostPage = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
     const fileInputRef = useRef(null);
+
+    const [isCreator, setIsCreator] = useState(false);
+    const [creatorStatus, setCreatorStatus] = useState('');
+    const [loading, setLoading] = useState(true);
 
     // Form state
     const [explanation, setExplanation] = useState('');
@@ -44,6 +49,34 @@ const CreatePostPage = () => {
         censored: false,
         guidelines: false,
     });
+
+    // Check creator status on mount
+    React.useEffect(() => {
+        const checkCreatorStatus = async () => {
+            if (!currentUser) {
+                navigate('/login');
+                return;
+            }
+
+            try {
+                const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+                
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    setIsCreator(userData.isCreator || false);
+                    setCreatorStatus(userData.creatorStatus || 'not_applied');
+                } else {
+                    setCreatorStatus('not_applied');
+                }
+            } catch (error) {
+                console.error('クリエイターステータスの取得エラー:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        checkCreatorStatus();
+    }, [currentUser, navigate]);
 
     const toggleAgreement = (key) => {
         setAgreements((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -430,6 +463,80 @@ const CreatePostPage = () => {
         setFilesUploaded(0);
         navigate('/home');
     };
+
+    // Loading state
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="text-center"
+                >
+                    <Loader2 className="w-12 h-12 text-pink-500 animate-spin mx-auto mb-4" />
+                    <p className="text-gray-600 font-semibold">読み込み中...</p>
+                </motion.div>
+            </div>
+        );
+    }
+
+    // Not creator or not approved
+    if (!isCreator || creatorStatus !== 'approved') {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-6">
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-white rounded-2xl p-8 shadow-xl border-2 border-pink-100 max-w-md w-full"
+                >
+                    <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        className="flex justify-center mb-6"
+                    >
+                        <AlertTriangle className="w-16 h-16 text-pink-500" />
+                    </motion.div>
+                    
+                    <h2 className="text-2xl font-bold text-gray-900 text-center mb-4">
+                        {creatorStatus === 'pending' ? 'クリエイター申請審査中' : 
+                         creatorStatus === 'rejected' ? 'クリエイター申請が却下されました' :
+                         '投稿するにはクリエイター登録が必要です'}
+                    </h2>
+                    
+                    <p className="text-gray-600 text-center mb-6">
+                        {creatorStatus === 'pending' ? '現在、クリエイター申請を審査中です。承認されるまでお待ちください。' :
+                         creatorStatus === 'rejected' ? '申請が却下されました。詳細はサポートにお問い合わせください。' :
+                         'コンテンツを投稿するには、まずクリエイターとして登録する必要があります。'}
+                    </p>
+                    
+                    <div className="space-y-3">
+                        {creatorStatus === 'not_applied' && (
+                            <motion.button
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => navigate('/register-creator')}
+                                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3 rounded-xl font-semibold hover:from-pink-600 hover:to-pink-700 transition-all shadow-md hover:shadow-lg"
+                                data-testid="button-register-creator"
+                            >
+                                クリエイター登録を開始
+                            </motion.button>
+                        )}
+                        
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => navigate('/account')}
+                            className="w-full bg-white border-2 border-pink-200 text-pink-600 py-3 rounded-xl font-semibold hover:bg-pink-50 transition-all"
+                            data-testid="button-back-to-account"
+                        >
+                            アカウントページに戻る
+                        </motion.button>
+                    </div>
+                </motion.div>
+                <BottomNavigationWithCreator />
+            </div>
+        );
+    }
 
     return (
         <motion.div
