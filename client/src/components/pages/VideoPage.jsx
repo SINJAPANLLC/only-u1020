@@ -266,7 +266,7 @@ const VideoPage = () => {
                                 transition={{ delay: 0.1 }}
                             >
                                 <motion.span 
-                                    className="text-white text-base font-bold"
+                                    className="text-white text-base font-bold border-0 shadow-none"
                                     whileTap={{ scale: 0.95 }}
                                     data-testid="tab-recommended"
                                 >
@@ -280,7 +280,7 @@ const VideoPage = () => {
                                 />
                             </motion.div>
                             <motion.span 
-                                className="text-gray-400 text-base font-medium"
+                                className="text-gray-400 text-base font-medium border-0 shadow-none"
                                 whileTap={{ scale: 0.95 }}
                                 whileHover={{ color: "#ffffff" }}
                                 initial={{ opacity: 0, x: -10 }}
