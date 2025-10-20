@@ -93,6 +93,7 @@ const SocialFeedScreen = () => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [loadingComments, setLoadingComments] = useState(false);
+  const [videoLoaded, setVideoLoaded] = useState(false);
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const { currentUser } = useAuth();
@@ -357,6 +358,7 @@ const SocialFeedScreen = () => {
 
   // Handle video playback when post changes
   useEffect(() => {
+    setVideoLoaded(false);
     if (videoRef.current && posts[currentPostIndex]?.type === 'video') {
       console.log('Playing video:', posts[currentPostIndex].videoUrl);
       videoRef.current.play().catch(e => {
@@ -862,22 +864,36 @@ const SocialFeedScreen = () => {
             {/* Background Video/Image */}
             <div className="absolute inset-0">
               {posts[currentPostIndex].type === 'video' ? (
-                <video
-                  ref={videoRef}
-                  src={posts[currentPostIndex].videoUrl}
-                  poster={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
-                  className="w-full h-full object-cover"
-                  playsInline
-                  loop
-                  muted={isMuted}
-                  autoPlay
-                  preload="auto"
-                  onError={(e) => {
-                    console.error('Video error:', e);
-                    // Fallback to thumbnail on error
-                    e.target.style.display = 'none';
-                  }}
-                />
+                <>
+                  <video
+                    ref={videoRef}
+                    src={posts[currentPostIndex].videoUrl}
+                    poster={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
+                    className="w-full h-full object-cover"
+                    playsInline
+                    loop
+                    muted={isMuted}
+                    autoPlay
+                    preload="auto"
+                    onLoadedData={() => {
+                      setVideoLoaded(true);
+                    }}
+                    onError={(e) => {
+                      console.error('Video error:', e);
+                      setVideoLoaded(true);
+                      e.target.style.display = 'none';
+                    }}
+                  />
+                  {!videoLoaded && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full"
+                      />
+                    </div>
+                  )}
+                </>
               ) : (
                 <img
                   src={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
