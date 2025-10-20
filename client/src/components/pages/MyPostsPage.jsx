@@ -1,92 +1,58 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, Edit3, Trash2, Eye, Heart, MessageCircle, Share2, MoreHorizontal, Search, Calendar } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const MyPostsPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const posts = [
-    {
-      id: 1,
-      title: '大人気 絶頂動画を...',
-      description: '【全員にプレゼント付き🎁】参加は一回限り💖特別...',
-      thumbnail: '/images/sample-1.png',
-      type: 'video',
-      status: 'published',
-      views: 25000,
-      likes: 1200,
-      comments: 85,
-      shares: 45,
-      earnings: 125000,
-      createdAt: '2024-01-20',
-      publishedAt: '2024-01-20T10:30:00Z'
-    },
-    {
-      id: 2,
-      title: 'Sweet Dreams Video',
-      description: 'Giveaway Event - 限定コンテンツ',
-      thumbnail: '/images/sample-2.png',
-      type: 'video',
-      status: 'published',
-      views: 18000,
-      likes: 890,
-      comments: 62,
-      shares: 32,
-      earnings: 95000,
-      createdAt: '2024-01-18',
-      publishedAt: '2024-01-18T14:15:00Z'
-    },
-    {
-      id: 3,
-      title: 'Private Moment',
-      description: 'Exclusive Content - 特別な瞬間',
-      thumbnail: '/images/sample-3.png',
-      type: 'image',
-      status: 'draft',
-      views: 0,
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      earnings: 0,
-      createdAt: '2024-01-22',
-      publishedAt: null
-    },
-    {
-      id: 4,
-      title: 'Live Stream',
-      description: 'Active Now - ライブ配信中',
-      thumbnail: '/images/sample-1.png',
-      type: 'video',
-      status: 'scheduled',
-      views: 0,
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      earnings: 0,
-      createdAt: '2024-01-23',
-      publishedAt: '2024-01-25T20:00:00Z'
-    },
-    {
-      id: 5,
-      title: 'Behind the Scenes',
-      description: '撮影の裏側をお見せします',
-      thumbnail: '/images/sample-2.png',
-      type: 'image',
-      status: 'published',
-      views: 8500,
-      likes: 420,
-      comments: 28,
-      shares: 15,
-      earnings: 42000,
-      createdAt: '2024-01-15',
-      publishedAt: '2024-01-15T16:45:00Z'
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
     }
-  ];
+
+    const postsQuery = query(
+      collection(db, 'posts'),
+      where('userId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(postsQuery, (snapshot) => {
+      const postsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          title: data.title || 'タイトルなし',
+          description: data.description || '',
+          thumbnail: data.thumbnailUrl || data.thumbnail || '/images/sample-1.png',
+          type: data.type || 'video',
+          status: data.status || 'draft',
+          views: data.views || 0,
+          likes: data.likes || 0,
+          comments: data.commentsCount || 0,
+          shares: data.shares || 0,
+          earnings: data.earnings || 0,
+          createdAt: data.createdAt?.toDate?.() || new Date(),
+          publishedAt: data.publishedAt?.toDate?.() || null
+        };
+      });
+      setPosts(postsData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [currentUser]);
 
   const statusOptions = [
     { id: 'all', name: 'すべて' },

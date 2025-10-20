@@ -1,112 +1,91 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, MessageCircle, Heart, Reply, Flag, MoreHorizontal, Search, Calendar, User, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const PostCommentsPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [selectedPost, setSelectedPost] = useState(null);
+  const [posts, setPosts] = useState([]);
+  const [comments, setComments] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const posts = [
-    {
-      id: 1,
-      title: '大人気 絶頂動画を...',
-      thumbnail: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=600&fit=crop',
-      totalComments: 85,
-      unreadComments: 12,
-      lastCommentAt: '2024-01-22T15:30:00Z'
-    },
-    {
-      id: 2,
-      title: 'Sweet Dreams Video',
-      thumbnail: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&h=600&fit=crop',
-      totalComments: 62,
-      unreadComments: 5,
-      lastCommentAt: '2024-01-21T20:15:00Z'
-    },
-    {
-      id: 3,
-      title: 'Behind the Scenes',
-      thumbnail: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=400&h=600&fit=crop',
-      totalComments: 28,
-      unreadComments: 0,
-      lastCommentAt: '2024-01-20T10:45:00Z'
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
     }
-  ];
 
-  const comments = [
-    {
-      id: 1,
-      postId: 1,
-      postTitle: '大人気 絶頂動画を...',
-      user: {
-        name: 'ファン1',
-        avatar: 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=100&h=100&fit=crop&crop=face',
-        isVerified: false
-      },
-      content: '素晴らしい動画でした！また見たいです😍',
-      likes: 15,
-      replies: 3,
-      isLiked: false,
-      isReplied: false,
-      createdAt: '2024-01-22T15:30:00Z',
-      isRead: false
-    },
-    {
-      id: 2,
-      postId: 1,
-      postTitle: '大人気 絶頂動画を...',
-      user: {
-        name: 'VIP会員',
-        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
-        isVerified: true
-      },
-      content: '最高でした！次回も楽しみにしてます✨',
-      likes: 8,
-      replies: 1,
-      isLiked: true,
-      isReplied: false,
-      createdAt: '2024-01-22T14:20:00Z',
-      isRead: false
-    },
-    {
-      id: 3,
-      postId: 2,
-      postTitle: 'Sweet Dreams Video',
-      user: {
-        name: 'サポーター',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=face',
-        isVerified: false
-      },
-      content: 'Giveaway楽しみにしてます！',
-      likes: 12,
-      replies: 0,
-      isLiked: false,
-      isReplied: false,
-      createdAt: '2024-01-21T20:15:00Z',
-      isRead: true
-    },
-    {
-      id: 4,
-      postId: 1,
-      postTitle: '大人気 絶頂動画を...',
-      user: {
-        name: 'ロイヤルファン',
-        avatar: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100&h=100&fit=crop&crop=face',
-        isVerified: true
-      },
-      content: 'いつもありがとうございます！応援してます💕',
-      likes: 25,
-      replies: 2,
-      isLiked: true,
-      isReplied: true,
-      createdAt: '2024-01-22T12:10:00Z',
-      isRead: false
+    const postsQuery = query(
+      collection(db, 'posts'),
+      where('userId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(postsQuery, (snapshot) => {
+      const postsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          title: data.title || 'タイトルなし',
+          thumbnail: data.thumbnailUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=600&fit=crop',
+          totalComments: data.commentsCount || 0,
+          unreadComments: data.unreadCommentsCount || 0,
+          lastCommentAt: data.lastCommentAt?.toDate?.() || new Date()
+        };
+      });
+      setPosts(postsData);
+    });
+
+    return () => unsubscribe();
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
     }
-  ];
+
+    const commentsQuery = query(
+      collection(db, 'comments'),
+      where('postUserId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(commentsQuery, (snapshot) => {
+      const commentsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          postId: data.postId || '',
+          postTitle: data.postTitle || 'タイトルなし',
+          user: {
+            name: data.userName || 'ユーザー',
+            avatar: data.userAvatar || 'https://images.unsplash.com/photo-1494790108755-2616c933448c?w=100&h=100&fit=crop&crop=face',
+            isVerified: data.userVerified || false
+          },
+          content: data.content || '',
+          likes: data.likes || 0,
+          replies: data.repliesCount || 0,
+          isLiked: data.isLiked || false,
+          isReplied: data.isReplied || false,
+          createdAt: data.createdAt?.toDate?.() || new Date(),
+          isRead: data.isRead || false
+        };
+      });
+      setComments(commentsData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [currentUser]);
 
   const filterOptions = [
     { id: 'all', name: 'すべて' },

@@ -126,3 +126,28 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Stores bankName, branchName, accountType, accountNumber, accountHolder
     - Success state with navigation to transfer request page
     - Error handling with user-friendly error messages
+*   **Creator Ranking Page Firestore Integration**:
+    - Fetch creators from Firestore users collection ordered by followers count
+    - Real-time updates using onSnapshot
+    - Loading state with spinner animation
+    - Empty state display when no creators found
+    - Conditional rendering of Top 3 section (only when >= 3 creators exist)
+    - Proper cleanup of onSnapshot listener
+*   **My Posts Page Firestore Integration**:
+    - Fetch user's posts from Firestore posts collection filtered by userId
+    - Real-time updates using onSnapshot
+    - Display statistics: total posts, total views, total earnings
+    - Loading state and empty state handling
+    - Proper cleanup of onSnapshot listener
+*   **Post Comments Page Firestore Integration**:
+    - Fetch posts from Firestore posts collection filtered by userId
+    - Fetch comments from Firestore comments collection filtered by postUserId
+    - Two separate useEffect hooks with onSnapshot listeners
+    - Real-time updates for both posts and comments
+    - Proper cleanup of both onSnapshot listeners
+*   **Sales Management Page Firestore Integration**:
+    - Fetch subscriptions from Firestore subscriptions collection filtered by creatorId
+    - Real-time updates using onSnapshot
+    - Calculate total revenue, total subscribers, and new subscribers
+    - Loading state and empty state handling
+    - Proper cleanup of onSnapshot listener

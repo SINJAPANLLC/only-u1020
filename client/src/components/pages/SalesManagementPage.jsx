@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, TrendingUp, DollarSign, Users, Calendar, Download, Filter, Eye, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { db } from '../../firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 
 const SalesManagementPage = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [selectedPeriod, setSelectedPeriod] = useState('month');
   const [selectedView, setSelectedView] = useState('overview');
+  const [salesData, setSalesData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const periods = [
     { id: 'week', name: '週間' },
@@ -15,13 +21,35 @@ const SalesManagementPage = () => {
     { id: 'year', name: '年間' }
   ];
 
-  const salesData = [
-    { date: '2024-01-20', plan: 'プレミアムプラン', subscribers: 25, revenue: 99500, type: '新規' },
-    { date: '2024-01-19', plan: 'VIPプラン', subscribers: 15, revenue: 89700, type: '新規' },
-    { date: '2024-01-18', plan: 'ベーシックプラン', subscribers: 42, revenue: 83160, type: '継続' },
-    { date: '2024-01-17', plan: 'プレミアムプラン', subscribers: 18, revenue: 71640, type: '新規' },
-    { date: '2024-01-16', plan: 'VIPプラン', subscribers: 12, revenue: 71760, type: '継続' }
-  ];
+  useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
+
+    const subscriptionsQuery = query(
+      collection(db, 'subscriptions'),
+      where('creatorId', '==', currentUser.uid),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(subscriptionsQuery, (snapshot) => {
+      const salesList = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          date: data.createdAt?.toDate?.() || new Date(),
+          plan: data.planName || 'プラン名不明',
+          subscribers: 1,
+          revenue: data.amount || 0,
+          type: data.isNew ? '新規' : '継続'
+        };
+      });
+      setSalesData(salesList);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [currentUser, selectedPeriod]);
 
   const totalRevenue = salesData.reduce((sum, item) => sum + item.revenue, 0);
   const totalSubscribers = salesData.reduce((sum, item) => sum + item.subscribers, 0);
