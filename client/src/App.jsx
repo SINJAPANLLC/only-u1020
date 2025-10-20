@@ -86,6 +86,7 @@ import PushNotificationManagement from "./components/pages/admin/PushNotificatio
 import FeaturedPickupManagement from "./components/pages/admin/FeaturedPickupManagement";
 import HomeSliderManagement from "./components/pages/admin/HomeSliderManagement";
 import TransferRequestManagement from "./components/pages/admin/TransferRequestManagement";
+import CreatorApplicationManagement from "./components/pages/admin/CreatorApplicationManagement";
 import AdminLogin from "./components/pages/admin/AdminLogin";
 
 const AccountWrapper = () => {
@@ -236,6 +237,7 @@ const AppRoutes = () => {
         <Route index element={<Dashboard />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="creators" element={<Creators />} />
+        <Route path="creator-applications" element={<CreatorApplicationManagement />} />
                 <Route path="reports" element={<ReportManagement />} />
                 <Route path="email-notifications" element={<EmailNotificationManagement />} />
                 <Route path="push-notifications" element={<PushNotificationManagement />} />
