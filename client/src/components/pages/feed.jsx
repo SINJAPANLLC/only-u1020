@@ -17,6 +17,12 @@ const SocialFeedScreen = () => {
   const convertToProxyUrl = (url) => {
     if (!url) return url;
     
+    // Handle /objects/ paths (old format)
+    if (url.startsWith('/objects/')) {
+      const filename = url.replace('/objects/', '');
+      return `/api/proxy/public/${filename}`;
+    }
+    
     // Check if URL is from Object Storage
     const objectStoragePattern = /https:\/\/storage\.googleapis\.com\/[^/]+\/(public|\.private)\/(.+)/;
     const match = url.match(objectStoragePattern);

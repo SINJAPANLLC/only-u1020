@@ -259,6 +259,14 @@ const ProfilePage = () => {
             return url;
         }
         
+        // Handle /objects/ paths (old format)
+        if (url.startsWith('/objects/')) {
+            // Extract filename: /objects/filename.mp4 → filename.mp4
+            const filename = url.replace('/objects/', '');
+            // Default to public folder
+            return `/api/proxy/public/${filename}`;
+        }
+        
         // Handle Object Storage URLs
         if (url.includes('storage.googleapis.com') && url.includes('replit-objstore')) {
             // Extract the path after the bucket name
