@@ -62,9 +62,26 @@ class SubscriberAccessGroup extends BaseObjectAccessGroup {
   }
 
   async hasMember(userId: string): Promise<boolean> {
-    // In production, check Firestore for subscription status
-    // For now, allow all authenticated users (will integrate with Firestore later)
-    return true;
+    try {
+      // Check Firestore for active subscription
+      const { firestore } = await import('./firebase');
+      
+      // Check if user has an active subscription to this creator
+      // Query subscriptions collection where subscriber=userId and creator=creatorId
+      const subscriptionQuery = await firestore
+        .collection('subscriptions')
+        .where('subscriberId', '==', userId)
+        .where('creatorId', '==', this.id)
+        .where('status', '==', 'active')
+        .limit(1)
+        .get();
+      
+      return !subscriptionQuery.empty;
+    } catch (error) {
+      console.error('Error checking subscription status:', error);
+      // Fail closed: deny access if we cannot verify subscription
+      return false;
+    }
   }
 }
 

@@ -363,17 +363,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const objectFile = await objectStorageService.getObjectEntityFile(req.path);
       
-      // Get Firebase user ID from Authorization header
-      const userId = await verifyFirebaseToken(req.headers.authorization);
+      // Try to get Firebase user ID from Authorization header
+      let userId: string | undefined;
+      try {
+        userId = await verifyFirebaseToken(req.headers.authorization);
+      } catch (error) {
+        // Allow unauthenticated access for public content only
+        userId = undefined;
+      }
       
       const canAccess = await objectStorageService.canAccessObjectEntity({
         objectFile,
-        userId: userId || undefined,
+        userId: userId,
         requestedPermission: ObjectPermission.READ,
       });
       
       if (!canAccess) {
-        return res.sendStatus(401);
+        return res.sendStatus(userId ? 403 : 401);
       }
       
       objectStorageService.downloadObject(objectFile, res);
@@ -386,43 +392,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Helper function to verify Firebase token
-  async function verifyFirebaseToken(authHeader: string | undefined): Promise<string | null> {
+  // Custom error class for authentication failures
+  class AuthenticationError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = 'AuthenticationError';
+    }
+  }
+
+  // Helper function to verify Firebase token (throws AuthenticationError if invalid/missing)
+  async function verifyFirebaseToken(authHeader: string | undefined): Promise<string> {
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return null;
+      throw new AuthenticationError('Missing or invalid authorization header');
     }
     
     const token = authHeader.substring(7);
     try {
-      const admin = await import('firebase-admin');
-      if (!admin.apps.length) {
-        admin.initializeApp();
-      }
-      const decodedToken = await admin.auth().verifyIdToken(token);
+      const { auth } = await import('./firebase');
+      const decodedToken = await auth.verifyIdToken(token);
       return decodedToken.uid;
     } catch (error) {
       console.error("Firebase token verification failed:", error);
-      return null;
+      throw new AuthenticationError('Invalid authentication token');
     }
   }
 
   // Get upload URL for new content (video/image) - requires authentication
   app.post("/api/objects/upload", async (req, res) => {
-    // Verify Firebase authentication
-    const userId = await verifyFirebaseToken(req.headers.authorization);
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
-    const { ObjectStorageService } = await import("./objectStorage");
-    const objectStorageService = new ObjectStorageService();
-    
     try {
+      // Verify Firebase authentication
+      const userId = await verifyFirebaseToken(req.headers.authorization);
+
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      
       const { fileType } = req.body;
       const uploadURL = await objectStorageService.getObjectEntityUploadURL(fileType);
       res.json({ uploadURL });
     } catch (error) {
       console.error("Error getting upload URL:", error);
+      if (error instanceof AuthenticationError) {
+        return res.status(401).json({ error: error.message });
+      }
       res.status(500).json({ error: "Internal server error" });
     }
   });
@@ -433,13 +444,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "contentURL is required" });
     }
 
-    // Verify Firebase authentication
-    const userId = await verifyFirebaseToken(req.headers.authorization);
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
     try {
+      // Verify Firebase authentication
+      const userId = await verifyFirebaseToken(req.headers.authorization);
+
       const { ObjectStorageService } = await import("./objectStorage");
       const objectStorageService = new ObjectStorageService();
       const { visibility = 'public', contentType, title, postId } = req.body;
@@ -453,12 +461,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       );
 
+      // Get the actual storage path for reference
+      const objectFile = await objectStorageService.getObjectEntityFile(objectPath);
+      const storagePath = `gs://${objectFile.bucket.name}/${objectFile.name}`;
+
       // Save metadata to Firestore
-      const admin = await import('firebase-admin');
-      const firestore = admin.firestore();
+      const { firestore, admin } = await import('./firebase');
       
       const contentMetadata = {
-        objectPath,
+        objectPath,           // Normalized path: /objects/<uuid>.<ext>
+        storagePath,          // Actual GCS path: gs://bucket/path
         contentType,
         title: title || 'Untitled',
         owner: userId,
@@ -477,6 +489,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error setting content ACL:", error);
+      if (error instanceof AuthenticationError) {
+        return res.status(401).json({ error: error.message });
+      }
       res.status(500).json({ error: "Internal server error" });
     }
   });

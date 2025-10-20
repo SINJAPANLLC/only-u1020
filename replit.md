@@ -59,7 +59,15 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
 
 ## Recent Changes (October 20, 2025)
 *   **Migrated to Replit Object Storage**: Replaced Firebase Storage with Replit Object Storage (Google Cloud Storage) for adult content-compatible, large-scale video and image hosting.
-*   **Implemented ACL System**: Created Object ACL framework for subscriber-only content access control.
+*   **Implemented ACL System**: Created Object ACL framework for subscriber-only content access control with Firestore-based subscription verification.
 *   **Added ObjectUploader Component**: Built reusable upload component supporting large files (up to 500MB) with progress tracking.
-*   **Backend Endpoints**: Added `/api/objects/upload`, `/api/content/upload-complete`, `/objects/*`, and `/public-objects/*` routes.
+*   **Backend Endpoints**: Added `/api/objects/upload`, `/api/content/upload-complete`, `/objects/*` routes with Firebase Authentication.
 *   **Environment Variables**: Set up `DEFAULT_OBJECT_STORAGE_BUCKET_ID`, `PUBLIC_OBJECT_SEARCH_PATHS`, `PRIVATE_OBJECT_DIR`.
+*   **Fixed Uppy v5.x Integration**: Corrected CSS import paths from `dist/style.css` to `css/style.css`.
+*   **Firebase Admin SDK Initialization**: Created `server/firebase.ts` singleton module for centralized Firebase Admin SDK initialization.
+*   **Enhanced Security**: 
+    - Implemented `AuthenticationError` class for proper 401 error handling
+    - All Object Storage endpoints require Firebase Bearer token authentication
+    - Subscriber access verification queries Firestore `subscriptions` collection with `status == 'active'` check
+*   **Path Normalization Fix**: Updated `getObjectEntityUploadURL()` to store files directly in `${privateDir}/` without `/uploads/` subdirectory for consistent ACL metadata binding.
+*   **Firestore Metadata Persistence**: `/api/content/upload-complete` now saves both normalized path (`/objects/<uuid>`) and actual storage path (`gs://bucket/path`) to Firestore `content_uploads` collection.

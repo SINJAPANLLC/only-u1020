@@ -139,7 +139,8 @@ export class ObjectStorageService {
 
     const objectId = randomUUID();
     const extension = fileType ? `.${fileType.split('/')[1]}` : '';
-    const fullPath = `${privateObjectDir}/uploads/${objectId}${extension}`;
+    // Store directly in private directory without /uploads/ subdirectory
+    const fullPath = `${privateObjectDir}/${objectId}${extension}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
