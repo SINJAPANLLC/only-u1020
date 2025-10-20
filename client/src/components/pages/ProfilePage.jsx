@@ -291,6 +291,7 @@ const ProfilePage = () => {
                 console.log('ProfilePage - Original URL:', originalUrl, '→ Proxy URL:', proxyUrl);
                 
                 posts.push({
+                    ...data,
                     id: doc.id,
                     type: data.files && data.files[0]?.type?.startsWith('video') ? 'video' : 'image',
                     thumbnail: proxyUrl,
@@ -301,8 +302,7 @@ const ProfilePage = () => {
                     isLiked: false,
                     watermark: data.watermark || '',
                     title: data.title || data.explanation,
-                    createdAt: data.createdAt,
-                    ...data
+                    createdAt: data.createdAt
                 });
             });
 
