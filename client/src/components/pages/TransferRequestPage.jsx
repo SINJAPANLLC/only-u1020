@@ -234,9 +234,9 @@ const TransferRequestPage = () => {
           <div className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl p-4 border border-pink-100 space-y-2">
             <div className="flex justify-between text-sm"><span className="text-gray-700 font-medium">振込希望金額</span><span className="font-bold" data-testid="text-requested-amount">{formatCurrency(requestedAmount)}</span></div>
             
-            {/* プラットフォーム手数料（税込） */}
+            {/* システム利用料（税込） */}
             <div className="flex justify-between text-sm">
-              <span className="text-gray-700 font-medium">プラットフォーム手数料（税込16.5%）</span>
+              <span className="text-gray-700 font-medium">システム利用料（税込16.5%）</span>
               <span className="font-bold" data-testid="text-platform-fee">{formatCurrency(transferCalculation.platformFee + transferCalculation.platformFeeTax)}</span>
             </div>
             
@@ -317,9 +317,9 @@ const TransferRequestPage = () => {
             <div>
               <h4 className="font-bold text-pink-900 mb-2 text-lg">振込について</h4>
               <ul className="text-base text-pink-800 space-y-2">
-                <li>• プラットフォーム手数料: 税込{CONSTANTS.PLATFORM_FEE_RATE * 100}% + 消費税10% = 16.5%</li>
+                <li>• システム利用料: 税込16.5%</li>
                 <li>• 通常振込: 末締め翌々5日払い（振込手数料: {formatCurrency(CONSTANTS.TRANSFER_FEE)}）</li>
-                <li>• 早払い: {CONSTANTS.EARLY_PAYMENT_DAYS}営業日以内（早払い手数料: {CONSTANTS.EARLY_PAYMENT_FEE_RATE * 100}% + 消費税10%）</li>
+                <li>• 早払い: {CONSTANTS.EARLY_PAYMENT_DAYS}営業日以内（早払い手数料: 税込8.8%）</li>
                 <li>• 最低振込金額は{formatCurrency(CONSTANTS.MINIMUM_TRANSFER_AMOUNT)}です</li>
                 <li>• 運営会社: {CONSTANTS.COMPANY_NAME}</li>
               </ul>
