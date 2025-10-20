@@ -5,7 +5,7 @@ import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Vol
 import VideoPlayer from '../VideoPlayer';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { db } from '../../firebase';
-import { collection, query, where, orderBy, getDocs, limit, doc, addDoc, onSnapshot, updateDoc, increment } from 'firebase/firestore';
+import { collection, query, where, orderBy, getDocs, limit, doc, addDoc, onSnapshot, updateDoc, increment, getDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
@@ -200,9 +200,10 @@ const SocialFeedScreen = () => {
         const queryPromise = getDocs(postsQuery);
         const postsSnapshot = await Promise.race([queryPromise, timeoutPromise]);
         
-        const fetchedPosts = [];
-        
         console.log('Posts snapshot size:', postsSnapshot.size);
+        
+        // 投稿データを処理
+        const fetchedPosts = [];
         
         postsSnapshot.forEach((doc) => {
           const postData = doc.data();
@@ -226,6 +227,7 @@ const SocialFeedScreen = () => {
             if (fileUrl) {
               const isVideo = firstFile.type && firstFile.type.startsWith('video/');
               
+              // 投稿データに既に含まれているユーザー情報を使用
               const processedPost = {
                 id: doc.id,
                 ...postData,
