@@ -321,7 +321,6 @@ const TransferRequestPage = () => {
                 <li>• 通常振込: 末締め翌々5日払い（振込手数料: {formatCurrency(CONSTANTS.TRANSFER_FEE)}）</li>
                 <li>• 早払い: {CONSTANTS.EARLY_PAYMENT_DAYS}営業日以内（早払い手数料: 税込8.8%）</li>
                 <li>• 最低振込金額は{formatCurrency(CONSTANTS.MINIMUM_TRANSFER_AMOUNT)}です</li>
-                <li>• 運営会社: {CONSTANTS.COMPANY_NAME}</li>
               </ul>
             </div>
           </div>
