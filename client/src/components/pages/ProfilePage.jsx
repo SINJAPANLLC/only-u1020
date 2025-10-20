@@ -286,9 +286,14 @@ const ProfilePage = () => {
     // ユーザーの投稿を取得
     const fetchUserPosts = async (userId) => {
         try {
-            // Firestoreから投稿を取得
+            // Firestoreから投稿を取得（最新50件に制限してパフォーマンス向上）
             const postsRef = collection(db, 'posts');
-            const q = query(postsRef, where('userId', '==', userId));
+            const q = query(
+                postsRef, 
+                where('userId', '==', userId),
+                orderBy('createdAt', 'desc'),
+                limit(50)
+            );
             const querySnapshot = await getDocs(q);
 
             const posts = [];
@@ -315,13 +320,9 @@ const ProfilePage = () => {
                 });
             });
 
-            // 新しい順にソート
-            posts.sort((a, b) => {
-                const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-                const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-                return bTime - aTime;
-            });
-
+            // Firestoreクエリで既にorderBy('createdAt', 'desc')でソート済みなので、
+            // JavaScriptでの追加ソートは不要
+            
             console.log('📋 Posts array:', posts.map(p => ({ id: p.id, thumbnail: p.thumbnail })));
             
             setUserPosts(posts);

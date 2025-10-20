@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from 'framer-motion';
 import { useTranslation } from "react-i18next";
 import { db } from "../../../firebase";
-import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, getDoc } from "firebase/firestore";
+import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, getDoc, where } from "firebase/firestore";
 import { 
   FileText, 
   Search, 
@@ -132,25 +132,45 @@ export default function Posts() {
             );
             
             const postsSnapshot = await getDocs(postsQuery);
-            const postsData = [];
             
-            for (const postDoc of postsSnapshot.docs) {
-                const postData = postDoc.data();
+            // Step 1: ユニークなuserIdを収集
+            const userIds = [...new Set(
+                postsSnapshot.docs
+                    .map(doc => doc.data().userId)
+                    .filter(userId => userId)
+            )];
+            
+            // Step 2: ユーザーデータをバッチで取得（N+1問題を回避）
+            const userDataMap = new Map();
+            
+            // Firestoreの制限により、一度に最大10個のIDでクエリできる
+            const BATCH_SIZE = 10;
+            for (let i = 0; i < userIds.length; i += BATCH_SIZE) {
+                const batchIds = userIds.slice(i, i + BATCH_SIZE);
+                const usersQuery = query(
+                    collection(db, 'users'),
+                    where('__name__', 'in', batchIds)
+                );
                 
-                let userName = 'Unknown User';
-                if (postData.userId) {
-                    try {
-                        const userDoc = await getDoc(doc(db, 'users', postData.userId));
-                        if (userDoc.exists()) {
-                            const userData = userDoc.data();
-                            userName = userData.displayName || userData.name || 'Unknown User';
-                        }
-                    } catch (userError) {
-                        console.warn('Could not fetch user data for post:', postDoc.id);
-                    }
+                try {
+                    const usersSnapshot = await getDocs(usersQuery);
+                    usersSnapshot.docs.forEach(userDoc => {
+                        const userData = userDoc.data();
+                        userDataMap.set(userDoc.id, userData.displayName || userData.name || 'Unknown User');
+                    });
+                } catch (batchError) {
+                    console.warn('バッチクエリエラー:', batchError);
                 }
+            }
+            
+            // Step 3: 投稿データを処理
+            const postsData = postsSnapshot.docs.map(postDoc => {
+                const postData = postDoc.data();
+                const userName = postData.userId ? 
+                    (userDataMap.get(postData.userId) || 'Unknown User') : 
+                    'Unknown User';
                 
-                const processedPost = {
+                return {
                     id: postDoc.id,
                     title: postData.explanation || postData.title || 'Untitled Post',
                     userId: postData.userId || 'Unknown',
@@ -167,9 +187,7 @@ export default function Posts() {
                     thumbnailUrl: postData.files && postData.files.length > 0 ? 
                         (postData.files[0].url || postData.files[0].secure_url || null) : null
                 };
-                
-                postsData.push(processedPost);
-            }
+            });
             
             setPosts(postsData);
             setFilteredPosts(postsData);
