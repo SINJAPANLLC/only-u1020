@@ -98,22 +98,13 @@ const LoggedInAccountPage = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="flex items-center space-x-4 relative z-10"
                     >
-                        <motion.div
-                            animate={{ 
-                                y: [0, -5, 0],
-                            }}
-                            transition={{ 
-                                duration: 3,
-                                repeat: Infinity,
-                                ease: "easeInOut"
-                            }}
-                        >
+                        <div>
                             <img
                                 src={user.avatar}
                                 alt={user.name}
-                                className="w-20 h-20 rounded-full border-4 border-white shadow-2xl"
+                                className="w-24 h-24 rounded-full border-4 border-white shadow-2xl object-cover"
                             />
-                        </motion.div>
+                        </div>
                         <div className="flex-1">
                             <p className="font-bold text-2xl text-white mb-1">{user.name}</p>
                             <motion.button
@@ -140,32 +131,11 @@ const LoggedInAccountPage = () => {
                         onClick={() => handleNavigation('/creator-dashboard')}
                         data-testid="card-creator-dashboard"
                     >
-                        <motion.div
-                            animate={{ 
-                                rotate: [0, 360],
-                            }}
-                            transition={{ 
-                                duration: 20,
-                                repeat: Infinity,
-                                ease: "linear"
-                            }}
-                            className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-pink-200 to-purple-200 rounded-full blur-2xl opacity-50"
-                        />
                         <div className="flex items-center justify-between relative z-10">
                             <div className="flex items-center space-x-4">
-                                <motion.div
-                                    animate={{ 
-                                        rotate: [0, 10, -10, 0],
-                                    }}
-                                    transition={{ 
-                                        duration: 3,
-                                        repeat: Infinity,
-                                        ease: "easeInOut"
-                                    }}
-                                    className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg"
-                                >
+                                <div className="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
                                     <BarChart className="w-7 h-7 text-white" />
-                                </motion.div>
+                                </div>
                                 <div>
                                     <h2 className="text-xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">
                                         {t('account.creatorDashboard.title')}

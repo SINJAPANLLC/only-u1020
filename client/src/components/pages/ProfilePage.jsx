@@ -420,14 +420,18 @@ const ProfilePage = () => {
             {/* Profile Info */}
             <div className="px-4 pb-4 -mt-20 relative">
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex items-start justify-between mb-4">
-                    {/* Avatar with verification and glow */}
+                    {/* Avatar with verification */}
                     <div className="relative">
-                        <motion.div animate={{ scale: [1, 1.02, 1] }} transition={{ duration: 3, repeat: Infinity }} className="absolute inset-0 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full blur-xl opacity-50" />
-                        <motion.img whileHover={{ scale: 1.05, rotate: 5 }} transition={{ type: "spring", stiffness: 300 }} src={profileData.avatar} alt={profileData.name} className="w-28 h-28 rounded-full border-4 border-white shadow-2xl relative z-10" data-testid="img-avatar" />
+                        <img 
+                            src={profileData.avatar} 
+                            alt={profileData.name} 
+                            className="w-32 h-32 rounded-full border-4 border-white shadow-2xl object-cover" 
+                            data-testid="img-avatar" 
+                        />
                         {profileData.isVerified && (
-                            <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 2, repeat: Infinity }} className="absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 text-white rounded-full flex items-center justify-center shadow-lg z-20" data-testid="verified-badge">
+                            <div className="absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 text-white rounded-full flex items-center justify-center shadow-lg z-20" data-testid="verified-badge">
                                 <CheckCircle size={20} />
-                            </motion.div>
+                            </div>
                         )}
                     </div>
 
