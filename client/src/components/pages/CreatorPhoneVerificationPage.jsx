@@ -29,8 +29,14 @@ const CreatorPhoneVerificationPage = () => {
         const data = urlParams.get('data');
         if (data) {
             setFormData(JSON.parse(decodeURIComponent(data)));
+        } else {
+            // formDataがない場合は最初のステップに戻す
+            setError('申請データが見つかりません。最初からやり直してください。');
+            setTimeout(() => {
+                navigate('/register-creator');
+            }, 2000);
         }
-    }, []);
+    }, [navigate]);
 
     useEffect(() => {
         if (countdown > 0) {
@@ -134,18 +140,26 @@ const CreatorPhoneVerificationPage = () => {
             return;
         }
 
+        if (!formData) {
+            setError('申請データが見つかりません。最初からやり直してください。');
+            setTimeout(() => {
+                navigate('/register-creator');
+            }, 2000);
+            return;
+        }
+
         setIsLoading(true);
         setError('');
 
         try {
             const applicationData = {
                 userId: currentUser.uid,
-                userName: formData.name,
-                furiganaFamily: formData.furiganaFamily,
-                furiganaFirst: formData.furiganaFirst,
-                address: formData.address,
-                dob: formData.dob,
-                contentKind: formData.contentKind,
+                userName: formData.name || '',
+                furiganaFamily: formData.furiganaFamily || '',
+                furiganaFirst: formData.furiganaFirst || '',
+                address: formData.address || '',
+                dob: formData.dob || '',
+                contentKind: formData.contentKind || '',
                 phoneNumber: phoneNumber.replace(/\D/g, ''),
                 status: 'pending',
                 submittedAt: serverTimestamp(),
@@ -277,11 +291,13 @@ const CreatorPhoneVerificationPage = () => {
                         <p className="text-gray-600 mb-8">
                             次のステップで書類を提出してください。
                         </p>
+                        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
                         <button
                             onClick={handleComplete}
-                            className="w-full bg-pink-500 text-white py-3 rounded-xl font-semibold text-lg hover:bg-pink-600 transition-colors"
+                            disabled={isLoading}
+                            className="w-full bg-pink-500 text-white py-3 rounded-xl font-semibold text-lg hover:bg-pink-600 disabled:bg-gray-300 transition-colors"
                         >
-                            次へ進む
+                            {isLoading ? '送信中...' : '次へ進む'}
                         </button>
                     </div>
                 );
