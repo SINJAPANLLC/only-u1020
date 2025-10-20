@@ -20,7 +20,8 @@ import {
     UserMinus,
     Copy,
     ExternalLink,
-    Sparkles
+    Sparkles,
+    X
 } from 'lucide-react';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useAuth } from '../../context/AuthContext';
@@ -797,59 +798,79 @@ const ProfilePage = () => {
                 )}
             </AnimatePresence>
 
-            {/* Plan Subscription Modal */}
+            {/* Plan Subscription Modal - Payment Details */}
             <AnimatePresence>
                 {showPlanModal && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end"
                         onClick={() => setShowPlanModal(null)}
                     >
                         <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
+                            initial={{ y: "100%" }}
+                            animate={{ y: 0 }}
+                            exit={{ y: "100%" }}
+                            transition={{ type: "spring", damping: 30, stiffness: 300 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden"
+                            className="bg-white rounded-t-3xl shadow-2xl w-full overflow-hidden"
                         >
                             {(() => {
                                 const plan = subscriptionPlans.find(p => p.id === showPlanModal);
                                 if (!plan) return null;
                                 
+                                const priceMatch = plan.price.match(/\d+/);
+                                const basePrice = priceMatch ? parseInt(priceMatch[0]) : 0;
+                                const tax = Math.floor(basePrice * 0.10);
+                                const platformFee = Math.floor(basePrice * 0.10);
+                                const total = basePrice + tax + platformFee;
+                                
                                 return (
                                     <>
                                         <div className="bg-gradient-to-r from-pink-500 to-pink-600 text-white p-6">
-                                            <h3 className="text-xl font-bold">{plan.title}</h3>
-                                            <div className="mt-3">
-                                                <p className="text-sm opacity-90">基本価格: {plan.price}</p>
-                                                <p className="text-3xl font-bold mt-1">{calculateTotalPrice(plan.price)}</p>
-                                                <p className="text-xs opacity-80 mt-1">（消費税10% + 購入手数料10% 込み）</p>
+                                            <div className="flex items-center justify-between mb-2">
+                                                <h3 className="text-xl font-bold">{plan.emoji} {plan.title}</h3>
+                                                <button onClick={() => setShowPlanModal(null)} className="text-white">
+                                                    <X className="w-6 h-6" />
+                                                </button>
                                             </div>
+                                            <p className="text-sm opacity-90">{plan.description}</p>
                                         </div>
                                         <div className="p-6">
-                                            <p className="text-gray-700 mb-6">{plan.description}</p>
-                                            <div className="flex space-x-3">
-                                                <motion.button
-                                                    whileHover={{ scale: 1.02 }}
-                                                    whileTap={{ scale: 0.98 }}
-                                                    onClick={() => setShowPlanModal(null)}
-                                                    className="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-bold"
-                                                    data-testid="button-cancel-plan"
-                                                >
-                                                    キャンセル
-                                                </motion.button>
-                                                <motion.button
-                                                    whileHover={{ scale: 1.02 }}
-                                                    whileTap={{ scale: 0.98 }}
-                                                    onClick={() => handlePlanSubscribe(plan.id)}
-                                                    className="flex-1 bg-gradient-to-r from-pink-500 to-pink-600 text-white py-3 rounded-xl font-bold shadow-lg"
-                                                    data-testid="button-subscribe-plan"
-                                                >
-                                                    加入する
-                                                </motion.button>
+                                            <h4 className="text-lg font-bold text-gray-800 mb-4">お支払い詳細</h4>
+                                            
+                                            {/* Price Breakdown */}
+                                            <div className="space-y-3 mb-6">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-gray-600">プラン料金</span>
+                                                    <span className="font-bold text-gray-800">¥{basePrice.toLocaleString()}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-gray-600">消費税（10%）</span>
+                                                    <span className="font-bold text-gray-800">¥{tax.toLocaleString()}</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-gray-600">購入手数料（10%）</span>
+                                                    <span className="font-bold text-gray-800">¥{platformFee.toLocaleString()}</span>
+                                                </div>
+                                                <div className="border-t-2 border-pink-200 pt-3 mt-3">
+                                                    <div className="flex justify-between items-center">
+                                                        <span className="text-lg font-bold text-gray-800">お支払い合計</span>
+                                                        <span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-pink-600 bg-clip-text text-transparent">¥{total.toLocaleString()}</span>
+                                                    </div>
+                                                </div>
                                             </div>
+
+                                            <motion.button
+                                                whileHover={{ scale: 1.02 }}
+                                                whileTap={{ scale: 0.98 }}
+                                                onClick={() => handlePlanSubscribe(plan.id)}
+                                                className="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white py-4 rounded-xl font-bold shadow-lg text-lg"
+                                                data-testid="button-subscribe-plan"
+                                            >
+                                                支払いへ進む
+                                            </motion.button>
                                         </div>
                                     </>
                                 );
