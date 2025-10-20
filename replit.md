@@ -94,3 +94,22 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
     - Added Framer Motion animations: staggered fade-in/slide-up on load, hover scale effect
     - Increased chart height from h-36 to h-48 for better value visibility
     - Added data-testid attributes for each bar (bar-views-月, bar-likes-月, etc.)
+*   **Account Page Service Menu Enhancement**:
+    - Added new "サービス・プラン" section with links to:
+      - 加入中のプラン (Current Plan) - /current-plan
+      - 購入履歴 (Purchase History) - /purchase-history
+      - クーポン一覧 (Coupon List) - /coupons
+    - Imported DollarSign, History, and Tag icons from lucide-react
+*   **Only-U Exclusive Creator Feature Removal**:
+    - Removed ExclusiveCreatorRegistrationPage.jsx component
+    - Removed /exclusive-creator-registration route from App.jsx
+    - Removed "Only-U独占クリエイター登録" button from LoggedInAccount.jsx
+    - Deleted import statement for ExclusiveCreatorRegistrationPage from App.jsx
+*   **Current Plan Page Firestore Integration**:
+    - Integrated Firestore real-time subscription data using onSnapshot
+    - Query subscriptions collection filtered by userId and status='active'
+    - Added loading state with spinner animation
+    - Empty state with "クリエイターを探す" button when no subscriptions found
+    - Cancel subscription functionality with Firestore updateDoc
+    - Optional chaining for creator.features and creator.usage to handle missing data
+    - Default values for avatar, billingCycle, and usage statistics
