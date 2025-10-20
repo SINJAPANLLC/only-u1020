@@ -128,19 +128,34 @@ export class ObjectStorageService {
   }
 
   // Gets the upload URL for an object entity (supports large video/image files)
-  async getObjectEntityUploadURL(fileType?: string): Promise<string> {
-    const privateObjectDir = this.getPrivateObjectDir();
-    if (!privateObjectDir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
+  async getObjectEntityUploadURL(fileType?: string, visibility: 'public' | 'private' = 'public'): Promise<string> {
+    let targetDir: string;
+    
+    if (visibility === 'public') {
+      // Use public directory for public files
+      const publicPaths = this.getPublicObjectSearchPaths();
+      if (!publicPaths || publicPaths.length === 0) {
+        throw new Error(
+          "PUBLIC_OBJECT_SEARCH_PATHS not set. Create a bucket in 'Object Storage' " +
+            "tool and set PUBLIC_OBJECT_SEARCH_PATHS env var."
+        );
+      }
+      targetDir = publicPaths[0]; // Use first public path
+    } else {
+      // Use private directory for private/exclusive files
+      const privateObjectDir = this.getPrivateObjectDir();
+      if (!privateObjectDir) {
+        throw new Error(
+          "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
+            "tool and set PRIVATE_OBJECT_DIR env var."
+        );
+      }
+      targetDir = privateObjectDir;
     }
 
     const objectId = randomUUID();
     const extension = fileType ? `.${fileType.split('/')[1]}` : '';
-    // Store directly in private directory without /uploads/ subdirectory
-    const fullPath = `${privateObjectDir}/${objectId}${extension}`;
+    const fullPath = `${targetDir}/${objectId}${extension}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
@@ -164,6 +179,25 @@ export class ObjectStorageService {
     }
 
     const entityId = parts.slice(1).join("/");
+    
+    // Try public directories first
+    const publicPaths = this.getPublicObjectSearchPaths();
+    for (const publicPath of publicPaths) {
+      let entityDir = publicPath;
+      if (!entityDir.endsWith("/")) {
+        entityDir = `${entityDir}/`;
+      }
+      const objectEntityPath = `${entityDir}${entityId}`;
+      const { bucketName, objectName } = parseObjectPath(objectEntityPath);
+      const bucket = objectStorageClient.bucket(bucketName);
+      const objectFile = bucket.file(objectName);
+      const [exists] = await objectFile.exists();
+      if (exists) {
+        return objectFile;
+      }
+    }
+    
+    // If not found in public, try private directory
     let entityDir = this.getPrivateObjectDir();
     if (!entityDir.endsWith("/")) {
       entityDir = `${entityDir}/`;
@@ -190,7 +224,29 @@ export class ObjectStorageService {
         // Skip bucket name, get object path
         const objectPath = pathParts.slice(1).join("/");
         
-        // Extract entity ID from private object directory
+        // Try public directories first
+        const publicPaths = this.getPublicObjectSearchPaths();
+        for (const publicPath of publicPaths) {
+          let publicDir = publicPath;
+          if (publicDir.startsWith("/")) {
+            publicDir = publicDir.slice(1);
+          }
+          if (publicDir.endsWith("/")) {
+            publicDir = publicDir.slice(0, -1);
+          }
+          
+          // publicDir format: bucket-name/dir
+          const publicDirParts = publicDir.split("/");
+          if (publicDirParts.length >= 2) {
+            const expectedPrefix = publicDirParts.slice(1).join("/");
+            if (objectPath.startsWith(expectedPrefix + "/")) {
+              const entityId = objectPath.slice(expectedPrefix.length + 1);
+              return `/objects/${entityId}`;
+            }
+          }
+        }
+        
+        // Try private directory
         let privateDir = this.getPrivateObjectDir();
         if (privateDir.startsWith("/")) {
           privateDir = privateDir.slice(1);

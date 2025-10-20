@@ -434,8 +434,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { ObjectStorageService } = await import("./objectStorage");
       const objectStorageService = new ObjectStorageService();
       
-      const { fileType } = req.body;
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL(fileType);
+      const { fileType, visibility = 'public' } = req.body;
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL(fileType, visibility);
       res.json({ uploadURL });
     } catch (error) {
       console.error("Error getting upload URL:", error);
