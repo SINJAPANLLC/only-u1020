@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Flag, 
   AlertTriangle, 
@@ -10,10 +10,14 @@ import {
   Download,
   RefreshCw,
   Clock,
-  AlertCircle
+  AlertCircle,
+  X,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react';
 import { db } from '../../../firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '../../../hooks/use-toast';
 import { 
   AdminPageContainer, 
   AdminPageHeader, 
@@ -49,6 +53,7 @@ const AnimatedNumber = ({ value, duration = 2 }) => {
 };
 
 const ReportManagement = () => {
+  const { toast } = useToast();
   const [reports, setReports] = useState([]);
   const [filteredReports, setFilteredReports] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,6 +69,12 @@ const ReportManagement = () => {
     resolved: 0,
     rejected: 0
   });
+
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [resolveModalOpen, setResolveModalOpen] = useState(false);
+  const [rejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const statusOptions = [
     { value: 'all', label: 'すべて' },
@@ -111,7 +122,11 @@ const ReportManagement = () => {
           reportedContentTitle: data.reportedContentTitle || '',
           description: data.description || '',
           createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
-          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date()
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
+          resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : null,
+          resolvedBy: data.resolvedBy || null,
+          rejectedAt: data.rejectedAt?.toDate ? data.rejectedAt.toDate() : null,
+          rejectedBy: data.rejectedBy || null
         };
       });
       
@@ -166,6 +181,85 @@ const ReportManagement = () => {
     setIsRefreshing(true);
   };
 
+  const handleViewDetails = (report) => {
+    setSelectedReport(report);
+    setDetailModalOpen(true);
+  };
+
+  const handleResolveClick = (report) => {
+    setSelectedReport(report);
+    setResolveModalOpen(true);
+  };
+
+  const handleRejectClick = (report) => {
+    setSelectedReport(report);
+    setRejectModalOpen(true);
+  };
+
+  const handleResolveReport = async () => {
+    if (!selectedReport) return;
+
+    setIsProcessing(true);
+    try {
+      const reportRef = doc(db, 'reports', selectedReport.id);
+      await updateDoc(reportRef, {
+        status: 'resolved',
+        resolvedAt: serverTimestamp(),
+        resolvedBy: 'admin',
+        updatedAt: serverTimestamp()
+      });
+
+      toast({
+        title: '成功',
+        description: `通報ID: ${selectedReport.id} を解決済みにしました`,
+      });
+
+      setResolveModalOpen(false);
+      setSelectedReport(null);
+    } catch (error) {
+      console.error('Error resolving report:', error);
+      toast({
+        title: 'エラー',
+        description: '通報の解決処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleRejectReport = async () => {
+    if (!selectedReport) return;
+
+    setIsProcessing(true);
+    try {
+      const reportRef = doc(db, 'reports', selectedReport.id);
+      await updateDoc(reportRef, {
+        status: 'rejected',
+        rejectedAt: serverTimestamp(),
+        rejectedBy: 'admin',
+        updatedAt: serverTimestamp()
+      });
+
+      toast({
+        title: '成功',
+        description: `通報ID: ${selectedReport.id} を却下しました`,
+      });
+
+      setRejectModalOpen(false);
+      setSelectedReport(null);
+    } catch (error) {
+      console.error('Error rejecting report:', error);
+      toast({
+        title: 'エラー',
+        description: '通報の却下処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'pending': return 'text-yellow-600 bg-yellow-100';
@@ -187,10 +281,13 @@ const ReportManagement = () => {
   };
 
   const formatDate = (date) => {
+    if (!date) return '-';
     return new Date(date).toLocaleDateString('ja-JP', {
       year: 'numeric',
       month: '2-digit',
-      day: '2-digit'
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -370,7 +467,7 @@ const ReportManagement = () => {
                   data-testid={`row-report-${report.id}`}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-gray-900">{report.id}</div>
+                    <div className="text-sm font-semibold text-gray-900">{report.id.substring(0, 8)}...</div>
                     <div className="text-xs text-gray-500 truncate max-w-xs">{report.description}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -396,15 +493,39 @@ const ReportManagement = () => {
                     {formatDate(report.createdAt)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <motion.button
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="text-pink-600 hover:text-pink-900 flex items-center space-x-1"
-                      data-testid={`button-view-${report.id}`}
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>詳細</span>
-                    </motion.button>
+                    <div className="flex items-center space-x-2">
+                      <motion.button
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleViewDetails(report)}
+                        className="text-blue-600 hover:text-blue-900"
+                        data-testid={`button-view-${report.id}`}
+                      >
+                        <Eye className="w-4 h-4" />
+                      </motion.button>
+                      {report.status === 'pending' && (
+                        <>
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleResolveClick(report)}
+                            className="text-green-600 hover:text-green-900"
+                            data-testid={`button-resolve-${report.id}`}
+                          >
+                            <ThumbsUp className="w-4 h-4" />
+                          </motion.button>
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleRejectClick(report)}
+                            className="text-red-600 hover:text-red-900"
+                            data-testid={`button-reject-${report.id}`}
+                          >
+                            <ThumbsDown className="w-4 h-4" />
+                          </motion.button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -418,6 +539,250 @@ const ReportManagement = () => {
           />
         )}
       </AdminTableContainer>
+
+      {/* 詳細モーダル */}
+      <AnimatePresence>
+        {detailModalOpen && selectedReport && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => setDetailModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+              data-testid="modal-report-detail"
+            >
+              <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-gray-900">通報詳細</h2>
+                <button
+                  onClick={() => setDetailModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  data-testid="button-close-detail"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="p-6 space-y-6">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">通報ID</h3>
+                  <p className="text-gray-900">{selectedReport.id}</p>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">タイプ</h3>
+                  <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getPriorityColor(selectedReport.priority)}`}>
+                    {typeOptions.find(t => t.value === selectedReport.type)?.label || selectedReport.type}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">通報内容</h3>
+                  <p className="text-gray-900">{selectedReport.description}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">通報者</h3>
+                    <p className="text-gray-900">{selectedReport.reporterName}</p>
+                    <p className="text-xs text-gray-500">ID: {selectedReport.reporterId}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">対象ユーザー</h3>
+                    <p className="text-gray-900">{selectedReport.reportedUserName}</p>
+                    <p className="text-xs text-gray-500">ID: {selectedReport.reportedUserId}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">対象コンテンツ</h3>
+                  <p className="text-gray-900">{selectedReport.reportedContentType}: {selectedReport.reportedContentTitle}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">ステータス</h3>
+                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(selectedReport.status)}`}>
+                      {statusOptions.find(s => s.value === selectedReport.status)?.label || selectedReport.status}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">優先度</h3>
+                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getPriorityColor(selectedReport.priority)}`}>
+                      {priorityOptions.find(p => p.value === selectedReport.priority)?.label || selectedReport.priority}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-500 mb-2">通報日時</h3>
+                  <p className="text-gray-900">{formatDate(selectedReport.createdAt)}</p>
+                </div>
+
+                {selectedReport.resolvedAt && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">解決日時</h3>
+                    <p className="text-gray-900">{formatDate(selectedReport.resolvedAt)}</p>
+                    <p className="text-xs text-gray-500">処理者: {selectedReport.resolvedBy}</p>
+                  </div>
+                )}
+
+                {selectedReport.rejectedAt && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-500 mb-2">却下日時</h3>
+                    <p className="text-gray-900">{formatDate(selectedReport.rejectedAt)}</p>
+                    <p className="text-xs text-gray-500">処理者: {selectedReport.rejectedBy}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setDetailModalOpen(false)}
+                  className="px-4 py-2 bg-gray-200 rounded-xl text-gray-700 hover:bg-gray-300 transition-colors"
+                  data-testid="button-close-detail-footer"
+                >
+                  閉じる
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 解決確認モーダル */}
+      <AnimatePresence>
+        {resolveModalOpen && selectedReport && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => !isProcessing && setResolveModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full"
+              data-testid="modal-confirm-resolve"
+            >
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-2xl font-bold text-gray-900">通報を解決済みにする</h2>
+              </div>
+
+              <div className="p-6">
+                <p className="text-gray-700 mb-4">
+                  この通報を解決済みにしますか？
+                </p>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm text-gray-600">
+                    <strong>通報ID:</strong> {selectedReport.id.substring(0, 8)}...
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    <strong>通報者:</strong> {selectedReport.reporterName}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setResolveModalOpen(false)}
+                  disabled={isProcessing}
+                  className="px-4 py-2 bg-gray-200 rounded-xl text-gray-700 hover:bg-gray-300 transition-colors disabled:opacity-50"
+                  data-testid="button-cancel-resolve"
+                >
+                  キャンセル
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleResolveReport}
+                  disabled={isProcessing}
+                  className="px-4 py-2 bg-green-600 rounded-xl text-white hover:bg-green-700 transition-colors disabled:opacity-50"
+                  data-testid="button-confirm-resolve"
+                >
+                  {isProcessing ? '処理中...' : '解決済みにする'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 却下確認モーダル */}
+      <AnimatePresence>
+        {rejectModalOpen && selectedReport && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => !isProcessing && setRejectModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full"
+              data-testid="modal-confirm-reject"
+            >
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-2xl font-bold text-gray-900">通報を却下する</h2>
+              </div>
+
+              <div className="p-6">
+                <p className="text-gray-700 mb-4">
+                  この通報を却下しますか？
+                </p>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm text-gray-600">
+                    <strong>通報ID:</strong> {selectedReport.id.substring(0, 8)}...
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    <strong>通報者:</strong> {selectedReport.reporterName}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-6 border-t border-gray-200 flex justify-end space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setRejectModalOpen(false)}
+                  disabled={isProcessing}
+                  className="px-4 py-2 bg-gray-200 rounded-xl text-gray-700 hover:bg-gray-300 transition-colors disabled:opacity-50"
+                  data-testid="button-cancel-reject"
+                >
+                  キャンセル
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={handleRejectReport}
+                  disabled={isProcessing}
+                  className="px-4 py-2 bg-red-600 rounded-xl text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                  data-testid="button-confirm-reject"
+                >
+                  {isProcessing ? '処理中...' : '却下する'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AdminPageContainer>
   );
 };
