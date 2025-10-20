@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { Lock, Eye, EyeOff, Shield, Sparkles, Crown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const AdminLoginPage = () => {
-    const navigate = useNavigate();
+    const [, setLocation] = useLocation();
     const [formData, setFormData] = useState({
         id: '',
         password: ''
@@ -46,7 +46,7 @@ const AdminLoginPage = () => {
             if (response.ok && data.success) {
                 // Session cookie is set automatically by the server (HttpOnly)
                 // No need to manually store anything in sessionStorage
-                navigate('/admin');
+                setLocation('/admin');
             } else {
                 setError(data.error || 'IDまたはパスワードが正しくありません');
             }
