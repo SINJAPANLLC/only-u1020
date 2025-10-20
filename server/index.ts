@@ -28,7 +28,16 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       imgSrc: ["'self'", "data:", "https:", "blob:"],
-      connectSrc: ["'self'", "https://api.stripe.com", "https://firestore.googleapis.com", "wss:"],
+      connectSrc: [
+        "'self'", 
+        "https://api.stripe.com", 
+        "https://firestore.googleapis.com",
+        "https://identitytoolkit.googleapis.com",
+        "https://securetoken.googleapis.com",
+        "https://*.firebaseio.com",
+        "wss://*.firebaseio.com",
+        "wss:"
+      ],
       frameSrc: ["'self'", "https://js.stripe.com"],
     },
   },
