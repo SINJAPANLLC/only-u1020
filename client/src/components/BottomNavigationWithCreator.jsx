@@ -12,23 +12,16 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
     const { unreadCount } = useUnreadMessages();
     const { canCreatePosts, canAccessDashboard } = useCreator();
 
-    // 基本のナビゲーション項目
-    const baseItems = [
+    // ナビゲーション項目
+    const items = [
         { icon: Home, key: "home", onClick: () => navigate("/") },
         { icon: Star, key: "feed", onClick: () => navigate("/feed") },
         { icon: Crown, key: "ranking", onClick: () => navigate("/rankingpage") },
         { icon: MessageCircle, key: "messages", onClick: () => navigate("/messages") },
         { icon: User, key: "account", onClick: () => navigate("/account") },
-    ];
-
-    // クリエイター用の追加項目
-    const creatorItems = [
         { icon: Plus, key: "create", onClick: () => navigate("/create-post") },
         { icon: BarChart3, key: "dashboard", onClick: () => navigate("/creator-dashboard") },
     ];
-
-    // クリエイターが承認されている場合のみ追加項目を含める
-    const items = canCreatePosts ? [...baseItems, ...creatorItems] : baseItems;
 
     return (
         <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 z-50 shadow-sm">
@@ -80,14 +73,14 @@ const BottomNavigationWithCreator = ({ active = "Home" }) => {
                                         </motion.div>
                                     )}
                                     {/* Show special badge for creator features */}
-                                    {item.key === "create" && canCreatePosts && (
+                                    {item.key === "create" && (
                                         <motion.div 
                                             animate={{ scale: [1, 1.2, 1] }}
                                             transition={{ duration: 2, repeat: Infinity }}
                                             className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-pink-500 rounded-full border-2 border-white"
                                         />
                                     )}
-                                    {item.key === "dashboard" && canAccessDashboard && (
+                                    {item.key === "dashboard" && (
                                         <motion.div 
                                             animate={{ scale: [1, 1.2, 1] }}
                                             transition={{ duration: 2, repeat: Infinity }}
