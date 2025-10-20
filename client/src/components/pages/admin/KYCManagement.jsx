@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
   Search,
@@ -11,7 +11,10 @@ import {
   Download,
   RefreshCw,
   FileText,
-  User
+  User,
+  X,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react';
 import {
   AdminPageContainer,
@@ -22,6 +25,9 @@ import {
   AdminEmptyState,
   AdminLoadingState
 } from './AdminPageContainer';
+import { db } from '../../../firebase';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '../../../hooks/use-toast';
 
 const AnimatedNumber = ({ value, duration = 2 }) => {
   const [displayValue, setDisplayValue] = useState(0);
@@ -47,6 +53,7 @@ const AnimatedNumber = ({ value, duration = 2 }) => {
 };
 
 export default function KYCManagement() {
+  const { toast } = useToast();
   const [applications, setApplications] = useState([]);
   const [filteredApplications, setFilteredApplications] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -62,6 +69,10 @@ export default function KYCManagement() {
     needsReview: 0
   });
 
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedApplication, setSelectedApplication] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const statusOptions = [
     { value: 'all', label: 'すべて' },
     { value: 'pending', label: '審査待ち' },
@@ -76,6 +87,39 @@ export default function KYCManagement() {
   }, []);
 
   const loadApplications = () => {
+    setLoading(true);
+    
+    const q = query(collection(db, 'kycApplications'), orderBy('submittedDate', 'desc'));
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const applicationsData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      
+      setApplications(applicationsData);
+      setFilteredApplications(applicationsData);
+      
+      const newStats = {
+        total: applicationsData.length,
+        pending: applicationsData.filter(app => app.status === 'pending').length,
+        approved: applicationsData.filter(app => app.status === 'approved').length,
+        rejected: applicationsData.filter(app => app.status === 'rejected').length,
+        needsReview: applicationsData.filter(app => app.status === 'under_review' || app.status === 'needs_info').length
+      };
+      
+      setStats(newStats);
+      setLoading(false);
+    }, (error) => {
+      console.error('Error loading KYC applications:', error);
+      setLoading(false);
+      loadMockApplications();
+    });
+
+    return unsubscribe;
+  };
+
+  const loadMockApplications = () => {
     const mockApplications = [
       {
         id: 1,
@@ -137,8 +181,85 @@ export default function KYCManagement() {
       rejected: mockApplications.filter(a => a.status === 'rejected').length,
       needsReview: mockApplications.filter(a => a.status === 'under_review' || a.status === 'needs_info').length
     });
+  };
 
-    setLoading(false);
+  const handleApproveApplication = async (application) => {
+    setIsProcessing(true);
+    try {
+      const applicationRef = doc(db, 'kycApplications', application.id.toString());
+      await updateDoc(applicationRef, {
+        status: 'approved',
+        kycStatus: 'approved',
+        isVerified: true,
+        reviewedDate: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      if (application.userId) {
+        const userRef = doc(db, 'users', application.userId);
+        await updateDoc(userRef, {
+          kycStatus: 'approved',
+          isVerified: true,
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      toast({
+        title: '成功',
+        description: `${application.userName}のKYC申請を承認しました`,
+      });
+    } catch (error) {
+      console.error('Error approving application:', error);
+      toast({
+        title: 'エラー',
+        description: 'KYC承認処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleRejectApplication = async (application) => {
+    setIsProcessing(true);
+    try {
+      const applicationRef = doc(db, 'kycApplications', application.id.toString());
+      await updateDoc(applicationRef, {
+        status: 'rejected',
+        kycStatus: 'rejected',
+        isVerified: false,
+        reviewedDate: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      if (application.userId) {
+        const userRef = doc(db, 'users', application.userId);
+        await updateDoc(userRef, {
+          kycStatus: 'rejected',
+          isVerified: false,
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      toast({
+        title: '成功',
+        description: `${application.userName}のKYC申請を却下しました`,
+      });
+    } catch (error) {
+      console.error('Error rejecting application:', error);
+      toast({
+        title: 'エラー',
+        description: 'KYC却下処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const openDetailModal = (application) => {
+    setSelectedApplication(application);
+    setDetailModalOpen(true);
   };
 
   useEffect(() => {
@@ -375,15 +496,44 @@ export default function KYCManagement() {
                     {app.notes || '-'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <motion.button
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="text-pink-600 hover:text-pink-900 flex items-center space-x-1"
-                      data-testid={`button-review-${app.id}`}
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>審査</span>
-                    </motion.button>
+                    <div className="flex items-center space-x-2">
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => openDetailModal(app)}
+                        className="flex items-center space-x-1 px-3 py-1 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
+                        data-testid={`button-detail-${app.id}`}
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>詳細</span>
+                      </motion.button>
+                      {app.status !== 'approved' && app.status !== 'rejected' && (
+                        <>
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleApproveApplication(app)}
+                            disabled={isProcessing}
+                            className="flex items-center space-x-1 px-3 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50"
+                            data-testid={`button-approve-${app.id}`}
+                          >
+                            <CheckCircle className="w-3 h-3" />
+                            <span>承認</span>
+                          </motion.button>
+                          <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleRejectApplication(app)}
+                            disabled={isProcessing}
+                            className="flex items-center space-x-1 px-3 py-1 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
+                            data-testid={`button-reject-${app.id}`}
+                          >
+                            <XCircle className="w-3 h-3" />
+                            <span>却下</span>
+                          </motion.button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -397,6 +547,147 @@ export default function KYCManagement() {
           />
         )}
       </AdminTableContainer>
+
+      {/* 詳細モーダル */}
+      <AnimatePresence>
+        {detailModalOpen && selectedApplication && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => setDetailModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto"
+              data-testid="modal-kyc-detail"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-blue-100 rounded-lg">
+                    <Shield className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">KYC申請詳細</h3>
+                </div>
+                <button
+                  onClick={() => setDetailModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  data-testid="button-close-detail-modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {/* 申請者情報 */}
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center space-x-2">
+                    <User className="w-4 h-4" />
+                    <span>申請者情報</span>
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">氏名</div>
+                      <div className="font-medium text-gray-900">{selectedApplication.userName}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">メールアドレス</div>
+                      <div className="font-medium text-gray-900">{selectedApplication.email}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">ユーザーID</div>
+                      <div className="font-medium text-gray-900">{selectedApplication.userId}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">ステータス</div>
+                      <span className={`inline-flex items-center space-x-1 px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(selectedApplication.status)}`}>
+                        {getStatusIcon(selectedApplication.status)}
+                        <span>{statusOptions.find(s => s.value === selectedApplication.status)?.label}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 書類情報 */}
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center space-x-2">
+                    <FileText className="w-4 h-4" />
+                    <span>提出書類</span>
+                  </h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">書類種別</div>
+                      <div className="font-medium text-gray-900">{selectedApplication.documentType}</div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-gray-500 mb-1">申請日</div>
+                      <div className="font-medium text-gray-900">{formatDate(selectedApplication.submittedDate)}</div>
+                    </div>
+                    {selectedApplication.reviewedDate && (
+                      <div>
+                        <div className="text-xs text-gray-500 mb-1">審査日</div>
+                        <div className="font-medium text-gray-900">{formatDate(selectedApplication.reviewedDate)}</div>
+                      </div>
+                    )}
+                    {selectedApplication.reviewedBy && (
+                      <div>
+                        <div className="text-xs text-gray-500 mb-1">審査者</div>
+                        <div className="font-medium text-gray-900">{selectedApplication.reviewedBy}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 備考 */}
+                {selectedApplication.notes && (
+                  <div className="bg-gray-50 rounded-lg p-4">
+                    <h4 className="font-semibold text-gray-900 mb-2">備考</h4>
+                    <p className="text-sm text-gray-700">{selectedApplication.notes}</p>
+                  </div>
+                )}
+
+                {/* アクションボタン */}
+                {selectedApplication.status !== 'approved' && selectedApplication.status !== 'rejected' && (
+                  <div className="flex space-x-3 pt-4 border-t border-gray-200">
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        handleApproveApplication(selectedApplication);
+                        setDetailModalOpen(false);
+                      }}
+                      disabled={isProcessing}
+                      className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:from-green-600 hover:to-green-700 transition-all disabled:opacity-50"
+                      data-testid="button-approve-modal"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      <span>{isProcessing ? '処理中...' : '承認する'}</span>
+                    </motion.button>
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        handleRejectApplication(selectedApplication);
+                        setDetailModalOpen(false);
+                      }}
+                      disabled={isProcessing}
+                      className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all disabled:opacity-50"
+                      data-testid="button-reject-modal"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      <span>{isProcessing ? '処理中...' : '却下する'}</span>
+                    </motion.button>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AdminPageContainer>
   );
 }

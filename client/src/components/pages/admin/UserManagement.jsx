@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
   Search, 
@@ -12,10 +12,14 @@ import {
   RefreshCw,
   Download,
   ArrowUpRight,
-  Sparkles
+  Sparkles,
+  Trash2,
+  X,
+  AlertTriangle
 } from 'lucide-react';
 import { db } from '../../../firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '../../../hooks/use-toast';
 import { 
   AdminPageContainer, 
   AdminPageHeader, 
@@ -51,6 +55,7 @@ const AnimatedNumber = ({ value, duration = 2 }) => {
 };
 
 const UserManagement = () => {
+  const { toast } = useToast();
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -65,6 +70,12 @@ const UserManagement = () => {
     pending: 0,
     creators: 0
   });
+
+  const [banModalOpen, setBanModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [banReason, setBanReason] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const statusOptions = [
     { value: 'all', label: 'すべて' },
@@ -174,6 +185,110 @@ const UserManagement = () => {
       month: '2-digit',
       day: '2-digit'
     });
+  };
+
+  const handleBanUser = async () => {
+    if (!selectedUser || !banReason.trim()) {
+      toast({
+        title: 'エラー',
+        description: 'BAN理由を入力してください',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const userRef = doc(db, 'users', selectedUser.id);
+      await updateDoc(userRef, {
+        isBanned: true,
+        banReason: banReason.trim(),
+        banDate: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+
+      toast({
+        title: '成功',
+        description: `${selectedUser.displayName}をBANしました`,
+      });
+
+      setBanModalOpen(false);
+      setBanReason('');
+      setSelectedUser(null);
+    } catch (error) {
+      console.error('Error banning user:', error);
+      toast({
+        title: 'エラー',
+        description: 'ユーザーのBAN処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleUnbanUser = async (user) => {
+    setIsProcessing(true);
+    try {
+      const userRef = doc(db, 'users', user.id);
+      await updateDoc(userRef, {
+        isBanned: false,
+        banReason: null,
+        banDate: null,
+        updatedAt: serverTimestamp()
+      });
+
+      toast({
+        title: '成功',
+        description: `${user.displayName}のBANを解除しました`,
+      });
+    } catch (error) {
+      console.error('Error unbanning user:', error);
+      toast({
+        title: 'エラー',
+        description: 'BAN解除処理に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+
+    setIsProcessing(true);
+    try {
+      await deleteDoc(doc(db, 'users', selectedUser.id));
+
+      toast({
+        title: '成功',
+        description: `${selectedUser.displayName}を削除しました`,
+      });
+
+      setDeleteModalOpen(false);
+      setSelectedUser(null);
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      toast({
+        title: 'エラー',
+        description: 'ユーザーの削除に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const openBanModal = (user) => {
+    setSelectedUser(user);
+    setBanReason('');
+    setBanModalOpen(true);
+  };
+
+  const openDeleteModal = (user) => {
+    setSelectedUser(user);
+    setDeleteModalOpen(true);
   };
 
   if (loading) {
@@ -385,15 +500,44 @@ const UserManagement = () => {
                     {formatDate(user.createdAt)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <motion.button
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="text-pink-600 hover:text-pink-900 flex items-center space-x-1"
-                      data-testid={`button-view-${user.id}`}
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>詳細</span>
-                    </motion.button>
+                    <div className="flex items-center space-x-2">
+                      {user.status === 'banned' ? (
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleUnbanUser(user)}
+                          disabled={isProcessing}
+                          className="flex items-center space-x-1 px-3 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50"
+                          data-testid={`button-unban-${user.id}`}
+                        >
+                          <UserCheck className="w-3 h-3" />
+                          <span>UNBAN</span>
+                        </motion.button>
+                      ) : (
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => openBanModal(user)}
+                          disabled={isProcessing}
+                          className="flex items-center space-x-1 px-3 py-1 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
+                          data-testid={`button-ban-${user.id}`}
+                        >
+                          <Ban className="w-3 h-3" />
+                          <span>BAN</span>
+                        </motion.button>
+                      )}
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => openDeleteModal(user)}
+                        disabled={isProcessing}
+                        className="flex items-center space-x-1 px-3 py-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50"
+                        data-testid={`button-delete-${user.id}`}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>削除</span>
+                      </motion.button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -407,6 +551,197 @@ const UserManagement = () => {
           />
         )}
       </AdminTableContainer>
+
+      {/* BANモーダル */}
+      <AnimatePresence>
+        {banModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => !isProcessing && setBanModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
+              data-testid="modal-ban"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-red-100 rounded-lg">
+                    <Ban className="w-6 h-6 text-red-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">ユーザーをBANする</h3>
+                </div>
+                <button
+                  onClick={() => !isProcessing && setBanModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  disabled={isProcessing}
+                  data-testid="button-close-ban-modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {selectedUser && (
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    {selectedUser.photoURL ? (
+                      <img
+                        src={selectedUser.photoURL}
+                        alt={selectedUser.displayName}
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white font-semibold">
+                        {selectedUser.displayName.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-semibold text-gray-900">{selectedUser.displayName}</div>
+                      <div className="text-sm text-gray-500">{selectedUser.email}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  BAN理由 <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={banReason}
+                  onChange={(e) => setBanReason(e.target.value)}
+                  placeholder="BAN理由を入力してください..."
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent resize-none"
+                  disabled={isProcessing}
+                  data-testid="input-ban-reason"
+                />
+              </div>
+
+              <div className="flex space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setBanModalOpen(false)}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  data-testid="button-cancel-ban"
+                >
+                  キャンセル
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleBanUser}
+                  disabled={isProcessing || !banReason.trim()}
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="button-confirm-ban"
+                >
+                  {isProcessing ? '処理中...' : 'BANする'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 削除確認モーダル */}
+      <AnimatePresence>
+        {deleteModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => !isProcessing && setDeleteModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
+              data-testid="modal-delete"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-red-100 rounded-lg">
+                    <AlertTriangle className="w-6 h-6 text-red-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">ユーザーを削除</h3>
+                </div>
+                <button
+                  onClick={() => !isProcessing && setDeleteModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  disabled={isProcessing}
+                  data-testid="button-close-delete-modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {selectedUser && (
+                <>
+                  <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      {selectedUser.photoURL ? (
+                        <img
+                          src={selectedUser.photoURL}
+                          alt={selectedUser.displayName}
+                          className="w-12 h-12 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white font-semibold">
+                          {selectedUser.displayName.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div>
+                        <div className="font-semibold text-gray-900">{selectedUser.displayName}</div>
+                        <div className="text-sm text-gray-500">{selectedUser.email}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-sm text-red-800">
+                      <strong>警告:</strong> このユーザーを削除すると、すべての投稿、コメント、フォロワー情報が完全に削除されます。この操作は取り消せません。
+                    </p>
+                  </div>
+                </>
+              )}
+
+              <div className="flex space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setDeleteModalOpen(false)}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  data-testid="button-cancel-delete"
+                >
+                  キャンセル
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleDeleteUser}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all disabled:opacity-50"
+                  data-testid="button-confirm-delete"
+                >
+                  {isProcessing ? '削除中...' : '削除する'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AdminPageContainer>
   );
 };

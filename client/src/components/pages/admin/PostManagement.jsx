@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileText, 
   Search, 
@@ -10,10 +10,14 @@ import {
   XCircle,
   RefreshCw,
   Download,
-  AlertTriangle
+  AlertTriangle,
+  Trash2,
+  EyeOff,
+  X
 } from 'lucide-react';
 import { db } from '../../../firebase';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '../../../hooks/use-toast';
 import { 
   AdminPageContainer, 
   AdminPageHeader, 
@@ -49,6 +53,7 @@ const AnimatedNumber = ({ value, duration = 2 }) => {
 };
 
 const PostManagement = () => {
+  const { toast } = useToast();
   const [posts, setPosts] = useState([]);
   const [filteredPosts, setFilteredPosts] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,6 +69,10 @@ const PostManagement = () => {
     flagged: 0,
     violations: 0
   });
+
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const statusOptions = [
     { value: 'all', label: 'すべて' },
@@ -181,6 +190,64 @@ const PostManagement = () => {
       month: '2-digit',
       day: '2-digit'
     });
+  };
+
+  const handleToggleVisibility = async (post) => {
+    setIsProcessing(true);
+    try {
+      const postRef = doc(db, 'posts', post.id);
+      const newVisibility = post.status === 'published' ? 'private' : 'public';
+      
+      await updateDoc(postRef, {
+        visibility: newVisibility,
+        updatedAt: serverTimestamp()
+      });
+
+      toast({
+        title: '成功',
+        description: `投稿を${newVisibility === 'private' ? '非公開' : '公開'}に設定しました`,
+      });
+    } catch (error) {
+      console.error('Error toggling visibility:', error);
+      toast({
+        title: 'エラー',
+        description: '公開設定の変更に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDeletePost = async () => {
+    if (!selectedPost) return;
+
+    setIsProcessing(true);
+    try {
+      await deleteDoc(doc(db, 'posts', selectedPost.id));
+
+      toast({
+        title: '成功',
+        description: '投稿を削除しました',
+      });
+
+      setDeleteModalOpen(false);
+      setSelectedPost(null);
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      toast({
+        title: 'エラー',
+        description: '投稿の削除に失敗しました',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const openDeleteModal = (post) => {
+    setSelectedPost(post);
+    setDeleteModalOpen(true);
   };
 
   if (loading) {
@@ -386,15 +453,44 @@ const PostManagement = () => {
                     {formatDate(post.createdAt)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <motion.button
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="text-pink-600 hover:text-pink-900 flex items-center space-x-1"
-                      data-testid={`button-view-${post.id}`}
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>詳細</span>
-                    </motion.button>
+                    <div className="flex items-center space-x-2">
+                      {post.status === 'published' ? (
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleToggleVisibility(post)}
+                          disabled={isProcessing}
+                          className="flex items-center space-x-1 px-3 py-1 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors disabled:opacity-50"
+                          data-testid={`button-hide-${post.id}`}
+                        >
+                          <EyeOff className="w-3 h-3" />
+                          <span>非公開</span>
+                        </motion.button>
+                      ) : (
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleToggleVisibility(post)}
+                          disabled={isProcessing}
+                          className="flex items-center space-x-1 px-3 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors disabled:opacity-50"
+                          data-testid={`button-publish-${post.id}`}
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>公開</span>
+                        </motion.button>
+                      )}
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => openDeleteModal(post)}
+                        disabled={isProcessing}
+                        className="flex items-center space-x-1 px-3 py-1 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50"
+                        data-testid={`button-delete-${post.id}`}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>削除</span>
+                      </motion.button>
+                    </div>
                   </td>
                 </motion.tr>
               ))}
@@ -408,6 +504,92 @@ const PostManagement = () => {
           />
         )}
       </AdminTableContainer>
+
+      {/* 削除確認モーダル */}
+      <AnimatePresence>
+        {deleteModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+            onClick={() => !isProcessing && setDeleteModalOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6"
+              data-testid="modal-delete-post"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-red-100 rounded-lg">
+                    <AlertTriangle className="w-6 h-6 text-red-600" />
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">投稿を削除</h3>
+                </div>
+                <button
+                  onClick={() => !isProcessing && setDeleteModalOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  disabled={isProcessing}
+                  data-testid="button-close-delete-modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {selectedPost && (
+                <>
+                  <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <img
+                        src={selectedPost.thumbnail}
+                        alt={selectedPost.title}
+                        className="w-20 h-14 rounded-lg object-cover"
+                      />
+                      <div className="flex-1">
+                        <div className="font-semibold text-gray-900 line-clamp-1">{selectedPost.title}</div>
+                        <div className="text-sm text-gray-500">by {selectedPost.creator}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-sm text-red-800">
+                      <strong>警告:</strong> この投稿を削除すると、すべてのコメント、いいね、統計情報が完全に削除されます。この操作は取り消せません。
+                    </p>
+                  </div>
+                </>
+              )}
+
+              <div className="flex space-x-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setDeleteModalOpen(false)}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  data-testid="button-cancel-delete"
+                >
+                  キャンセル
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleDeletePost}
+                  disabled={isProcessing}
+                  className="flex-1 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-lg hover:from-red-600 hover:to-red-700 transition-all disabled:opacity-50"
+                  data-testid="button-confirm-delete"
+                >
+                  {isProcessing ? '削除中...' : '削除する'}
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AdminPageContainer>
   );
 };
