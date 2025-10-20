@@ -562,11 +562,17 @@ const SocialFeedScreen = () => {
     const isUpSwipe = distance > 50;
     const isDownSwipe = distance < -50;
 
-    if (isUpSwipe) {
+    // 下スワイプ（下方向）→ 次の投稿（下にスクロール）
+    // 上スワイプ（上方向）→ 前の投稿（上にスクロール）
+    if (isDownSwipe) {
       goToNextPost();
-    } else if (isDownSwipe) {
+    } else if (isUpSwipe) {
       goToPreviousPost();
     }
+    
+    // タッチ位置をリセット
+    setTouchStartY(null);
+    setTouchEndY(null);
   };
 
   // Handle video click to navigate to creator profile
