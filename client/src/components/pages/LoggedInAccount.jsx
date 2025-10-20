@@ -278,15 +278,6 @@ const LoggedInAccountPage = () => {
                                     whileHover={{ scale: 1.01, x: 5 }}
                                     whileTap={{ scale: 0.98 }}
                                     className="block w-full text-left px-5 py-4 hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 transition-all duration-300 font-semibold" 
-                                    onClick={() => handleNavigation('/exclusive-creator-registration')}
-                                    data-testid="button-exclusive-creator"
-                                >
-                                    Only-U独占クリエイター登録
-                                </motion.button>
-                                <motion.button 
-                                    whileHover={{ scale: 1.01, x: 5 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    className="block w-full text-left px-5 py-4 hover:bg-gradient-to-r hover:from-pink-50 hover:to-purple-50 text-gray-800 transition-all duration-300 font-semibold" 
                                     onClick={() => handleNavigation('/creator-ranking')}
                                     data-testid="button-creator-ranking"
                                 >

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, FileText, MoreHorizontal, ChevronRight, Users, LogOut, Shield, Bell, CreditCard, User, Sparkles, Star, Crown } from 'lucide-react';
+import { Settings, FileText, MoreHorizontal, ChevronRight, Users, LogOut, Shield, Bell, CreditCard, User, Sparkles, Star, Crown, DollarSign, History, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { t } from 'i18next';
@@ -43,6 +43,15 @@ const AccountPage = () => {
             items: [
                 { label: '設定', path: '/settings', icon: Settings },
                 { label: 'アカウントを切り替える', path: '/switch-account', icon: Users }
+            ]
+        },
+        {
+            icon: DollarSign,
+            title: 'サービス・プラン',
+            items: [
+                { label: '加入中のプラン', path: '/current-plan', icon: Sparkles },
+                { label: '購入履歴', path: '/purchase-history', icon: History },
+                { label: 'クーポン一覧', path: '/coupons', icon: Tag }
             ]
         },
         {
