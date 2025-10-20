@@ -799,7 +799,16 @@ const ProfilePage = () => {
                     {/* Content Grid */}
                     {contentData.length > 0 ? (
                         <div className="grid grid-cols-3 gap-2">
-                            {contentData.map((content, index) => (
+                            {contentData.map((content, index) => {
+                                if (index === 0) {
+                                    console.log('🎯 First content item:', {
+                                        id: content.id,
+                                        thumbnail: content.thumbnail,
+                                        type: content.type,
+                                        files: content.files?.[0]?.url
+                                    });
+                                }
+                                return (
                                 <motion.div
                                     key={content.id}
                                     initial={{ opacity: 0, scale: 0.9 }}
@@ -833,7 +842,8 @@ const ProfilePage = () => {
                                         </div>
                                     </div>
                                 </motion.div>
-                            ))}
+                                );
+                            })}
                         </div>
                     ) : (
                         <div className="text-center py-12 bg-white rounded-2xl shadow-lg">
