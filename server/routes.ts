@@ -928,6 +928,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Proxy endpoint for Object Storage files
   // Serves files from Object Storage while respecting visibility and ACL policies
+  // Supports Range requests for video streaming
   app.get("/api/proxy/:folder/:filename", async (req, res) => {
     try {
       const { folder, filename } = req.params;
@@ -935,7 +936,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Construct object path (e.g., "public/xxx.mp4" or ".private/xxx.mp4")
       const objectPath = `${folder}/${filename}`;
       
-      console.log('Proxy request for:', objectPath);
+      console.log('Proxy request for:', objectPath, 'Range:', req.headers.range);
       
       // Import ObjectStorageService
       const { ObjectStorageService } = await import("./objectStorage");
@@ -944,21 +945,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get the file from Object Storage
       const file = await objectStorageService.getObjectEntityFile(objectPath);
       
-      // Set appropriate headers
+      // Get file metadata
       const [metadata] = await file.getMetadata();
-      res.setHeader('Content-Type', metadata.contentType || 'application/octet-stream');
-      res.setHeader('Content-Length', metadata.size || 0);
-      res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year cache
+      const fileSize = parseInt(metadata.size || '0');
+      const contentType = metadata.contentType || 'application/octet-stream';
       
-      // Stream the file
-      file.createReadStream()
-        .on('error', (error: any) => {
-          console.error('Error streaming file:', error);
-          if (!res.headersSent) {
-            res.status(500).json({ error: 'Error streaming file' });
-          }
-        })
-        .pipe(res);
+      // Handle Range requests for video streaming
+      const range = req.headers.range;
+      if (range) {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+        const chunkSize = (end - start) + 1;
+        
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunkSize,
+          'Content-Type': contentType,
+          'Cache-Control': 'public, max-age=31536000',
+        });
+        
+        // Stream the requested range
+        file.createReadStream({ start, end })
+          .on('error', (error: any) => {
+            console.error('Error streaming file range:', error);
+            if (!res.headersSent) {
+              res.status(500).end();
+            }
+          })
+          .pipe(res);
+      } else {
+        // No range request, send entire file
+        res.writeHead(200, {
+          'Content-Length': fileSize,
+          'Content-Type': contentType,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': 'public, max-age=31536000',
+        });
+        
+        file.createReadStream()
+          .on('error', (error: any) => {
+            console.error('Error streaming file:', error);
+            if (!res.headersSent) {
+              res.status(500).end();
+            }
+          })
+          .pipe(res);
+      }
     } catch (error: any) {
       console.error('Error proxying file:', error);
       res.status(404).json({ error: 'File not found' });
