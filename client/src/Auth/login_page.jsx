@@ -226,7 +226,6 @@ export default function MyFansLogin() {
                 : "bg-black hover:bg-gray-900 text-white"
             }`}
           >
-            <X size={18} />
             {isXLoading ? "ログイン中..." : t("account.other.X")}
           </motion.button>
 
