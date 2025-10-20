@@ -528,6 +528,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // TEMPORARY: Admin endpoint to create user account
+  // TODO: Remove this endpoint and add proper authentication
+  app.post("/api/admin/create-user", async (req, res) => {
+    try {
+      const { email, password, displayName } = req.body;
+      
+      if (!email || !password || !displayName) {
+        return res.status(400).json({ error: "Email, password, and displayName are required" });
+      }
+
+      const { auth, firestore, admin } = await import('./firebase');
+
+      // Create user in Firebase Authentication
+      const userRecord = await auth.createUser({
+        email,
+        password,
+        displayName,
+        emailVerified: false,
+      });
+
+      console.log('User created in Firebase Auth:', userRecord.uid);
+
+      // Create user profile in Firestore
+      await firestore.collection('users').doc(userRecord.uid).set({
+        displayName,
+        email,
+        photoURL: null,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        lastSeen: admin.firestore.FieldValue.serverTimestamp(),
+        isOnline: false,
+        provider: 'email',
+        stats: {
+          posts: 0,
+          likes: 0,
+          followers: 0,
+          following: 0
+        },
+        bio: '',
+        coverImage: null,
+        isVerified: false,
+        subscriptionPlans: []
+      });
+
+      console.log('User profile created in Firestore');
+
+      res.json({
+        success: true,
+        userId: userRecord.uid,
+        email: userRecord.email,
+        displayName: userRecord.displayName
+      });
+    } catch (error: any) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ error: "Error creating user: " + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
