@@ -947,7 +947,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get file metadata
       const [metadata] = await file.getMetadata();
-      const fileSize = parseInt(metadata.size || '0');
+      const fileSize = parseInt(String(metadata.size || '0'));
       const contentType = metadata.contentType || 'application/octet-stream';
       
       // Handle Range requests for video streaming
