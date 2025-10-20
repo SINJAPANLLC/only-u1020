@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 import { calculateTotalFees, calculateTransferFee, calculatePaymentSchedule } from '../../../utils/revenueCalculation';
 import { PaymentSchedule, PaymentHistory, generatePaymentReport } from '../../../utils/paymentSystem';
+import { db } from '../../../firebase';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 
 const RevenueManagement = () => {
   const [transactions, setTransactions] = useState([]);
@@ -74,9 +76,37 @@ const RevenueManagement = () => {
     { value: 'all', label: 'すべて' }
   ];
 
-  // データを読み込み
+  // Firestoreから取引データをリアルタイム取得
   useEffect(() => {
-    loadTransactions();
+    const transactionsQuery = query(collection(db, 'transactions'), orderBy('createdAt', 'desc'));
+    
+    const unsubscribe = onSnapshot(transactionsQuery, (snapshot) => {
+      const transactionsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        const amount = data.amount || 0;
+        const fees = calculateTotalFees(amount, 0, false);
+        
+        return {
+          id: doc.id,
+          type: data.type || 'subscription',
+          amount: amount,
+          fees: fees,
+          netAmount: amount - fees.totalFees,
+          status: data.status || 'pending',
+          userName: data.userName || data.customerName || 'Unknown',
+          creatorName: data.creatorName || 'Unknown',
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+          completedAt: data.completedAt?.toDate ? data.completedAt.toDate() : null,
+          paymentMethod: data.paymentMethod || 'credit_card',
+          description: data.description || '',
+          metadata: data.metadata || {}
+        };
+      });
+      
+      setTransactions(transactionsData);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   // フィルタリング

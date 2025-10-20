@@ -23,6 +23,8 @@ import {
   Upload,
   RefreshCw
 } from 'lucide-react';
+import { db } from '../../../firebase';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 
 const PostManagement = () => {
   const [posts, setPosts] = useState([]);
@@ -71,9 +73,43 @@ const PostManagement = () => {
     { value: 'violence', label: '暴力' }
   ];
 
-  // 投稿データを読み込み
+  // Firestoreから投稿データをリアルタイム取得
   useEffect(() => {
-    loadPosts();
+    const postsQuery = query(collection(db, 'posts'), orderBy('createdAt', 'desc'));
+    
+    const unsubscribe = onSnapshot(postsQuery, (snapshot) => {
+      const postsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          title: data.title || 'Untitled',
+          description: data.description || '',
+          creator: data.creatorName || data.username || 'Unknown',
+          creatorId: data.userId || data.creatorId || '',
+          type: data.mediaType || (data.videoUrl ? 'video' : data.imageUrl ? 'image' : 'text'),
+          status: data.visibility === 'private' ? 'hidden' : 'published',
+          thumbnail: data.thumbnailUrl || data.imageUrl || '/api/placeholder/300/200',
+          duration: data.duration || '0:00',
+          views: data.viewsCount || 0,
+          likes: data.likesCount || 0,
+          comments: data.commentsCount || 0,
+          shares: data.sharesCount || 0,
+          revenue: data.revenue || 0,
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
+          flagged: data.isFlagged || false,
+          violations: data.violations || [],
+          tags: data.tags || [],
+          isExclusiveContent: data.isExclusiveContent || false,
+          videoUrl: data.videoUrl || null,
+          imageUrl: data.imageUrl || null
+        };
+      });
+      
+      setPosts(postsData);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   // フィルタリング

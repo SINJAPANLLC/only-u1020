@@ -26,6 +26,8 @@ import {
   Send,
   Archive
 } from 'lucide-react';
+import { db } from '../../../firebase';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 
 const ReportManagement = () => {
   const [reports, setReports] = useState([]);
@@ -75,9 +77,42 @@ const ReportManagement = () => {
     { value: 'low', label: '低' }
   ];
 
-  // データを読み込み
+  // Firestoreから通報データをリアルタイム取得
   useEffect(() => {
-    loadReports();
+    const reportsQuery = query(collection(db, 'reports'), orderBy('createdAt', 'desc'));
+    
+    const unsubscribe = onSnapshot(reportsQuery, (snapshot) => {
+      const reportsData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          type: data.type || 'other',
+          priority: data.priority || 'medium',
+          status: data.status || 'pending',
+          reporterId: data.reporterId || '',
+          reporterName: data.reporterName || 'Anonymous',
+          reporterEmail: data.reporterEmail || '',
+          reportedUserId: data.reportedUserId || '',
+          reportedUserName: data.reportedUserName || 'Unknown',
+          reportedUserEmail: data.reportedUserEmail || '',
+          reportedContentId: data.reportedContentId || '',
+          reportedContentType: data.reportedContentType || 'post',
+          reportedContentTitle: data.reportedContentTitle || '',
+          description: data.description || '',
+          evidence: data.evidence || [],
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
+          assignedTo: data.assignedTo || null,
+          resolution: data.resolution || null,
+          resolutionDate: data.resolutionDate?.toDate ? data.resolutionDate.toDate() : null,
+          adminNotes: data.adminNotes || []
+        };
+      });
+      
+      setReports(reportsData);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   // フィルタリング

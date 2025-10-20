@@ -18,6 +18,8 @@ import {
   Download,
   Upload
 } from 'lucide-react';
+import { db } from '../../../firebase';
+import { collection, getDocs, onSnapshot, query, orderBy } from 'firebase/firestore';
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
@@ -59,9 +61,40 @@ const UserManagement = () => {
     { value: 'admin', label: '管理者' }
   ];
 
-  // ユーザーデータを読み込み
+  // Firestoreからユーザーデータをリアルタイム取得
   useEffect(() => {
-    loadUsers();
+    const usersQuery = query(collection(db, 'users'), orderBy('createdAt', 'desc'));
+    
+    const unsubscribe = onSnapshot(usersQuery, (snapshot) => {
+      const usersData = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          username: data.username || data.displayName || 'Unknown',
+          email: data.email || 'No email',
+          displayName: data.displayName || data.username || 'Unknown',
+          role: data.isCreator ? 'creator' : 'user',
+          status: data.isBanned ? 'banned' : 'active',
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
+          lastLogin: data.lastLoginAt?.toDate ? data.lastLoginAt.toDate() : new Date(),
+          postsCount: data.postsCount || 0,
+          followersCount: data.followersCount || 0,
+          followingCount: data.followingCount || 0,
+          totalEarnings: data.totalEarnings || 0,
+          reportsCount: data.reportsCount || 0,
+          isVerified: data.isVerified || false,
+          kycStatus: data.kycStatus || 'not_started',
+          banReason: data.banReason || null,
+          banDate: data.banDate?.toDate ? data.banDate.toDate() : null,
+          photoURL: data.photoURL || null,
+          bio: data.bio || ''
+        };
+      });
+      
+      setUsers(usersData);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   // フィルタリング
