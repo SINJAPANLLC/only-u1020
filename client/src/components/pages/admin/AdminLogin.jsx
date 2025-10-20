@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 const AdminLogin = () => {
@@ -8,30 +8,41 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
-
-  // 管理者認証情報（実際の環境では環境変数やサーバー側で管理）
-  const ADMIN_CREDENTIALS = {
-    username: 'info@sinjapan.jp',
-    password: 'Kazuya8008'
-  };
+  const [, setLocation] = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    // 簡単な認証チェック（実際の環境ではサーバー側で認証）
-    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
-      // 認証成功
-      localStorage.setItem('adminAuth', 'true');
-      localStorage.setItem('adminLoginTime', new Date().toISOString());
-      navigate('/admin');
-    } else {
-      setError('メールアドレスまたはパスワードが正しくありません');
+    try {
+      // Call backend API for authentication
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: username,
+          password: password
+        }),
+        credentials: 'include', // Important: Include cookies in requests
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Session cookie is set automatically by the server (HttpOnly)
+        setLocation('/admin');
+      } else {
+        setError(data.error || 'メールアドレスまたはパスワードが正しくありません');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setError('ログイン中にエラーが発生しました');
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   return (
