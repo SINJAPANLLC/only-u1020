@@ -869,7 +869,7 @@ const SocialFeedScreen = () => {
                     ref={videoRef}
                     src={posts[currentPostIndex].videoUrl}
                     poster={posts[currentPostIndex].thumbnail || posts[currentPostIndex].imageUrl}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     playsInline
                     loop
                     muted={isMuted}

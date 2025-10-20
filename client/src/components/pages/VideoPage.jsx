@@ -465,7 +465,7 @@ const VideoPage = () => {
                                 ref={videoRef}
                                 src={videoData.videoUrl}
                                 poster={videoData.thumbnail}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                                 loop
                                 playsInline
                                 muted={isMuted}
