@@ -1,7 +1,8 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star } from "lucide-react";
+import { Users, UserPlus, FileText, BarChart3, DollarSign, Shield, LogOut, Mail, Bell, Star, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { motion } from "framer-motion";
 
 export default function Sidebar({ open, setOpen, onLogout }) {
   const { t } = useTranslation();
@@ -23,53 +24,73 @@ export default function Sidebar({ open, setOpen, onLogout }) {
     <>
       {/* Overlay on mobile */}
       {open && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           className="fixed inset-0 z-40 bg-black bg-opacity-50 md:hidden"
           onClick={() => setOpen(false)}
         />
       )}
 
+      {/* Sidebar */}
       <aside
-        className={`fixed z-50 inset-y-0 left-0 w-64 bg-white border-r shadow-md transform md:translate-x-0 transition-transform duration-200 ease-in-out 
-        ${open ? "translate-x-0" : "-translate-x-full"} md:relative`}
+        className={`fixed z-50 inset-y-0 left-0 w-64 bg-white border-r border-pink-100 shadow-lg transform md:translate-x-0 transition-transform duration-300 ease-in-out md:relative
+        ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex flex-col h-full">
-          <div className="px-4 py-6 text-xl font-bold border-b">{t('AdminPage.title')}</div>
+          {/* Header */}
+          <div className="px-6 py-5 border-b border-pink-100 bg-gradient-to-r from-pink-50 to-white">
+            <div className="flex items-center space-x-2">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center shadow-md">
+                <Crown className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-800">{t('AdminPage.title')}</h2>
+                <p className="text-xs text-gray-500">管理システム</p>
+              </div>
+            </div>
+          </div>
 
-          <nav className="flex-1 px-2 py-4 space-y-2">
+          {/* Navigation */}
+          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navItems.map(({ name, path, icon: Icon }) => (
               <NavLink
                 key={path}
                 to={path}
+                end={path === "/admin"}
                 className={({ isActive }) =>
-                  `flex items-center px-4 py-2 text-sm rounded-lg transition-colors ${isActive
-                    ? "bg-pink-100 text-pink-600 font-medium"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  `flex items-center px-4 py-3 text-sm rounded-xl transition-all duration-200 ${
+                    isActive
+                      ? "bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-md"
+                      : "text-gray-700 hover:bg-pink-50 hover:text-pink-600"
                   }`
                 }
+                onClick={() => setOpen(false)}
               >
-                <Icon className="w-5 h-5 mr-3" />
-                {name}
+                {({ isActive }) => (
+                  <>
+                    <Icon className={`w-5 h-5 mr-3 ${isActive ? 'text-white' : 'text-gray-400'}`} />
+                    <span className="font-medium">{name}</span>
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
 
-          {/* Bottom Logo and Logout */}
-          <div className="p-4 border-t">
+          {/* Bottom section */}
+          <div className="p-4 border-t border-pink-100 bg-gradient-to-r from-pink-50 to-white">
             <button
               onClick={onLogout}
-              className="w-full flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors mb-4"
+              className="w-full flex items-center justify-center px-4 py-3 text-sm text-white bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg mb-4"
+              data-testid="button-admin-logout"
             >
-              <LogOut className="w-5 h-5 mr-3" />
-              ログアウト
+              <LogOut className="w-5 h-5 mr-2" />
+              <span className="font-medium">ログアウト</span>
             </button>
+            
             <div className="text-center">
-              <img
-                src="/logo192.png"
-                alt="Logo"
-                className="w-16 h-16 mx-auto mb-2"
-              />
-              <p className="text-xs text-gray-500">© 2025 SIN JAPAN LLC</p>
+              <p className="text-xs text-gray-500 font-medium">© 2025 SIN JAPAN LLC</p>
             </div>
           </div>
         </div>
