@@ -44,7 +44,7 @@ const PaymentForm = ({ amount, planId, planName, onSuccess, onCancel }) => {
         return;
       }
 
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: `${window.location.origin}/payment-success`,
@@ -55,9 +55,13 @@ const PaymentForm = ({ amount, planId, planName, onSuccess, onCancel }) => {
       if (error) {
         setErrorMessage(error.message);
         setIsProcessing(false);
-      } else {
+      } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         // Payment successful
         onSuccess();
+      } else {
+        // Payment is processing or requires action
+        setErrorMessage('決済の処理中です。しばらくお待ちください。');
+        setIsProcessing(false);
       }
     } catch (err) {
       setErrorMessage('決済処理中にエラーが発生しました');
@@ -160,6 +164,13 @@ const HighQualityPlanPage = () => {
           planName: '高画質プラン - 月額プラン',
         }),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        alert(errorData.error || '決済の準備中にエラーが発生しました');
+        setIsLoadingPayment(false);
+        return;
+      }
 
       const data = await response.json();
       
@@ -299,8 +310,8 @@ const HighQualityPlanPage = () => {
       {/* Payment Details Modal */}
       <AnimatePresence>
         {showPaymentDetails && (
-          <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50" onClick={() => setShowPaymentDetails(false)}>
-            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl p-6 w-full max-w-md">
+          <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50" onClick={() => setShowPaymentDetails(false)} data-testid="modal-payment-details">
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl p-6 w-full max-w-md" data-testid="container-payment-details">
               <h3 className="text-xl font-bold text-gray-900 mb-4">お支払い詳細</h3>
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between"><span className="text-gray-600">月額料金（税抜）</span><span className="font-bold">{formatCurrency(priceExcludingTax)}</span></div>
@@ -325,12 +336,13 @@ const HighQualityPlanPage = () => {
       {/* Stripe Payment Form Modal */}
       <AnimatePresence>
         {showPaymentForm && clientSecret && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" data-testid="modal-payment-form">
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }} 
               animate={{ opacity: 1, scale: 1 }} 
               exit={{ opacity: 0, scale: 0.9 }}
               className="bg-white rounded-3xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"
+              data-testid="container-payment-form"
             >
               <h3 className="text-2xl font-bold text-gray-900 mb-2">お支払い情報</h3>
               <p className="text-gray-600 mb-6">安全な決済でプランに登録</p>
@@ -352,12 +364,13 @@ const HighQualityPlanPage = () => {
       {/* Success Modal */}
       <AnimatePresence>
         {paymentSuccess && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" data-testid="modal-payment-success">
             <motion.div 
               initial={{ opacity: 0, scale: 0.8 }} 
               animate={{ opacity: 1, scale: 1 }} 
               exit={{ opacity: 0, scale: 0.8 }}
               className="bg-white rounded-3xl p-8 w-full max-w-md text-center"
+              data-testid="container-payment-success"
             >
               <motion.div
                 initial={{ scale: 0 }}

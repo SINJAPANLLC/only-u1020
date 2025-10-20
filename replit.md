@@ -50,6 +50,60 @@ The platform is built with a React frontend using Vite, Tailwind CSS for styling
 
 ## Recent Changes (2025-10-20)
 
+### Stripe Payment Integration - Subscription Plan Purchases
+**Core Features:**
+*   Complete Stripe payment integration for subscription plan purchases
+*   Backend payment intent endpoint: POST `/api/create-payment-intent`
+*   Stripe Elements integration with PaymentElement component
+*   Payment status verification (`paymentIntent.status === 'succeeded'`)
+*   Firestore persistence for subscription and purchase history
+
+**Payment Flow:**
+*   User selects subscription plan (e.g., 高画質プラン - ¥980/month)
+*   Payment details modal shows price breakdown (tax-exclusive + 10% consumption tax)
+*   Stripe payment form with secure card input via Stripe Elements
+*   Real-time payment status checking with proper error handling
+*   Success confirmation with automatic Firestore data saving
+
+**Backend Implementation (server/routes.ts):**
+*   Stripe SDK initialization with API version `2025-09-30.clover`
+*   Payment intent creation with JPY currency (no decimal conversion needed)
+*   Metadata tracking (planId, planName)
+*   Automatic payment methods enabled
+*   Proper error handling with descriptive messages
+
+**Frontend Implementation (HighQualityPlanPage.jsx):**
+*   Three-modal flow: Payment Details → Stripe Form → Success
+*   PaymentForm component with Elements wrapper
+*   Payment verification: Only calls `onSuccess` when `paymentIntent.status === 'succeeded'`
+*   Response validation: Checks `response.ok` before proceeding
+*   Error display with user-friendly messages
+
+**Firestore Data Structure:**
+*   Subscription: `users/{uid}/subscriptions/highQualityPlan`
+    *   Fields: planId, planName, price, status, startDate, nextBillingDate
+*   Purchase History: `purchases` collection
+    *   Fields: userId, planId, planName, amount, currency, status, paymentMethod, createdAt
+
+**UI/UX Design:**
+*   Pink-only gradient theme throughout all modals
+*   Smooth animations with Framer Motion
+*   Loading states during payment processing
+*   Success modal with auto-redirect (3 seconds)
+*   Comprehensive data-testid attributes:
+    *   `button-subscribe`, `button-proceed-payment`
+    *   `button-cancel-payment`, `button-confirm-payment`
+    *   `modal-payment-details`, `modal-payment-form`, `modal-payment-success`
+    *   `container-payment-details`, `container-payment-form`, `container-payment-success`
+    *   `form-payment`, `text-error`, `text-total-amount`
+
+**Security & Validation:**
+*   Environment variable validation for STRIPE_SECRET_KEY
+*   Payment amount validation (must be > 0)
+*   Payment intent status verification before success
+*   Server-side error messages properly surfaced to frontend
+*   No premature success handling (prevents false positives)
+
 ### Payment System Implementation - Transfer Request & Fee Calculations
 **Core Features:**
 *   Complete payment calculation system with accurate fee calculations
