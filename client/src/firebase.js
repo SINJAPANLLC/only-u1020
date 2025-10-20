@@ -7,14 +7,14 @@ import { getDatabase } from "firebase/database";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBDgSMGmVi8xnuc0fF-71NdhBrD7HTUdLU",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "only-u-92072.firebaseapp.com",
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://only-u-92072-default-rtdb.firebaseio.com/",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "only-u-92072",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "only-u-92072.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "608349684129",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:608349684129:web:placeholder-app-id",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-PLACEHOLDER-ID"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "PLEASE_PROVIDE_ACTUAL_API_KEY", // TODO: 実際のAPIキーに置き換えてください
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "onlyu1020-c6696.firebaseapp.com",
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://onlyu1020-c6696-default-rtdb.firebaseio.com", // TODO: Realtime Database URLを設定
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "onlyu1020-c6696",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "onlyu1020-c6696.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "627626524087",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:627626524087:web:3fb2db22334c6c4e79bc32",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-M3V52VC833"
 };
 
 // Initialize Firebase
