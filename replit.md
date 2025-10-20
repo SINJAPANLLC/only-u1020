@@ -71,3 +71,10 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
     - Subscriber access verification queries Firestore `subscriptions` collection with `status == 'active'` check
 *   **Path Normalization Fix**: Updated `getObjectEntityUploadURL()` to store files directly in `${privateDir}/` without `/uploads/` subdirectory for consistent ACL metadata binding.
 *   **Firestore Metadata Persistence**: `/api/content/upload-complete` now saves both normalized path (`/objects/<uuid>`) and actual storage path (`gs://bucket/path`) to Firestore `content_uploads` collection.
+*   **Exclusive Content Feature**: Implemented subscriber-only content system:
+    - Added "限定コンテンツ（サブスク限定）" toggle in CreatePostPage for creators to mark posts as exclusive
+    - Posts save `visibility: 'public' | 'private'` and `isExclusiveContent` fields to Firestore
+    - Public posts (samples) appear in feed; private posts (exclusive content) require active subscription
+    - Feed now filters to show only `visibility == 'public'` posts
+    - Profile pages display all posts with `visibility` field for future UI indicators
+    - Backend `/api/content/upload-complete` accepts optional `aclRules` for subscriber-only ACL policies
