@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import BottomNavigationWithCreator from '../../BottomNavigationWithCreator';
 import {
@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../../../firebase';
 
 
 const GenreSubcategoryPage = ({ selectedGenre, onBack, onSubcategorySelect }) => {
@@ -29,85 +31,130 @@ const GenreSubcategoryPage = ({ selectedGenre, onBack, onSubcategorySelect }) =>
         { id: 2, title: t('notices.termsUpdate'), icon: Info }
     ];
 
+    // State for dynamic genre counts
+    const [genreCounts, setGenreCounts] = useState({});
 
-    // Genre data with subcategories
+    // Function to get genre count from Firestore
+    const getGenreCount = async (genreName) => {
+        try {
+            const postsRef = collection(db, 'posts');
+            const q = query(postsRef, where('genres', 'array-contains', genreName));
+            const querySnapshot = await getDocs(q);
+            return querySnapshot.size;
+        } catch (error) {
+            console.error(`Error getting count for genre "${genreName}":`, error);
+            return 0;
+        }
+    };
+
+    // Load genre counts on mount
+    useEffect(() => {
+        const fetchAllGenreCounts = async () => {
+            const allGenreNames = [
+                // Appearance
+                'ロリ顔', '地味顔', 'ギャル', 'お姉さん', '熟女', 'デカ尻', '巨乳', '貧乳', '入れ墨',
+                // Play
+                '正常位', '騎乗位', 'バック', '種付けプレス', 'フェラチオ', 'パイずり', '中だし', '顔射', 
+                '言葉責め', 'クンニ', '玩具', '潮吹き（女）', 'アナル', '企画',
+                // Situation
+                '複数プレイ', '女性優位', '寝取られ', '野外・露出', 'オナニー', 'ハメ撮り', 'コスプレ', 
+                '主観', '盗撮', 'レイプ', 'ＧＬ', 'ＢＬ',
+                // Abnormal
+                '緊縛', '浣腸', '調教', '拡張', '殴打', '女装・男の娘', '潮吹き（男）', '尿道', 'その他フェチ',
+                // Other
+                '会いに行ける', 'イベント', 'HowTo', 'ASMR'
+            ];
+
+            const counts = {};
+            for (const genreName of allGenreNames) {
+                const count = await getGenreCount(genreName);
+                counts[genreName] = count;
+            }
+            setGenreCounts(counts);
+            console.log('📊 All genre counts loaded:', counts);
+        };
+
+        fetchAllGenreCounts();
+    }, []);
+
+    // Genre data with subcategories (counts will be updated from state)
     const genreData = {
         appearance: {
             title: 'ビジュアル',
             icon: User,
             subcategories: [
-                { name: 'ロリ顔', posts: '97,902 posts' },
-                { name: '地味顔', posts: '66,327 posts' },
-                { name: 'ギャル', posts: '60,570 posts' },
-                { name: 'お姉さん', posts: '24,470 posts' },
-                { name: '熟女', posts: '23,472 posts' },
-                { name: 'デカ尻', posts: '18,726 posts' },
-                { name: '巨乳', posts: '17,467 posts' },
-                { name: '貧乳', posts: '16,680 posts' },
-                { name: '入れ墨', posts: '13,701 posts' }
+                { name: 'ロリ顔', posts: `${(genreCounts['ロリ顔'] || 0).toLocaleString()} posts` },
+                { name: '地味顔', posts: `${(genreCounts['地味顔'] || 0).toLocaleString()} posts` },
+                { name: 'ギャル', posts: `${(genreCounts['ギャル'] || 0).toLocaleString()} posts` },
+                { name: 'お姉さん', posts: `${(genreCounts['お姉さん'] || 0).toLocaleString()} posts` },
+                { name: '熟女', posts: `${(genreCounts['熟女'] || 0).toLocaleString()} posts` },
+                { name: 'デカ尻', posts: `${(genreCounts['デカ尻'] || 0).toLocaleString()} posts` },
+                { name: '巨乳', posts: `${(genreCounts['巨乳'] || 0).toLocaleString()} posts` },
+                { name: '貧乳', posts: `${(genreCounts['貧乳'] || 0).toLocaleString()} posts` },
+                { name: '入れ墨', posts: `${(genreCounts['入れ墨'] || 0).toLocaleString()} posts` }
             ]
         },
         play: {
             title: 'プレイ',
             icon: Play,
             subcategories: [
-                { name: '正常位', posts: '11,804 posts' },
-                { name: '騎乗位', posts: '5,576 posts' },
-                { name: 'バック', posts: '4,676 posts' },
-                { name: '種付けプレス', posts: '3,770 posts' },
-                { name: 'フェラチオ', posts: '2,227 posts' },
-                { name: 'パイずり', posts: '1,500 posts' },
-                { name: '中だし', posts: '1,200 posts' },
-                { name: '顔射', posts: '1,000 posts' },
-                { name: '言葉責め', posts: '900 posts' },
-                { name: 'クンニ', posts: '800 posts' },
-                { name: '玩具', posts: '700 posts' },
-                { name: '潮吹き（女）', posts: '600 posts' },
-                { name: 'アナル', posts: '500 posts' },
-                { name: '企画', posts: '400 posts' }
+                { name: '正常位', posts: `${(genreCounts['正常位'] || 0).toLocaleString()} posts` },
+                { name: '騎乗位', posts: `${(genreCounts['騎乗位'] || 0).toLocaleString()} posts` },
+                { name: 'バック', posts: `${(genreCounts['バック'] || 0).toLocaleString()} posts` },
+                { name: '種付けプレス', posts: `${(genreCounts['種付けプレス'] || 0).toLocaleString()} posts` },
+                { name: 'フェラチオ', posts: `${(genreCounts['フェラチオ'] || 0).toLocaleString()} posts` },
+                { name: 'パイずり', posts: `${(genreCounts['パイずり'] || 0).toLocaleString()} posts` },
+                { name: '中だし', posts: `${(genreCounts['中だし'] || 0).toLocaleString()} posts` },
+                { name: '顔射', posts: `${(genreCounts['顔射'] || 0).toLocaleString()} posts` },
+                { name: '言葉責め', posts: `${(genreCounts['言葉責め'] || 0).toLocaleString()} posts` },
+                { name: 'クンニ', posts: `${(genreCounts['クンニ'] || 0).toLocaleString()} posts` },
+                { name: '玩具', posts: `${(genreCounts['玩具'] || 0).toLocaleString()} posts` },
+                { name: '潮吹き（女）', posts: `${(genreCounts['潮吹き（女）'] || 0).toLocaleString()} posts` },
+                { name: 'アナル', posts: `${(genreCounts['アナル'] || 0).toLocaleString()} posts` },
+                { name: '企画', posts: `${(genreCounts['企画'] || 0).toLocaleString()} posts` }
             ]
         },
         situation: {
             title: 'シチュエーション',
             icon: MapPin,
             subcategories: [
-                { name: '複数プレイ', posts: '350 posts' },
-                { name: '女性優位', posts: '300 posts' },
-                { name: '寝取られ', posts: '280 posts' },
-                { name: '野外・露出', posts: '250 posts' },
-                { name: 'オナニー', posts: '220 posts' },
-                { name: 'ハメ撮り', posts: '200 posts' },
-                { name: 'コスプレ', posts: '180 posts' },
-                { name: '主観', posts: '160 posts' },
-                { name: '盗撮', posts: '140 posts' },
-                { name: 'レイプ', posts: '120 posts' },
-                { name: 'ＧＬ', posts: '100 posts' },
-                { name: 'ＢＬ', posts: '90 posts' }
+                { name: '複数プレイ', posts: `${(genreCounts['複数プレイ'] || 0).toLocaleString()} posts` },
+                { name: '女性優位', posts: `${(genreCounts['女性優位'] || 0).toLocaleString()} posts` },
+                { name: '寝取られ', posts: `${(genreCounts['寝取られ'] || 0).toLocaleString()} posts` },
+                { name: '野外・露出', posts: `${(genreCounts['野外・露出'] || 0).toLocaleString()} posts` },
+                { name: 'オナニー', posts: `${(genreCounts['オナニー'] || 0).toLocaleString()} posts` },
+                { name: 'ハメ撮り', posts: `${(genreCounts['ハメ撮り'] || 0).toLocaleString()} posts` },
+                { name: 'コスプレ', posts: `${(genreCounts['コスプレ'] || 0).toLocaleString()} posts` },
+                { name: '主観', posts: `${(genreCounts['主観'] || 0).toLocaleString()} posts` },
+                { name: '盗撮', posts: `${(genreCounts['盗撮'] || 0).toLocaleString()} posts` },
+                { name: 'レイプ', posts: `${(genreCounts['レイプ'] || 0).toLocaleString()} posts` },
+                { name: 'ＧＬ', posts: `${(genreCounts['ＧＬ'] || 0).toLocaleString()} posts` },
+                { name: 'ＢＬ', posts: `${(genreCounts['ＢＬ'] || 0).toLocaleString()} posts` }
             ]
         },
         abnormal: {
             title: 'アブノーマル',
             icon: Heart,
             subcategories: [
-                { name: '緊縛', posts: '80 posts' },
-                { name: '浣腸', posts: '70 posts' },
-                { name: '調教', posts: '60 posts' },
-                { name: '拡張', posts: '50 posts' },
-                { name: '殴打', posts: '40 posts' },
-                { name: '女装・男の娘', posts: '35 posts' },
-                { name: '潮吹き（男）', posts: '30 posts' },
-                { name: '尿道', posts: '25 posts' },
-                { name: 'その他フェチ', posts: '20 posts' }
+                { name: '緊縛', posts: `${(genreCounts['緊縛'] || 0).toLocaleString()} posts` },
+                { name: '浣腸', posts: `${(genreCounts['浣腸'] || 0).toLocaleString()} posts` },
+                { name: '調教', posts: `${(genreCounts['調教'] || 0).toLocaleString()} posts` },
+                { name: '拡張', posts: `${(genreCounts['拡張'] || 0).toLocaleString()} posts` },
+                { name: '殴打', posts: `${(genreCounts['殴打'] || 0).toLocaleString()} posts` },
+                { name: '女装・男の娘', posts: `${(genreCounts['女装・男の娘'] || 0).toLocaleString()} posts` },
+                { name: '潮吹き（男）', posts: `${(genreCounts['潮吹き（男）'] || 0).toLocaleString()} posts` },
+                { name: '尿道', posts: `${(genreCounts['尿道'] || 0).toLocaleString()} posts` },
+                { name: 'その他フェチ', posts: `${(genreCounts['その他フェチ'] || 0).toLocaleString()} posts` }
             ]
         },
         other: {
             title: 'その他',
             icon: Shirt,
             subcategories: [
-                { name: '会いに行ける', posts: '15 posts' },
-                { name: 'イベント', posts: '12 posts' },
-                { name: 'HowTo', posts: '10 posts' },
-                { name: 'ASMR', posts: '8 posts' }
+                { name: '会いに行ける', posts: `${(genreCounts['会いに行ける'] || 0).toLocaleString()} posts` },
+                { name: 'イベント', posts: `${(genreCounts['イベント'] || 0).toLocaleString()} posts` },
+                { name: 'HowTo', posts: `${(genreCounts['HowTo'] || 0).toLocaleString()} posts` },
+                { name: 'ASMR', posts: `${(genreCounts['ASMR'] || 0).toLocaleString()} posts` }
             ]
         }
     };

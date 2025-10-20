@@ -32,7 +32,7 @@ const UserContentPage = () => {
     
     // const { contentType = 'purchased' } = useParams();
 
-    const [filter, setFilter] = useState('all');
+    const [filter, setFilter] = useState('video');
     const [sort, setSort] = useState('New');
     const [activeTab, setActiveTab] = useState('purchased');
     const [localLikedPosts, setLocalLikedPosts] = useState(new Set());
@@ -548,15 +548,6 @@ const UserContentPage = () => {
                 <div className="bg-white px-4 py-3 border-b border-gray-200">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
-                            <button
-                                onClick={() => setFilter('all')}
-                                className={`px-3 py-1 rounded border text-sm ${filter === 'all'
-                                    ? 'border-pink-600 text-pink-600 bg-pink-50'
-                                    : 'border-gray-300 text-gray-600'
-                                    }`}
-                            >
-                                すべて
-                            </button>
                             <button
                                 onClick={() => setFilter('video')}
                                 className={`p-2 rounded border ${filter === 'video'
