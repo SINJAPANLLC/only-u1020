@@ -19,7 +19,8 @@ import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
 import { db } from '../../firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, increment } from 'firebase/firestore';
+import { useAuth } from '../../context/AuthContext';
 
 const VideoPage = () => {
     const { id } = useParams();
@@ -46,7 +47,12 @@ const VideoPage = () => {
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [videoData, setVideoData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [showCommentModal, setShowCommentModal] = useState(false);
+    const [comments, setComments] = useState([]);
+    const [newComment, setNewComment] = useState('');
+    const [loadingComments, setLoadingComments] = useState(false);
     const containerRef = useRef(null);
+    const { currentUser } = useAuth();
 
     // URL変換ヘルパー関数
     const convertToProxyUrl = (url) => {
@@ -152,6 +158,62 @@ const VideoPage = () => {
             fetchPostData();
         }
     }, [id, navigate]);
+
+    // コメントをリアルタイムで読み込む
+    useEffect(() => {
+        if (!id) return;
+
+        setLoadingComments(true);
+        const commentsRef = collection(db, 'posts', id, 'comments');
+        const q = query(commentsRef, orderBy('createdAt', 'desc'));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const commentsData = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            setComments(commentsData);
+            setLoadingComments(false);
+        }, (error) => {
+            console.error('Error loading comments:', error);
+            setLoadingComments(false);
+        });
+
+        return () => unsubscribe();
+    }, [id]);
+
+    // コメント送信
+    const handleSendComment = async () => {
+        if (!newComment.trim() || !currentUser) return;
+
+        try {
+            const commentsRef = collection(db, 'posts', id, 'comments');
+            await addDoc(commentsRef, {
+                text: newComment,
+                userId: currentUser.uid,
+                userName: currentUser.displayName || 'ユーザー',
+                userAvatar: currentUser.photoURL || 'https://via.placeholder.com/150',
+                createdAt: new Date()
+            });
+
+            // コメント数をインクリメント
+            const postRef = doc(db, 'posts', id);
+            await updateDoc(postRef, {
+                commentCount: increment(1)
+            });
+
+            setNewComment('');
+            if (videoData) {
+                setVideoData({
+                    ...videoData,
+                    comments: videoData.comments + 1
+                });
+            }
+        } catch (error) {
+            console.error('Error sending comment:', error);
+            alert('コメントの送信に失敗しました');
+        }
+    };
 
     // Handle video playback
     const toggleVideoPlayback = () => {
@@ -576,7 +638,7 @@ const VideoPage = () => {
                             whileHover={{ scale: 1.15 }}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                alert('コメント機能は準備中です');
+                                setShowCommentModal(true);
                             }}
                             onMouseDown={(e) => e.stopPropagation()}
                             onTouchStart={(e) => e.stopPropagation()}
@@ -661,7 +723,9 @@ const VideoPage = () => {
                                 whileHover={{ scale: 1.02 }}
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    alert('本編を視聴する機能は準備中です');
+                                    if (videoData?.userId) {
+                                        navigate(`/profile/${videoData.userId}`);
+                                    }
                                 }}
                                 className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2.5 px-4 rounded-lg flex items-center shadow-lg"
                                 data-testid="button-watch-main-video"
@@ -694,22 +758,6 @@ const VideoPage = () => {
                             {videoData?.description || '説明'}
                         </motion.div>
 
-                        {/* More Button */}
-                        <motion.button 
-                            className="text-white text-xs mb-2 flex items-center text-left"
-                            whileTap={{ scale: 0.95 }}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.5 }}
-                        >
-                            もっと見る
-                            <motion.div
-                                animate={{ y: [0, 2, 0] }}
-                                transition={{ duration: 1.5, repeat: Infinity }}
-                            >
-                                <ChevronDown size={14} className="ml-0.5" strokeWidth={2} />
-                            </motion.div>
-                        </motion.button>
 
                         {/* Tags */}
                         <motion.div 
@@ -738,6 +786,116 @@ const VideoPage = () => {
 
             {/* Bottom Navigation */}
             <BottomNavigationWithCreator />
+
+            {/* Comment Modal */}
+            <AnimatePresence>
+                {showCommentModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-end bg-black/50"
+                        onClick={() => setShowCommentModal(false)}
+                    >
+                        <motion.div
+                            initial={{ y: '100%' }}
+                            animate={{ y: 0 }}
+                            exit={{ y: '100%' }}
+                            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                            className="w-full bg-white rounded-t-3xl max-h-[80vh] flex flex-col"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Modal Header */}
+                            <div className="flex items-center justify-between p-4 border-b">
+                                <h3 className="text-lg font-bold">コメント {comments.length}</h3>
+                                <button
+                                    onClick={() => setShowCommentModal(false)}
+                                    className="text-gray-500 hover:text-gray-700"
+                                    data-testid="button-close-comments"
+                                >
+                                    <MoreHorizontal size={24} className="rotate-90" />
+                                </button>
+                            </div>
+
+                            {/* Comments List */}
+                            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                                {loadingComments ? (
+                                    <div className="text-center text-gray-500 py-8">読み込み中...</div>
+                                ) : comments.length === 0 ? (
+                                    <div className="text-center text-gray-500 py-8">
+                                        まだコメントがありません<br />最初のコメントを投稿しましょう！
+                                    </div>
+                                ) : (
+                                    comments.map((comment) => (
+                                        <motion.div
+                                            key={comment.id}
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            className="flex space-x-3"
+                                            data-testid={`comment-${comment.id}`}
+                                        >
+                                            <img
+                                                src={comment.userAvatar}
+                                                alt={comment.userName}
+                                                className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                            />
+                                            <div className="flex-1">
+                                                <div className="flex items-center space-x-2">
+                                                    <span className="font-semibold text-sm">{comment.userName}</span>
+                                                    <span className="text-xs text-gray-500">
+                                                        {comment.createdAt && new Date(comment.createdAt.seconds * 1000).toLocaleDateString('ja-JP')}
+                                                    </span>
+                                                </div>
+                                                <p className="text-sm text-gray-800 mt-1">{comment.text}</p>
+                                            </div>
+                                        </motion.div>
+                                    ))
+                                )}
+                            </div>
+
+                            {/* Comment Input */}
+                            {currentUser ? (
+                                <div className="p-4 border-t bg-white">
+                                    <div className="flex space-x-3">
+                                        <img
+                                            src={currentUser.photoURL || 'https://via.placeholder.com/150'}
+                                            alt={currentUser.displayName || 'You'}
+                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                        />
+                                        <div className="flex-1 flex space-x-2">
+                                            <input
+                                                type="text"
+                                                value={newComment}
+                                                onChange={(e) => setNewComment(e.target.value)}
+                                                onKeyPress={(e) => {
+                                                    if (e.key === 'Enter' && newComment.trim()) {
+                                                        handleSendComment();
+                                                    }
+                                                }}
+                                                placeholder="コメントを入力..."
+                                                className="flex-1 px-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500"
+                                                data-testid="input-comment"
+                                            />
+                                            <button
+                                                onClick={handleSendComment}
+                                                disabled={!newComment.trim()}
+                                                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                                                data-testid="button-send-comment"
+                                            >
+                                                送信
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="p-4 border-t bg-gray-50 text-center">
+                                    <p className="text-gray-600 text-sm">コメントするにはログインしてください</p>
+                                </div>
+                            )}
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </>
     );
 };
