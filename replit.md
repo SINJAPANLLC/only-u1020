@@ -53,6 +53,19 @@ The platform uses a React frontend with Vite, Tailwind CSS, and Framer Motion. I
 
 ## Recent Changes
 
+### October 20, 2025 - Firestore Performance Optimization
+*   **Firestore Query Optimizations for Production Deployment**:
+    - **ProfilePage.jsx**: Added `limit(50)` and `orderBy('createdAt', 'desc')` to user posts query
+      - Reduced data fetching from all posts to latest 50 posts
+      - Removed redundant client-side sorting (now handled by Firestore server-side)
+    - **admin/Posts.jsx**: Fixed N+1 query problem with batch user data fetching
+      - Implemented batch queries using `where('__name__', 'in', userIds)` pattern
+      - Chunks user IDs into groups of 10 (Firestore limitation)
+      - Stores user data in Map for efficient lookup
+      - Performance improvement: N individual queries → ceil(N/10) batch queries
+    - **feed.jsx**: Already optimized with `limit(20)` - no changes needed
+    - All optimizations architect-reviewed and approved
+
 ### October 20, 2025 - Creator Registration KYC Approval Flow
 *   **Creator Registration & KYC Approval System**:
     - Integrated CreatorPhoneVerificationPage with Firestore creatorApplications collection
