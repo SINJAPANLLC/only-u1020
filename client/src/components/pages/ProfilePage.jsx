@@ -818,11 +818,21 @@ const ProfilePage = () => {
                                     className="relative aspect-square bg-gradient-to-br from-pink-100 to-pink-200 rounded-lg overflow-hidden cursor-pointer shadow-md"
                                     data-testid={`content-${content.id}`}
                                 >
-                                    <img
-                                        src={content.thumbnail || 'https://via.placeholder.com/300'}
-                                        alt="Content"
-                                        className="w-full h-full object-cover"
-                                    />
+                                    {content.type === 'video' ? (
+                                        <video
+                                            src={content.thumbnail}
+                                            className="w-full h-full object-cover"
+                                            muted
+                                            playsInline
+                                            preload="metadata"
+                                        />
+                                    ) : (
+                                        <img
+                                            src={content.thumbnail || 'https://via.placeholder.com/300'}
+                                            alt="Content"
+                                            className="w-full h-full object-cover"
+                                        />
+                                    )}
                                     {content.type === 'video' && (
                                         <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-bold">
                                             {content.duration}
