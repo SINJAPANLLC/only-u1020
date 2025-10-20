@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowUp, ArrowDown, ChevronUp, ChevronDown, Film, Maximize, Minimize } from 'lucide-react';
+import { Heart, MessageCircle, Bookmark, Share, MoreHorizontal, Play, Pause, Volume2, VolumeX, ArrowLeft, ArrowUp, ArrowDown, ChevronUp, ChevronDown, Film, Maximize, Minimize, User } from 'lucide-react';
 import VideoPlayer from '../VideoPlayer';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { db } from '../../firebase';
@@ -962,19 +962,35 @@ const SocialFeedScreen = () => {
                 className="cursor-pointer relative"
                 data-testid="button-creator-profile"
               >
-                <motion.img
-                  src={posts[currentPostIndex].userAvatar || 'https://via.placeholder.com/150?text=U'}
-                  alt={posts[currentPostIndex].userName}
-                  className="w-12 h-12 rounded-full border-2 border-white shadow-lg object-cover"
-                  animate={{ 
-                    boxShadow: [
-                      "0 0 0 0 rgba(255, 255, 255, 0.4)",
-                      "0 0 0 8px rgba(255, 255, 255, 0)",
-                      "0 0 0 0 rgba(255, 255, 255, 0)"
-                    ]
-                  }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
+                {posts[currentPostIndex].userAvatar ? (
+                  <motion.img
+                    src={posts[currentPostIndex].userAvatar}
+                    alt={posts[currentPostIndex].userName}
+                    className="w-12 h-12 rounded-full border-2 border-white shadow-lg object-cover"
+                    animate={{ 
+                      boxShadow: [
+                        "0 0 0 0 rgba(255, 255, 255, 0.4)",
+                        "0 0 0 8px rgba(255, 255, 255, 0)",
+                        "0 0 0 0 rgba(255, 255, 255, 0)"
+                      ]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+                ) : (
+                  <motion.div
+                    className="w-12 h-12 rounded-full border-2 border-white shadow-lg bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center"
+                    animate={{ 
+                      boxShadow: [
+                        "0 0 0 0 rgba(255, 255, 255, 0.4)",
+                        "0 0 0 8px rgba(255, 255, 255, 0)",
+                        "0 0 0 0 rgba(255, 255, 255, 0)"
+                      ]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    <User className="w-6 h-6 text-white" />
+                  </motion.div>
+                )}
                 <motion.div 
                   className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center shadow-lg"
                   animate={{ scale: [1, 1.2, 1] }}
