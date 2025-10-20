@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-    Share2,
+    Share,
     Heart,
     MessageCircle,
     Bookmark,
@@ -10,7 +10,10 @@ import {
     Play,
     Volume2,
     VolumeX,
-    ChevronDown
+    ChevronDown,
+    Film,
+    Maximize,
+    Minimize
 } from 'lucide-react';
 import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
@@ -38,6 +41,8 @@ const VideoPage = () => {
     const [isMuted, setIsMuted] = useState(false);
     const [localLikedPosts, setLocalLikedPosts] = useState(new Set());
     const [localSavedPosts, setLocalSavedPosts] = useState(new Set());
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    const containerRef = useRef(null);
 
     // サンプル動画データ
     const videoData = {
@@ -192,18 +197,43 @@ const VideoPage = () => {
     const handleShare = async (e) => {
         e.stopPropagation();
         try {
+            const postUrl = window.location.href;
+            const shareText = `${videoData?.title}\n${postUrl}`;
+            
             if (navigator.share) {
-                await navigator.share({
-                    title: videoData.title,
-                    text: videoData.description,
-                    url: window.location.href
+                navigator.share({
+                    title: videoData?.title,
+                    text: videoData?.description,
+                    url: postUrl
+                }).then(() => {
+                    console.log('Successfully shared');
+                }).catch(error => {
+                    console.log('Error sharing:', error);
                 });
             } else {
-                await navigator.clipboard.writeText(window.location.href);
-                alert('URLをクリップボードにコピーしました');
+                navigator.clipboard.writeText(postUrl).then(() => {
+                    console.log('URL copied to clipboard');
+                }).catch(error => {
+                    console.log('Error copying to clipboard:', error);
+                });
             }
         } catch (error) {
-            console.log('Error sharing:', error);
+            console.error('Error in share action:', error);
+        }
+    };
+
+    // Handle fullscreen
+    const handleFullscreen = async () => {
+        try {
+            if (!document.fullscreenElement) {
+                await containerRef.current?.requestFullscreen();
+                setIsFullscreen(true);
+            } else {
+                await document.exitFullscreen();
+                setIsFullscreen(false);
+            }
+        } catch (error) {
+            console.log('Fullscreen error:', error);
         }
     };
 
@@ -273,7 +303,7 @@ const VideoPage = () => {
                                 transition={{ delay: 0.3 }}
                                 data-testid="button-share"
                             >
-                                <Share2 size={24} className="text-white" strokeWidth={2} />
+                                <Share size={24} className="text-white" strokeWidth={2} />
                             </motion.button>
                             <motion.button 
                                 whileTap={{ scale: 0.9 }}
@@ -518,65 +548,113 @@ const VideoPage = () => {
                                 </motion.div>
                             </motion.div>
                         )}
+
+                        {/* Fullscreen Button */}
+                        <motion.div
+                            whileTap={{ scale: 0.9 }}
+                            whileHover={{ scale: 1.15 }}
+                            onClick={handleFullscreen}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onTouchStart={(e) => e.stopPropagation()}
+                            className="flex flex-col items-center cursor-pointer"
+                            data-testid="button-fullscreen"
+                        >
+                            <motion.div 
+                                animate={{ y: [0, -2, 0] }}
+                                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+                            >
+                                {isFullscreen ? (
+                                    <Minimize size={32} className="text-white" strokeWidth={1.5} />
+                                ) : (
+                                    <Maximize size={32} className="text-white" strokeWidth={1.5} />
+                                )}
+                            </motion.div>
+                        </motion.div>
                     </div>
 
                     {/* Bottom Content */}
                     <motion.div 
-                        className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-24 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
-                        initial={{ opacity: 0, y: 20 }}
+                        className="absolute bottom-16 left-0 right-0 z-20 p-4 pb-4 bg-gradient-to-t from-black via-black/95 to-transparent"
+                        initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
+                        transition={{ duration: 0.5, ease: "easeOut" }}
                     >
-                        {/* Subscribe Button */}
-                        <motion.button
-                            className="mb-3 px-6 py-2 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full text-sm font-bold shadow-lg flex items-center space-x-2"
+                        {/* Watch Main Video Button */}
+                        <motion.div 
+                            className="mb-3 flex"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ delay: 0.2, duration: 0.4 }}
+                        >
+                            <motion.button
+                                whileTap={{ scale: 0.95 }}
+                                whileHover={{ scale: 1.02 }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    alert('本編を視聴する機能は準備中です');
+                                }}
+                                className="bg-gradient-to-r from-pink-500 to-pink-600 text-white py-2.5 px-4 rounded-lg flex items-center shadow-lg"
+                                data-testid="button-watch-main-video"
+                            >
+                                <Film size={16} className="mr-1.5" strokeWidth={2.5} />
+                                <span className="font-bold text-xs">本編を視聴する</span>
+                                <ChevronDown size={14} className="ml-1 rotate-[-90deg]" strokeWidth={2.5} />
+                            </motion.button>
+                        </motion.div>
+
+                        {/* Video Title */}
+                        <motion.div 
+                            className="text-white text-sm font-bold mb-1.5 text-left"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.3, duration: 0.4 }}
+                            data-testid="video-title"
+                        >
+                            {videoData?.title || 'タイトル'}
+                        </motion.div>
+
+                        {/* Video Description */}
+                        <motion.div 
+                            className="text-white/90 text-xs mb-2 line-clamp-2 text-left"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.4, duration: 0.4 }}
+                            data-testid="video-description"
+                        >
+                            {videoData?.description || '説明'}
+                        </motion.div>
+
+                        {/* More Button */}
+                        <motion.button 
+                            className="text-white text-xs mb-2 flex items-center text-left"
                             whileTap={{ scale: 0.95 }}
-                            whileHover={{ scale: 1.05 }}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                alert('本編を視聴する機能は準備中です');
-                            }}
-                            data-testid="button-view-exclusive"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.5 }}
                         >
-                            <span className="text-base">📱</span>
-                            <span>本編を視聴する</span>
-                            <span className="text-base">›</span>
+                            もっと見る
+                            <motion.div
+                                animate={{ y: [0, 2, 0] }}
+                                transition={{ duration: 1.5, repeat: Infinity }}
+                            >
+                                <ChevronDown size={14} className="ml-0.5" strokeWidth={2} />
+                            </motion.div>
                         </motion.button>
-
-                        {/* Title */}
-                        <motion.h1 
-                            className="text-white text-base font-bold mb-2 line-clamp-2"
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.3 }}
-                        >
-                            {videoData.title}
-                        </motion.h1>
-
-                        {/* Description */}
-                        <motion.p 
-                            className="text-white/90 text-sm mb-3 line-clamp-2"
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: 0.4 }}
-                        >
-                            {videoData.description}
-                        </motion.p>
 
                         {/* Tags */}
                         <motion.div 
                             className="flex flex-wrap gap-2"
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5 }}
+                            transition={{ delay: 0.6 }}
                         >
                             {videoData.tags.map((tag, index) => (
                                 <motion.span
                                     key={tag}
-                                    className="px-3 py-1 bg-white/20 backdrop-blur-sm text-white text-xs rounded-full border border-white/30"
+                                    className="px-2 py-0.5 bg-white/20 backdrop-blur-sm text-white text-[10px] rounded border border-white/30"
                                     initial={{ opacity: 0, scale: 0.8 }}
                                     animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.5 + index * 0.1 }}
+                                    transition={{ delay: 0.6 + index * 0.1 }}
                                     whileTap={{ scale: 0.95 }}
                                     data-testid={`tag-${tag}`}
                                 >
