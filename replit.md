@@ -7,7 +7,7 @@ Only-U is a fan platform designed to connect creators and fans through a compreh
 I prefer iterative development with clear communication on changes. Please ask before making major architectural changes or introducing new dependencies. For UI/UX, maintain the consistent pink gradient design. Ensure all interactive elements have `data-testid` attributes for testing purposes.
 
 ## System Architecture
-The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and Framer Motion for animations. Internationalization is handled with i18next. The backend is Express.js, using MongoDB with Mongoose for data persistence. Firebase is used for user authentication, real-time messaging, storage, and Firestore for various data management. Supabase is also integrated, and Cloudinary manages image and video uploads.
+The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and Framer Motion for animations. Internationalization is handled with i18next. The backend is Express.js, using MongoDB with Mongoose for data persistence. Firebase is used for user authentication, real-time messaging, and Firestore for various data management. **Replit Object Storage** (Google Cloud Storage-based) handles large-scale video and image uploads with ACL-based access control - supporting adult content and high-capacity storage needs. Supabase is also integrated for additional backend services.
 
 **Key Features:**
 *   **User Authentication**: Secure login/signup.
@@ -31,7 +31,7 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
 **Technical Implementations:**
 *   Dynamic data display from Firestore for profiles and posts.
 *   Firestore-based follow/unfollow and subscription management.
-*   Image/video upload via Cloudinary.
+*   **Replit Object Storage for large-scale video/image uploads** with presigned URLs, ACL policies, and adult content support.
 *   Web Share API integration for content sharing.
 *   `localStorage` for managing user-specific read statuses for notifications.
 *   Framer Motion `Reorder.Group` for drag-and-drop functionality in admin interfaces.
@@ -39,12 +39,13 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
 *   Real-time messaging via Firebase Realtime Database with unread message indicators and automatic scroll.
 *   Comprehensive payment calculations including platform fees, taxes, and transfer fees for both Normal and Early payment options, with business day calculations for payment dates.
 *   Stripe SDK integration for secure payment intent creation and processing.
+*   Object Storage with ACL (Access Control List) for subscriber-only content access.
 
 ## External Dependencies
-*   **Firebase**: Authentication, Realtime Database, Storage, Firestore.
+*   **Firebase**: Authentication, Realtime Database, Firestore.
+*   **Replit Object Storage**: Large-scale video/image storage (Google Cloud Storage-based) with adult content support.
 *   **Supabase**: Additional backend services.
 *   **MongoDB**: Primary database for the Express.js backend.
-*   **Cloudinary**: Image and video upload and management.
 *   **React**: Frontend library.
 *   **Vite**: Frontend build tool.
 *   **Tailwind CSS**: Utility-first CSS framework.
@@ -54,3 +55,11 @@ The platform utilizes a React frontend with Vite, Tailwind CSS for styling, and 
 *   **Express.js**: Backend web application framework.
 *   **Mongoose**: MongoDB object data modeling (ODM).
 *   **Stripe**: Payment processing for subscriptions.
+*   **Uppy**: File upload library for Object Storage integration.
+
+## Recent Changes (October 20, 2025)
+*   **Migrated to Replit Object Storage**: Replaced Firebase Storage with Replit Object Storage (Google Cloud Storage) for adult content-compatible, large-scale video and image hosting.
+*   **Implemented ACL System**: Created Object ACL framework for subscriber-only content access control.
+*   **Added ObjectUploader Component**: Built reusable upload component supporting large files (up to 500MB) with progress tracking.
+*   **Backend Endpoints**: Added `/api/objects/upload`, `/api/content/upload-complete`, `/objects/*`, and `/public-objects/*` routes.
+*   **Environment Variables**: Set up `DEFAULT_OBJECT_STORAGE_BUCKET_ID`, `PUBLIC_OBJECT_SEARCH_PATHS`, `PRIVATE_OBJECT_DIR`.

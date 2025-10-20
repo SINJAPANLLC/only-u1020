@@ -334,6 +334,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "Featured pickup deleted successfully" });
   });
 
+  // Object Storage Routes
+  // Reference: blueprint:javascript_object_storage integration
+  
+  // Serve public assets from object storage
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const { ObjectStorageService } = await import("./objectStorage");
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Serve private objects with ACL check (for authenticated users)
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    const { ObjectStorageService, ObjectNotFoundError } = await import("./objectStorage");
+    const { ObjectPermission } = await import("./objectAcl");
+    const objectStorageService = new ObjectStorageService();
+    
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      
+      // Get Firebase user ID from Authorization header
+      const userId = await verifyFirebaseToken(req.headers.authorization);
+      
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId || undefined,
+        requestedPermission: ObjectPermission.READ,
+      });
+      
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Helper function to verify Firebase token
+  async function verifyFirebaseToken(authHeader: string | undefined): Promise<string | null> {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return null;
+    }
+    
+    const token = authHeader.substring(7);
+    try {
+      const admin = await import('firebase-admin');
+      if (!admin.apps.length) {
+        admin.initializeApp();
+      }
+      const decodedToken = await admin.auth().verifyIdToken(token);
+      return decodedToken.uid;
+    } catch (error) {
+      console.error("Firebase token verification failed:", error);
+      return null;
+    }
+  }
+
+  // Get upload URL for new content (video/image) - requires authentication
+  app.post("/api/objects/upload", async (req, res) => {
+    // Verify Firebase authentication
+    const userId = await verifyFirebaseToken(req.headers.authorization);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { ObjectStorageService } = await import("./objectStorage");
+    const objectStorageService = new ObjectStorageService();
+    
+    try {
+      const { fileType } = req.body;
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL(fileType);
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Update content metadata after upload (set ACL policy and save to Firestore)
+  app.put("/api/content/upload-complete", async (req, res) => {
+    if (!req.body.contentURL) {
+      return res.status(400).json({ error: "contentURL is required" });
+    }
+
+    // Verify Firebase authentication
+    const userId = await verifyFirebaseToken(req.headers.authorization);
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      const { visibility = 'public', contentType, title, postId } = req.body;
+
+      // Set ACL policy on the uploaded file
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.contentURL,
+        {
+          owner: userId,
+          visibility: visibility,
+        },
+      );
+
+      // Save metadata to Firestore
+      const admin = await import('firebase-admin');
+      const firestore = admin.firestore();
+      
+      const contentMetadata = {
+        objectPath,
+        contentType,
+        title: title || 'Untitled',
+        owner: userId,
+        visibility,
+        uploadedAt: admin.firestore.FieldValue.serverTimestamp(),
+        postId: postId || null,
+      };
+
+      // Save to Firestore content_uploads collection
+      const contentDoc = await firestore.collection('content_uploads').add(contentMetadata);
+
+      res.status(200).json({
+        objectPath: objectPath,
+        contentId: contentDoc.id,
+        message: "Content uploaded and metadata saved successfully",
+      });
+    } catch (error) {
+      console.error("Error setting content ACL:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Stripe payment route for one-time payments (subscription plan purchases)
   // Reference: blueprint:javascript_stripe integration
   app.post("/api/create-payment-intent", async (req, res) => {

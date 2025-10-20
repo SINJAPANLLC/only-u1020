@@ -9,6 +9,7 @@ import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/fi
 import { uploadToCloudinary } from '../../config/cloudinary';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ObjectUploader } from '../ObjectUploader';
 
 function classNames(...classes) {
     return classes.filter(Boolean).join(' ');
@@ -62,6 +63,106 @@ const CreatePostPage = () => {
         fileInputRef.current?.click();
     };
 
+    // Upload files to Replit Object Storage (supports large videos and images)
+    const uploadFilesToObjectStorage = async (files, postId) => {
+        console.log(`Object Storage アップロード開始: ${files.length}個のファイル、投稿ID: ${postId}`);
+        setCurrentStep(`${files.length}個のファイルをアップロード中...`);
+        setFilesUploaded(0);
+
+        const uploadedResults = [];
+
+        // Get Firebase ID token for authentication
+        const idToken = await currentUser.getIdToken();
+
+        for (let index = 0; index < files.length; index++) {
+            const file = files[index];
+
+            try {
+                setCurrentStep(`${file.name}をアップロード中 (${index + 1}/${files.length})`);
+                console.log(`アップロード中 ${index + 1}/${files.length}: ${file.name}`);
+
+                // Get presigned URL from backend
+                const response = await fetch('/api/objects/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${idToken}`,
+                    },
+                    body: JSON.stringify({ fileType: file.type }),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to get upload URL');
+                }
+
+                const { uploadURL } = await response.json();
+
+                // Upload file to Object Storage
+                const uploadResponse = await fetch(uploadURL, {
+                    method: 'PUT',
+                    body: file,
+                    headers: {
+                        'Content-Type': file.type,
+                    },
+                });
+
+                if (!uploadResponse.ok) {
+                    throw new Error('Failed to upload file');
+                }
+
+                // Set ACL policy for the uploaded file
+                const completeResponse = await fetch('/api/content/upload-complete', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${idToken}`,
+                    },
+                    body: JSON.stringify({
+                        contentURL: uploadURL,
+                        visibility: 'public', // or 'private' for subscriber-only content
+                        contentType: file.type,
+                        title: file.name,
+                        postId: postId,
+                    }),
+                });
+
+                if (!completeResponse.ok) {
+                    throw new Error('Failed to set file ACL');
+                }
+
+                const { objectPath, contentId } = await completeResponse.json();
+
+                console.log(`ファイル ${index + 1} アップロード成功`);
+                console.log('Object Storage Path:', objectPath);
+
+                uploadedResults.push({
+                    fileName: file.name,
+                    url: objectPath,
+                    type: file.type,
+                    size: file.size,
+                    source: 'replit-object-storage',
+                    resourceType: file.type.startsWith('video/') ? 'video' : 'image',
+                    thumbnailUrl: file.type.startsWith('video/') ? objectPath : null,
+                    contentId: contentId,
+                });
+
+                // Update progress
+                setFilesUploaded(index + 1);
+                const progress = ((index + 1) / files.length) * 100;
+                setUploadProgress(progress);
+
+            } catch (error) {
+                console.error(`Error uploading file ${index + 1} (${file.name}):`, error);
+                throw new Error(`Failed to upload ${file.name}: ${error.message}`);
+            }
+        }
+
+        console.log('全ファイルアップロード完了');
+        setCurrentStep('全ファイルアップロード完了');
+        return uploadedResults;
+    };
+
+    // Keep legacy Cloudinary upload for backward compatibility
     const uploadFilesToCloudinary = async (files, postId) => {
         console.log(t('createPost.messages.startingUpload') + `: ${files.length}個のファイル、投稿ID: ${postId}`);
         setCurrentStep(`${files.length}個のファイルを${t('createPost.messages.uploadingToCloudinary')}`);
@@ -76,7 +177,6 @@ const CreatePostPage = () => {
                 setCurrentStep(`${file.name}を${t('createPost.messages.uploadingToCloudinary')} (${index + 1}/${files.length})`);
                 console.log(`${t('createPost.messages.uploadingFile')} ${index + 1}/${files.length}: ${file.name}`);
 
-                // Upload to Cloudinary
                 const uploadResult = await uploadToCloudinary(file);
 
                 if (!uploadResult.success) {
@@ -96,18 +196,15 @@ const CreatePostPage = () => {
                     bytes: uploadResult.bytes,
                     type: file.type,
                     size: file.size,
-                    source: 'cloudinary', // Mark as Cloudinary upload
-                    resourceType: uploadResult.resourceType, // Will be 'video' for videos
-                    // For videos, Cloudinary provides additional metadata
-                    duration: uploadResult.duration || null, // Video duration in seconds
-                    fps: uploadResult.fps || null, // Frames per second for videos
-                    // Generate thumbnail URL for videos
+                    source: 'cloudinary',
+                    resourceType: uploadResult.resourceType,
+                    duration: uploadResult.duration || null,
+                    fps: uploadResult.fps || null,
                     thumbnailUrl: file.type.startsWith('video/')
                         ? uploadResult.url.replace('/upload/', '/upload/so_auto,w_300,h_300,c_fill,q_auto,f_jpg/')
                         : null
                 });
 
-                // Update progress
                 setFilesUploaded(index + 1);
                 const progress = ((index + 1) / files.length) * 100;
                 setUploadProgress(progress);
@@ -187,7 +284,7 @@ const CreatePostPage = () => {
                 agreements,
                 fileCount: uploadedFiles.length,
                 files: [],
-                imageStorage: 'cloudinary', // Mark that images are stored in Cloudinary
+                imageStorage: 'replit-object-storage', // Using Replit Object Storage for large files
                 dataStorage: 'firebase', // Mark that post data is in Firebase
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
@@ -209,7 +306,8 @@ const CreatePostPage = () => {
                 setCurrentStep('ファイルアップロードの準備中...');
 
                 try {
-                    const uploadedFileUrls = await uploadFilesToCloudinary(uploadedFiles, docRef.id);
+                    // Use Object Storage for large video/image uploads
+                    const uploadedFileUrls = await uploadFilesToObjectStorage(uploadedFiles, docRef.id);
                     console.log(t('createPost.messages.filesUploadedSuccess') + ':', uploadedFileUrls);
 
                     // Update post with file URLs
