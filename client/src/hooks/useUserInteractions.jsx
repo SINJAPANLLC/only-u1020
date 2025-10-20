@@ -14,6 +14,8 @@ export const useUserInteractions = () => {
   const { currentUser } = useAuth();
   const [likedPosts, setLikedPosts] = useState(new Set());
   const [savedPosts, setSavedPosts] = useState(new Set());
+  const [purchasedPosts, setPurchasedPosts] = useState(new Set());
+  const [viewingHistory, setViewingHistory] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -26,6 +28,8 @@ export const useUserInteractions = () => {
       // 認証されていない場合は空の状態を設定
       setLikedPosts(new Set());
       setSavedPosts(new Set());
+      setPurchasedPosts(new Set());
+      setViewingHistory(new Set());
       setLoading(false);
       return;
     }
@@ -38,12 +42,16 @@ export const useUserInteractions = () => {
       const interactions = await getUserInteractions(currentUser.uid);
       setLikedPosts(interactions.likedPosts);
       setSavedPosts(interactions.savedPosts);
+      setPurchasedPosts(interactions.purchasedPosts);
+      setViewingHistory(interactions.viewingHistory);
     } catch (err) {
       console.error('Error loading user interactions:', err);
       setError(err.message);
       // エラーが発生した場合でも空の状態を設定
       setLikedPosts(new Set());
       setSavedPosts(new Set());
+      setPurchasedPosts(new Set());
+      setViewingHistory(new Set());
     } finally {
       setLoading(false);
     }
@@ -148,6 +156,16 @@ export const useUserInteractions = () => {
     return savedPosts.has(postId);
   }, [savedPosts]);
 
+  // 購入済み状態をチェック
+  const isPurchased = useCallback((postId) => {
+    return purchasedPosts.has(postId);
+  }, [purchasedPosts]);
+
+  // 視聴履歴をチェック
+  const isViewed = useCallback((postId) => {
+    return viewingHistory.has(postId);
+  }, [viewingHistory]);
+
   // データを再読み込み
   const refresh = useCallback(() => {
     loadUserInteractions();
@@ -156,12 +174,16 @@ export const useUserInteractions = () => {
   return {
     likedPosts,
     savedPosts,
+    purchasedPosts,
+    viewingHistory,
     loading,
     error,
     toggleLike,
     toggleSave,
     isLiked,
     isSaved,
+    isPurchased,
+    isViewed,
     refresh
   };
 };

@@ -19,7 +19,7 @@ import BottomNavigationWithCreator from '../BottomNavigationWithCreator';
 import { useUserInteractions } from '../../hooks/useUserInteractions';
 import { useUserStats } from '../../context/UserStatsContext';
 import { db } from '../../firebase';
-import { doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, increment } from 'firebase/firestore';
+import { doc, getDoc, collection, addDoc, onSnapshot, query, orderBy, updateDoc, increment, deleteDoc } from 'firebase/firestore';
 import { useAuth } from '../../context/AuthContext';
 import { addUserView } from '../../utils/userInteractions';
 
@@ -55,6 +55,8 @@ const VideoPage = () => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState('');
     const [loadingComments, setLoadingComments] = useState(false);
+    const [showOptionsModal, setShowOptionsModal] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const containerRef = useRef(null);
     const { currentUser } = useAuth();
 
@@ -229,6 +231,34 @@ const VideoPage = () => {
         } catch (error) {
             console.error('Error sending comment:', error);
             alert('コメントの送信に失敗しました');
+        }
+    };
+
+    // 投稿削除
+    const handleDeletePost = async () => {
+        if (!currentUser || !videoData || videoData.userId !== currentUser.uid) {
+            alert('この投稿を削除する権限がありません');
+            return;
+        }
+
+        if (!window.confirm('本当にこの投稿を削除しますか？この操作は取り消せません。')) {
+            return;
+        }
+
+        setIsDeleting(true);
+
+        try {
+            // Firestoreから投稿を削除
+            await deleteDoc(doc(db, 'posts', id));
+            
+            alert('投稿を削除しました');
+            navigate('/'); // ホームページにリダイレクト
+        } catch (error) {
+            console.error('Error deleting post:', error);
+            alert(`投稿の削除に失敗しました: ${error.message}`);
+        } finally {
+            setIsDeleting(false);
+            setShowOptionsModal(false);
         }
     };
 
@@ -459,7 +489,7 @@ const VideoPage = () => {
                                 whileHover={{ scale: 1.1 }}
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    alert('オプション機能は準備中です');
+                                    setShowOptionsModal(true);
                                 }}
                                 className="cursor-pointer"
                                 initial={{ opacity: 0, scale: 0.8 }}
@@ -914,6 +944,64 @@ const VideoPage = () => {
                                     <p className="text-gray-600 text-sm">コメントするにはログインしてください</p>
                                 </div>
                             )}
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Options Modal */}
+            <AnimatePresence>
+                {showOptionsModal && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                        onClick={() => setShowOptionsModal(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                            className="w-11/12 max-w-sm bg-white rounded-2xl overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="p-4">
+                                <h3 className="text-lg font-bold mb-4">オプション</h3>
+                                
+                                {/* 削除ボタン（オーナーのみ表示） */}
+                                {currentUser && videoData && videoData.userId === currentUser.uid && (
+                                    <button
+                                        onClick={handleDeletePost}
+                                        disabled={isDeleting}
+                                        className="w-full py-3 text-left px-4 rounded-lg hover:bg-red-50 text-red-600 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        data-testid="button-delete-post"
+                                    >
+                                        {isDeleting ? '削除中...' : '投稿を削除'}
+                                    </button>
+                                )}
+                                
+                                {/* その他のオプション（将来的に追加可能） */}
+                                <button
+                                    onClick={() => {
+                                        alert('報告機能は準備中です');
+                                        setShowOptionsModal(false);
+                                    }}
+                                    className="w-full py-3 text-left px-4 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors"
+                                    data-testid="button-report"
+                                >
+                                    報告する
+                                </button>
+                                
+                                <button
+                                    onClick={() => setShowOptionsModal(false)}
+                                    className="w-full py-3 text-left px-4 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors mt-2"
+                                    data-testid="button-cancel-options"
+                                >
+                                    キャンセル
+                                </button>
+                            </div>
                         </motion.div>
                     </motion.div>
                 )}

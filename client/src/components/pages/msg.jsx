@@ -158,21 +158,12 @@ const MessagesUI = () => {
 
       await set(newMessageRef, messageData);
 
-      // 両方のユーザーの会話リストを更新
+      // 自分の会話リストのみ更新（相手のリストは相手が開いたときに更新される）
       const currentUserConvRef = ref(rtdb, `userConversations/${currentUser.uid}/${chatId}`);
-      const otherUserConvRef = ref(rtdb, `userConversations/${activeChat.userId}/${chatId}`);
       
       const now = Date.now();
       await set(currentUserConvRef, {
         ...activeChat,
-        lastMessage: newMessage,
-        lastMessageTime: now
-      });
-      
-      await set(otherUserConvRef, {
-        userId: currentUser.uid,
-        userName: currentUser.displayName || currentUser.email || 'Anonymous',
-        userAvatar: currentUser.photoURL || '',
         lastMessage: newMessage,
         lastMessageTime: now
       });
@@ -208,18 +199,10 @@ const MessagesUI = () => {
         lastMessageTime: Date.now()
       };
 
-      // 両方のユーザーの会話リストに追加
+      // 自分の会話リストにのみ追加（相手のリストには相手が開いたときに追加される）
       const currentUserConvRef = ref(rtdb, `userConversations/${currentUser.uid}/${chatId}`);
-      const otherUserConvRef = ref(rtdb, `userConversations/${user.id}/${chatId}`);
 
       await set(currentUserConvRef, conversationData);
-      await set(otherUserConvRef, {
-        userId: currentUser.uid,
-        userName: currentUser.displayName || currentUser.email || 'Anonymous',
-        userAvatar: currentUser.photoURL || '',
-        lastMessage: '',
-        lastMessageTime: Date.now()
-      });
 
       console.log('Chat created successfully');
 
