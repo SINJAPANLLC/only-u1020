@@ -145,15 +145,22 @@ const CreatePostPage = () => {
                 console.log(`ファイル ${index + 1} アップロード成功`);
                 console.log('Object Storage Path:', objectPath);
 
+                // Convert uploadURL to public URL
+                // uploadURL format: https://storage.googleapis.com/bucket/path?X-Goog-Algorithm=...
+                // Public URL format: https://storage.googleapis.com/bucket/path
+                const publicUrl = uploadURL.split('?')[0];
+
                 uploadedResults.push({
                     fileName: file.name,
-                    url: objectPath,
+                    url: publicUrl,
+                    secure_url: publicUrl, // For compatibility with feed
                     type: file.type,
                     size: file.size,
                     source: 'replit-object-storage',
                     resourceType: file.type.startsWith('video/') ? 'video' : 'image',
-                    thumbnailUrl: file.type.startsWith('video/') ? objectPath : null,
+                    thumbnailUrl: file.type.startsWith('video/') ? publicUrl : null,
                     contentId: contentId,
+                    objectPath: objectPath, // Keep original path for reference
                 });
 
                 // Update progress
