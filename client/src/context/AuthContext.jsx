@@ -15,6 +15,43 @@ export const useAuth = () => {
   return context;
 };
 
+// Helper function to ensure user document exists
+const ensureUserDocument = async (user) => {
+  if (!user) return;
+  
+  try {
+    const userDocRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (!userDoc.exists()) {
+      // ユーザードキュメントが存在しない場合は作成
+      await setDoc(userDocRef, {
+        displayName: user.displayName || 'ユーザー',
+        email: user.email,
+        photoURL: user.photoURL || null,
+        createdAt: new Date().toISOString(),
+        lastSeen: new Date().toISOString(),
+        isOnline: true,
+        bio: '',
+        username: `@user${user.uid.slice(0, 6)}`,
+        postsCount: 0,
+        likesCount: 0,
+        followersCount: 0,
+        followingCount: 0
+      });
+      console.log('Created Firestore document for user:', user.uid);
+    } else {
+      // 既存ユーザーの場合、最終ログイン時間を更新
+      await setDoc(userDocRef, {
+        lastSeen: new Date().toISOString(),
+        isOnline: true
+      }, { merge: true });
+    }
+  } catch (error) {
+    console.error('Error creating/updating user document:', error);
+  }
+};
+
 // AuthProvider component
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
@@ -23,47 +60,16 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Listen for authentication state changes
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       console.log('Auth state changed:', user);
       
-      try {
-        if (user) {
-          // ユーザーがログインしている場合、Firestoreドキュメントを確認/作成
-          const userDocRef = doc(db, 'users', user.uid);
-          const userDoc = await getDoc(userDocRef);
-
-          if (!userDoc.exists()) {
-            // ユーザードキュメントが存在しない場合は作成
-            await setDoc(userDocRef, {
-              displayName: user.displayName || 'ユーザー',
-              email: user.email,
-              photoURL: user.photoURL || null,
-              createdAt: new Date().toISOString(),
-              lastSeen: new Date().toISOString(),
-              isOnline: true,
-              bio: '',
-              username: `@user${user.uid.slice(0, 6)}`,
-              postsCount: 0,
-              likesCount: 0,
-              followersCount: 0,
-              followingCount: 0
-            });
-            console.log('Created Firestore document for user:', user.uid);
-          } else {
-            // 既存ユーザーの場合、最終ログイン時間を更新
-            await setDoc(userDocRef, {
-              lastSeen: new Date().toISOString(),
-              isOnline: true
-            }, { merge: true });
-          }
-        }
-      } catch (error) {
-        console.error('Error creating/updating user document:', error);
-      } finally {
-        // エラーが発生してもユーザー状態を更新
-        setCurrentUser(user);
-        setIsAuthenticated(!!user);
-        setLoading(false);
+      setCurrentUser(user);
+      setIsAuthenticated(!!user);
+      setLoading(false);
+      
+      // バックグラウンドでユーザードキュメントを作成/更新（非ブロッキング）
+      if (user) {
+        ensureUserDocument(user);
       }
     });
 
