@@ -963,9 +963,9 @@ const SocialFeedScreen = () => {
                 data-testid="button-creator-profile"
               >
                 <motion.img
-                  src={posts[currentPostIndex].userAvatar}
+                  src={posts[currentPostIndex].userAvatar || 'https://via.placeholder.com/150?text=U'}
                   alt={posts[currentPostIndex].userName}
-                  className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
+                  className="w-12 h-12 rounded-full border-2 border-white shadow-lg object-cover"
                   animate={{ 
                     boxShadow: [
                       "0 0 0 0 rgba(255, 255, 255, 0.4)",
