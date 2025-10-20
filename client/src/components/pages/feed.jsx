@@ -13,6 +13,23 @@ const SocialFeedScreen = () => {
   const navigate = useNavigate();
   const { likedPosts, savedPosts, toggleLike, toggleSave, isLiked, isSaved } = useUserInteractions();
   
+  // Convert Object Storage URL to proxy URL
+  const convertToProxyUrl = (url) => {
+    if (!url) return url;
+    
+    // Check if URL is from Object Storage
+    const objectStoragePattern = /https:\/\/storage\.googleapis\.com\/[^/]+\/(public|\.private)\/(.+)/;
+    const match = url.match(objectStoragePattern);
+    
+    if (match) {
+      const folder = match[1];
+      const filename = match[2];
+      return `/api/proxy/${folder}/${filename}`;
+    }
+    
+    return url;
+  };
+  
   // Calculate time ago from post creation date
   const getTimeAgo = (date) => {
     if (!date) return '';
@@ -187,9 +204,10 @@ const SocialFeedScreen = () => {
           // Only include posts with images
           if (postData.files && Array.isArray(postData.files) && postData.files.length > 0) {
             const firstFile = postData.files[0];
-            const fileUrl = firstFile.url || firstFile.secure_url;
+            const originalUrl = firstFile.url || firstFile.secure_url;
+            const fileUrl = convertToProxyUrl(originalUrl);
             
-            console.log('🖼️ First file:', firstFile, 'URL:', fileUrl);
+            console.log('🖼️ First file:', firstFile, 'Original URL:', originalUrl, 'Proxy URL:', fileUrl);
             
             if (fileUrl) {
               const isVideo = firstFile.type && firstFile.type.startsWith('video/');

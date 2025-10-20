@@ -926,6 +926,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Proxy endpoint for Object Storage files
+  // Serves files from Object Storage while respecting visibility and ACL policies
+  app.get("/api/proxy/:folder/:filename", async (req, res) => {
+    try {
+      const { folder, filename } = req.params;
+      
+      // Construct object path (e.g., "public/xxx.mp4" or ".private/xxx.mp4")
+      const objectPath = `${folder}/${filename}`;
+      
+      console.log('Proxy request for:', objectPath);
+      
+      // Import ObjectStorageService
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      
+      // Get the file from Object Storage
+      const file = await objectStorageService.getObjectEntityFile(objectPath);
+      
+      // Set appropriate headers
+      const [metadata] = await file.getMetadata();
+      res.setHeader('Content-Type', metadata.contentType || 'application/octet-stream');
+      res.setHeader('Content-Length', metadata.size || 0);
+      res.setHeader('Cache-Control', 'public, max-age=31536000'); // 1 year cache
+      
+      // Stream the file
+      file.createReadStream()
+        .on('error', (error: any) => {
+          console.error('Error streaming file:', error);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Error streaming file' });
+          }
+        })
+        .pipe(res);
+    } catch (error: any) {
+      console.error('Error proxying file:', error);
+      res.status(404).json({ error: 'File not found' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
