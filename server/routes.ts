@@ -724,6 +724,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Image upload endpoint for slider images
+  app.post("/api/upload-slider-image", express.raw({ type: 'application/octet-stream', limit: '10mb' }), async (req, res) => {
+    try {
+      const multer = await import('multer');
+      const storage = multer.default.memoryStorage();
+      const upload = multer.default({ storage }).single('file');
+
+      upload(req as any, res as any, async (err: any) => {
+        if (err) {
+          return res.status(400).json({ error: 'File upload failed' });
+        }
+
+        const file = (req as any).file;
+        if (!file) {
+          return res.status(400).json({ error: 'No file provided' });
+        }
+
+        const { ObjectStorageService, objectStorageClient } = await import('./objectStorage');
+        const objectStorageService = new ObjectStorageService();
+
+        // Get public search paths
+        const publicPaths = objectStorageService.getPublicObjectSearchPaths();
+        if (publicPaths.length === 0) {
+          return res.status(500).json({ error: 'Public object storage not configured' });
+        }
+
+        // Use first public path
+        const publicPath = publicPaths[0];
+        const { randomUUID } = await import('crypto');
+        const fileId = randomUUID();
+        const extension = file.mimetype.split('/')[1];
+        const fileName = `slider-${fileId}.${extension}`;
+        const fullPath = `${publicPath}/${fileName}`;
+
+        // Parse path
+        const pathParts = fullPath.split('/');
+        const bucketName = pathParts[1];
+        const objectName = pathParts.slice(2).join('/');
+
+        // Upload file
+        const bucket = objectStorageClient.bucket(bucketName);
+        const blob = bucket.file(objectName);
+
+        const blobStream = blob.createWriteStream({
+          resumable: false,
+          metadata: {
+            contentType: file.mimetype,
+          },
+        });
+
+        blobStream.on('error', (error: Error) => {
+          console.error('Upload error:', error);
+          res.status(500).json({ error: 'Error uploading file' });
+        });
+
+        blobStream.on('finish', async () => {
+          // Make file public
+          await blob.makePublic();
+
+          // Return public URL
+          const imageUrl = `https://storage.googleapis.com/${bucketName}/${objectName}`;
+          res.json({ imageUrl });
+        });
+
+        blobStream.end(file.buffer);
+      });
+    } catch (error: any) {
+      console.error('Error in upload endpoint:', error);
+      res.status(500).json({ error: 'Error uploading image: ' + error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

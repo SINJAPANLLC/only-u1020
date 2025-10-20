@@ -1,28 +1,77 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { db } from '../firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 
 const FeaturedCreators = () => {
     const [currentSlide, setCurrentSlide] = useState(0);
+    const [sliderImages, setSliderImages] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    const sliderImages = [
-        '/slider-1.png',
-        '/slider-2.png',
-        '/slider-3.png',
-        '/slider-4.png',
-        '/slider-5.png',
-        '/slider-6.png',
-        '/slider-7.png',
-        '/slider-8.png',
-    ];
+    // Firestoreからスライダー画像を取得
+    useEffect(() => {
+        const slidersQuery = query(
+            collection(db, 'homeSliders'),
+            where('isActive', '==', true),
+            orderBy('position', 'asc')
+        );
+
+        const unsubscribe = onSnapshot(
+            slidersQuery,
+            (snapshot) => {
+                const slidersData = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // データがない場合はデフォルトの静的画像を使用
+                if (slidersData.length === 0) {
+                    setSliderImages([
+                        { id: '1', imageUrl: '/slider-1.png', title: 'Slider 1' },
+                        { id: '2', imageUrl: '/slider-2.png', title: 'Slider 2' },
+                        { id: '3', imageUrl: '/slider-3.png', title: 'Slider 3' },
+                        { id: '4', imageUrl: '/slider-4.png', title: 'Slider 4' },
+                        { id: '5', imageUrl: '/slider-5.png', title: 'Slider 5' },
+                        { id: '6', imageUrl: '/slider-6.png', title: 'Slider 6' },
+                        { id: '7', imageUrl: '/slider-7.png', title: 'Slider 7' },
+                        { id: '8', imageUrl: '/slider-8.png', title: 'Slider 8' }
+                    ]);
+                } else {
+                    setSliderImages(slidersData);
+                }
+
+                setLoading(false);
+            },
+            (error) => {
+                console.error('Error loading sliders:', error);
+                // エラーの場合もデフォルト画像を使用
+                setSliderImages([
+                    { id: '1', imageUrl: '/slider-1.png', title: 'Slider 1' },
+                    { id: '2', imageUrl: '/slider-2.png', title: 'Slider 2' },
+                    { id: '3', imageUrl: '/slider-3.png', title: 'Slider 3' },
+                    { id: '4', imageUrl: '/slider-4.png', title: 'Slider 4' },
+                    { id: '5', imageUrl: '/slider-5.png', title: 'Slider 5' },
+                    { id: '6', imageUrl: '/slider-6.png', title: 'Slider 6' },
+                    { id: '7', imageUrl: '/slider-7.png', title: 'Slider 7' },
+                    { id: '8', imageUrl: '/slider-8.png', title: 'Slider 8' }
+                ]);
+                setLoading(false);
+            }
+        );
+
+        return () => unsubscribe();
+    }, []);
 
     useEffect(() => {
+        if (sliderImages.length === 0) return;
+
         const timer = setInterval(() => {
             setCurrentSlide((prev) => (prev + 1) % sliderImages.length);
         }, 4000);
 
         return () => clearInterval(timer);
-    }, []);
+    }, [sliderImages.length]);
 
     const nextSlide = () => {
         setCurrentSlide((prev) => (prev + 1) % sliderImages.length);
@@ -31,6 +80,19 @@ const FeaturedCreators = () => {
     const prevSlide = () => {
         setCurrentSlide((prev) => (prev - 1 + sliderImages.length) % sliderImages.length);
     };
+
+    if (loading || sliderImages.length === 0) {
+        return (
+            <div className="mb-8 sm:mb-12 mt-8 sm:mt-12">
+                <div className="hidden md:grid md:grid-cols-3 gap-6">
+                    {[1, 2, 3].map((index) => (
+                        <div key={index} className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-200 animate-pulse" />
+                    ))}
+                </div>
+                <div className="md:hidden relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-200 animate-pulse" />
+            </div>
+        );
+    }
 
     return (
         <motion.div
@@ -41,20 +103,21 @@ const FeaturedCreators = () => {
         >
             {/* Desktop View - 3 Images */}
             <div className="hidden md:grid md:grid-cols-3 gap-6">
-                {sliderImages.map((image, index) => (
+                {sliderImages.slice(0, 3).map((slider, index) => (
                     <motion.div
-                        key={index}
+                        key={slider.id}
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: index * 0.1 + 0.4 }}
                         whileHover={{ scale: 1.02 }}
                         className="relative group cursor-pointer"
                         data-testid={`slider-desktop-${index}`}
+                        onClick={() => slider.link && window.open(slider.link, '_blank')}
                     >
                         <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
                             <motion.img 
-                                src={image}
-                                alt={`Featured ${index + 1}`}
+                                src={slider.imageUrl}
+                                alt={slider.title || `Featured ${index + 1}`}
                                 className="w-full h-full object-cover"
                                 animate={{ 
                                     scale: [1, 1.1, 1],
@@ -78,6 +141,11 @@ const FeaturedCreators = () => {
                                     ease: "easeInOut"
                                 }}
                             ></motion.div>
+                            {slider.title && (
+                                <div className="absolute bottom-4 left-4 right-4 text-white">
+                                    <h3 className="text-lg font-bold drop-shadow-lg">{slider.title}</h3>
+                                </div>
+                            )}
                         </div>
                     </motion.div>
                 ))}
@@ -96,10 +164,13 @@ const FeaturedCreators = () => {
                             className="absolute inset-0"
                             data-testid={`slider-mobile-${currentSlide}`}
                         >
-                            <div className="relative h-full rounded-2xl overflow-hidden bg-gray-100">
+                            <div 
+                                className="relative h-full rounded-2xl overflow-hidden bg-gray-100 cursor-pointer"
+                                onClick={() => sliderImages[currentSlide]?.link && window.open(sliderImages[currentSlide].link, '_blank')}
+                            >
                                 <motion.img 
-                                    src={sliderImages[currentSlide]}
-                                    alt={`Featured ${currentSlide + 1}`}
+                                    src={sliderImages[currentSlide]?.imageUrl}
+                                    alt={sliderImages[currentSlide]?.title || `Featured ${currentSlide + 1}`}
                                     className="w-full h-full object-cover"
                                     animate={{ 
                                         scale: [1, 1.08, 1],
@@ -122,6 +193,11 @@ const FeaturedCreators = () => {
                                         ease: "easeInOut"
                                     }}
                                 ></motion.div>
+                                {sliderImages[currentSlide]?.title && (
+                                    <div className="absolute bottom-4 left-4 right-4 text-white">
+                                        <h3 className="text-lg font-bold drop-shadow-lg">{sliderImages[currentSlide].title}</h3>
+                                    </div>
+                                )}
                             </div>
                         </motion.div>
                     </AnimatePresence>
@@ -151,16 +227,21 @@ const FeaturedCreators = () => {
                     <ChevronRight className="w-6 h-6 text-white drop-shadow-lg" strokeWidth={2.5} />
                 </motion.button>
 
-                {/* Slider Dots */}
-                <div className="flex justify-center mt-4 space-x-2">
+                {/* Slide Indicators */}
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-30">
                     {sliderImages.map((_, index) => (
-                        <button
+                        <motion.button
                             key={index}
                             onClick={() => setCurrentSlide(index)}
-                            data-testid={`button-slider-dot-${index}`}
-                            className={`h-2 rounded-full transition-all ${
-                                index === currentSlide ? 'bg-pink-500 w-6' : 'bg-gray-300 w-2'
+                            whileHover={{ scale: 1.2 }}
+                            whileTap={{ scale: 0.9 }}
+                            className={`rounded-full transition-all duration-300 ${
+                                index === currentSlide
+                                    ? 'w-8 h-3 bg-white'
+                                    : 'w-3 h-3 bg-white/50'
                             }`}
+                            style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}
+                            data-testid={`slider-indicator-${index}`}
                             aria-label={`Go to slide ${index + 1}`}
                         />
                     ))}
