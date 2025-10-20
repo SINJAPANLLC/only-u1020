@@ -288,6 +288,8 @@ const ProfilePage = () => {
                 const originalUrl = data.files && data.files[0]?.url;
                 const proxyUrl = convertToProxyUrl(originalUrl);
                 
+                console.log('ProfilePage - Original URL:', originalUrl, '→ Proxy URL:', proxyUrl);
+                
                 posts.push({
                     id: doc.id,
                     type: data.files && data.files[0]?.type?.startsWith('video') ? 'video' : 'image',
